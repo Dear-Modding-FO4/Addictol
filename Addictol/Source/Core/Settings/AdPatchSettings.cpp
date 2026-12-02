@@ -12,6 +12,10 @@ namespace Addictol
 		"$Setting_PatchesLoadFadeHold",
 		"Shortens the black hold after a loading screen closes, before the fade-in starts."
 	);
+	static dmui::localize::LocalizeString lsPatchesLoadQueueWait(
+		"$Setting_PatchesLoadQueueWait",
+		"Checks for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it."
+	);
 	static dmui::localize::LocalizeString lsPatchesLibDeflate(
 		"$Setting_PatchesLibDeflate",
 		"Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched."
@@ -329,6 +333,15 @@ namespace Addictol
 		SettingDisplayCategory::kPerformance,
 		true,
 		std::addressof(lsPatchesLoadFadeHold),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bPatchesLoadQueueWait{
+		"Patches"sv,
+		"bLoadQueueWait"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsPatchesLoadQueueWait),
 		SettingApplyTiming::kNextLaunch
 	};
 }

@@ -327,6 +327,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleLoadFadeHold.cpp">
       <Filter>Source\Modules\L</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleLoadQueueWait.cpp">
+      <Filter>Source\Modules\L</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleLocalMapRotation.cpp">
       <Filter>Source\Modules\L</Filter>
     </ClCompile>
@@ -826,6 +829,9 @@
       <Filter>Include\Modules\L</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleLoadFadeHold.h">
+      <Filter>Include\Modules\L</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleLoadQueueWait.h">
       <Filter>Include\Modules\L</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleLocalMapRotation.h">

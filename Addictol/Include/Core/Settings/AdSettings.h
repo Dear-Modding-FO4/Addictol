@@ -29,6 +29,7 @@ namespace Addictol
 	extern BoolSetting bPatchesHighResLocalMaps;
 	extern BoolSetting bPatchesRefExtended;
 	extern BoolSetting bPatchesLoadFadeHold;
+	extern BoolSetting bPatchesLoadQueueWait;
 
 	extern BoolSetting bFixesGreyMovie;
 	extern BoolSetting bFixesPackageAllocateLocation;

@@ -123,6 +123,7 @@
 #include <Modules/AdModuleFileCacheFreeze.h>
 #include <Modules/AdModuleTintRaceCrash.h>
 #include <Modules/AdModuleLoadFadeHold.h>
+#include <Modules/AdModuleLoadQueueWait.h>
 
 namespace
 {
@@ -258,6 +259,7 @@ static auto sModulePapyrusLeaks						= std::make_shared<Addictol::ModulePapyrusL
 static auto sModuleFileCacheFreeze					= std::make_shared<Addictol::ModuleFileCacheFreeze>();
 static auto sModuleTintRaceCrash					= std::make_shared<Addictol::ModuleTintRaceCrash>();
 static auto sModuleLoadFadeHold						= std::make_shared<Addictol::ModuleLoadFadeHold>();
+static auto sModuleLoadQueueWait					= std::make_shared<Addictol::ModuleLoadQueueWait>();
 
 void AdRegisterPreloadModules()
 {
@@ -306,6 +308,7 @@ void AdRegisterModules()
 	modules.Register(sModuleBGSAIWorldLocationRefRadius);
 	modules.Register(sModuleSafeExit);
 	modules.Register(sModuleThreads);
+	modules.Register(sModuleLoadQueueWait);
 	modules.Register(sModuleLeveledListCrash);
 	modules.Register(sModuleUnalignedLoad);
 	modules.Register(sModuleCellInit);
