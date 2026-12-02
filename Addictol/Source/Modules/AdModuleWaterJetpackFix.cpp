@@ -1,13 +1,13 @@
 #include <Modules/AdModuleWaterJetpackFix.h>
 #include <Core/AdUtils.h>
 
-#include <RE/A/ActiveEffect.h>
 #include <RE/B/bhkCharacterController.h>
 #include <RE/B/bhkPhysicsSystem.h>
 #include <RE/B/BSTEvent.h>
 #include <RE/M/MiddleHighProcessData.h>
 #include <RE/P/PlayerCharacter.h>
-#include <RE/RTTI.h>
+
+#include <atomic>
 
 #define AD_NOMESSAGE_WATERJETPACK 1
 
@@ -20,48 +20,30 @@ namespace RE
 		hknpCharacterState::hknpCharacterStateType currentState;	// 04
 	};
 	static_assert(sizeof(bhkCharacterStateChangeEvent) == 0x8);
-
-	class JetpackEffect : public ActiveEffect
-	{
-	public:
-		static constexpr auto RTTI{ RE::RTTI::JetpackEffect };
-		static constexpr auto VTABLE{ RE::VTABLE::JetpackEffect };
-
-		void JetpackStop()
-		{
-			using func_t = decltype(&JetpackEffect::JetpackStop);
-			static REL::Relocation<func_t> func{ RE::ID::JetpackEffect::JetpackStop };
-			return func(this);
-		}
-
-		std::byte	unk098[0x3C];	// 098
-		float		jetpackTime;	// 0D4
-		bool		jetpackActive;	// 0D8
-	};
 }
 
 namespace Addictol
 {
 	namespace waterJetpackFixDetail
 	{
-		static void ResetJetpack(RE::Actor* a_actor) noexcept
+		static void ResetJumpState(RE::PlayerCharacter* a_player) noexcept
 		{
-			if (!a_actor->currentProcess || !a_actor->currentProcess->middleHigh)
+			if (!a_player->currentProcess || !a_player->currentProcess->middleHigh)
 				return;
 
-			for (auto& effect : a_actor->currentProcess->middleHigh->activeEffects.data)
-			{
-				auto* jetpack = RE::fallout_cast<RE::JetpackEffect*>(effect.get());
-				if (!jetpack)
-					continue;
+			auto* controller = a_player->currentProcess->middleHigh->charController.get();
+			if (!controller)
+				return;
 
-				if (jetpack->jetpackActive)
-					jetpack->JetpackStop();
-
-				jetpack->jetpackTime = 0.0f;
-				break;
-			}
+			controller->flags &= ~0x2000;
+			controller->flags |= 0x400;
+			controller->fallTime = 0.0f;
+			controller->fallStartHeight = 0.0f;
+			controller->inAirPreMove = false;
+			controller->context.m_currentState = RE::hknpCharacterState::hknpCharacterStateType::kOnGround;
 		}
+
+		static std::atomic_bool g_inWater{ false };
 
 		class CharacterStateChangeEventSink : public RE::BSTEventSink<RE::bhkCharacterStateChangeEvent>
 		{
@@ -72,14 +54,28 @@ namespace Addictol
 				return &singleton;
 			}
 
-			RE::BSEventNotifyControl ProcessEvent(const RE::bhkCharacterStateChangeEvent& a_event, RE::BSTEventSource<RE::bhkCharacterStateChangeEvent>*) override
+			RE::BSEventNotifyControl ProcessEvent(const RE::bhkCharacterStateChangeEvent&, RE::BSTEventSource<RE::bhkCharacterStateChangeEvent>*) override
 			{
-				if (a_event.currentState == RE::hknpCharacterState::hknpCharacterStateType::kUserState0) // Swimming
+				auto* player = RE::PlayerCharacter::GetSingleton();
+				if (!player)
+					return RE::BSEventNotifyControl::kContinue;
+
+				if (!player->IsSwimming())
 				{
-					auto* player = RE::PlayerCharacter::GetSingleton();
-					if (player)
-						ResetJetpack(player);
+					g_inWater = false;
+					return RE::BSEventNotifyControl::kContinue;
 				}
+
+				if (g_inWater.exchange(true))
+					return RE::BSEventNotifyControl::kContinue;
+
+				F4SE::GetTaskInterface()->AddTask([] {
+					auto* player = RE::PlayerCharacter::GetSingleton();
+					if (player && player->IsSwimming())
+						ResetJumpState(player);
+					else
+						g_inWater = false;
+				});
 
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -118,6 +114,8 @@ namespace Addictol
 				{
 					static_cast<RE::BSTEventSource<RE::bhkCharacterStateChangeEvent>*>(controller)->RegisterSink
 						(waterJetpackFixDetail::CharacterStateChangeEventSink::GetSingleton());
+					if (player->IsSwimming())
+						waterJetpackFixDetail::ResetJumpState(player);
 #if !AD_NOMESSAGE_WATERJETPACK
 					REX::INFO("WaterJetpackFix: RegisterSink succeeded");
 #endif
