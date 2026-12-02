@@ -352,6 +352,10 @@ namespace Addictol
 		"$Setting_FixesTintRaceCrash",
 		"Fixes a save load crash when an NPC has tint data but no race."
 	);
+	static dmui::localize::LocalizeString lsFixesFormTypeCache(
+		"$Setting_FixesFormTypeCache",
+		"Fixes a rare crash where a record loaded on one thread could be given another record's type by a shared lookup cache."
+	);
 
 	BoolSetting bFixesGreyMovie{
 		"Fixes"sv,
@@ -1134,6 +1138,15 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesTintRaceCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesFormTypeCache{
+		"Fixes"sv,
+		"bFormTypeCache"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesFormTypeCache),
 		SettingApplyTiming::kNextLaunch
 	};
 }

@@ -166,6 +166,12 @@ namespace RELEX
 	[[nodiscard]] bool IsCallTo(uintptr_t a_site, uintptr_t a_callee) noexcept;
 	[[nodiscard]] bool IsJumpTo(uintptr_t a_site, uintptr_t a_callee) noexcept;
 
+	// Resolves the rip-relative rel32 at a_field to its absolute target.
+	[[nodiscard]] inline uintptr_t ResolveRip(uintptr_t a_field) noexcept
+	{
+		return a_field + sizeof(int32_t) + *reinterpret_cast<const int32_t*>(a_field);
+	}
+
 	// Redirects a class member virtual function (__thiscall) to another
 	template<typename T>
 	[[nodiscard]] inline static uintptr_t DetourClassVTable(uintptr_t a_target, T a_function, uint32_t a_index) noexcept

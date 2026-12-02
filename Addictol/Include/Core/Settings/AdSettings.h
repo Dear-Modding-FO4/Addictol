@@ -119,6 +119,7 @@ namespace Addictol
 	extern BoolSetting bFixesBrokenAudioDataSrc;
 	extern BoolSetting bFixesFileCacheFreeze;
 	extern BoolSetting bFixesTintRaceCrash;
+	extern BoolSetting bFixesFormTypeCache;
 
 	extern BoolSetting bWarningsImageSpaceAdapter;
 	extern BoolSetting bWarningsDuplicateAddonNodeIndex;
@@ -136,6 +137,7 @@ namespace Addictol
 	extern U32Setting uTelemetryImageSampleHz;
 	extern BoolSetting bTelemetryFormLoadTiming;
 	extern BoolSetting bTelemetrySaveLoadTiming;
+	extern BoolSetting bTelemetryFormTypeAudit;
 
 	extern BoolSetting bAdditionalDbgFacegenOutput;
 	extern BoolSetting bAdditionalUseNewRedistributable;

@@ -36,6 +36,10 @@ namespace Addictol
 		"$Setting_TelemetrySaveLoadTiming",
 		"Times save loading: the native load steps, Papyrus restore, and the loading screen."
 	);
+	static dmui::localize::LocalizeString lsTelemetryFormTypeAudit(
+		"$Setting_TelemetryFormTypeAudit",
+		"Counts record type lookups where the game's shared cache returned the wrong type, without changing the result."
+	);
 	static dmui::localize::LocalizeString lsTelemetryImageMemory(
 		"$Setting_TelemetryImageMemory",
 		"Attributes allocation flow and live blocks of at least 64 KiB to non-system DLLs."
@@ -120,6 +124,15 @@ namespace Addictol
 		SettingDisplayCategory::kDiagnostics,
 		false,
 		std::addressof(lsTelemetrySaveLoadTiming),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bTelemetryFormTypeAudit{
+		"Telemetry"sv,
+		"bFormTypeAudit"sv,
+		SettingDisplayCategory::kDiagnostics,
+		false,
+		std::addressof(lsTelemetryFormTypeAudit),
 		SettingApplyTiming::kNextLaunch
 	};
 

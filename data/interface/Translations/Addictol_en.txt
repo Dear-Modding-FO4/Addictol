@@ -102,6 +102,7 @@ $Setting_FixesArchiveStreamClose	Waits for in-flight BA2 streamer reads to finis
 $Setting_FixesPapyrusLeaks	Releases Papyrus scripts the engine leaves bound to destroyed inventory items and unused plugin-form wrappers; existing saves are cleaned on load.
 $Setting_FixesFileCacheFreeze	Fixes loading hanging forever once the game's file cache runs out of free entries.
 $Setting_FixesTintRaceCrash	Fixes a save load crash when an NPC has tint data but no race.
+$Setting_FixesFormTypeCache	Fixes a rare crash where a record loaded on one thread could be given another record's type by a shared lookup cache.
 $Setting_PatchesThreads	All threads have priority above idle, process above normal, for adequate latency, prohibition on changing processor cores.
 $Setting_PatchesLoadFadeHold	Shortens the black hold after a loading screen closes, before the fade-in starts.
 $Setting_PatchesLoadQueueWait	Checks for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it.
@@ -137,6 +138,7 @@ $Setting_TelemetryCsv	Exports sampled telemetry to AddictolTelemetry.csv and Add
 $Setting_TelemetryPluginTiming	Times F4SE plugin exports and callbacks.
 $Setting_TelemetryFormLoadTiming	Times form compilation and construction.
 $Setting_TelemetrySaveLoadTiming	Times save loading: the native load steps, Papyrus restore, and the loading screen.
+$Setting_TelemetryFormTypeAudit	Counts record type lookups where the game's shared cache returned the wrong type, without changing the result.
 $Setting_TelemetryImageMemory	Attributes allocation flow and live blocks of at least 64 KiB to non-system DLLs.
 $Setting_TelemetryImageSampling	Samples active thread stacks to estimate CPU time by DLL; unavailable under Wine.
 $Setting_TelemetryImageSampleHz	Sets image CPU samples per second; higher rates increase diagnostic overhead (needs bImageSampling).

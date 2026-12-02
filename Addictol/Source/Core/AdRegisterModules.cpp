@@ -125,6 +125,7 @@
 #include <Modules/AdModuleLoadFadeHold.h>
 #include <Modules/AdModuleLoadQueueWait.h>
 #include <Modules/AdModulePostLoadUpdate.h>
+#include <Modules/AdModuleFormTypeCache.h>
 
 namespace
 {
@@ -260,6 +261,7 @@ static auto sModuleFixBrokenAudioDataSrc			= std::make_shared<Addictol::ModuleFi
 static auto sModulePapyrusLeaks						= std::make_shared<Addictol::ModulePapyrusLeaks>();
 static auto sModuleFileCacheFreeze					= std::make_shared<Addictol::ModuleFileCacheFreeze>();
 static auto sModuleTintRaceCrash					= std::make_shared<Addictol::ModuleTintRaceCrash>();
+static auto sModuleFormTypeCache					= std::make_shared<Addictol::ModuleFormTypeCache>();
 static auto sModuleLoadFadeHold						= std::make_shared<Addictol::ModuleLoadFadeHold>();
 static auto sModuleLoadQueueWait					= std::make_shared<Addictol::ModuleLoadQueueWait>();
 
@@ -393,6 +395,7 @@ void AdRegisterModules()
 	modules.Register(sModulePapyrusLeaks);
 	modules.Register(sModuleFileCacheFreeze);
 	modules.Register(sModuleTintRaceCrash);
+	modules.Register(sModuleFormTypeCache);
 
 	// Registers other patches
 	modules.Register(sModuleFacegen,						kGameDataReady);
