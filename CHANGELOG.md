@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the "Post Load Update" module, ending the Papyrus catch-up after a door, fast travel or coc as soon as scripts are idle, instead of always holding the loading screen for 500 ms.
 - Added the "Load Queue Wait" module, checking for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it.
 - Added the "Load Fade Hold" module, shortening the black hold after a loading screen closes, before the fade-in starts.
 - Added the "File Cache Freeze" module, fixing loading that hangs forever once the game's file cache runs out of free entries.

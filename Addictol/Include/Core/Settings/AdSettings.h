@@ -30,6 +30,7 @@ namespace Addictol
 	extern BoolSetting bPatchesRefExtended;
 	extern BoolSetting bPatchesLoadFadeHold;
 	extern BoolSetting bPatchesLoadQueueWait;
+	extern BoolSetting bPatchesPostLoadUpdate;
 
 	extern BoolSetting bFixesGreyMovie;
 	extern BoolSetting bFixesPackageAllocateLocation;
