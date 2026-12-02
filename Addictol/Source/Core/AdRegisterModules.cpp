@@ -122,6 +122,7 @@
 #include <Modules/PapyrusLeaks/AdModulePapyrusLeaks.h>
 #include <Modules/AdModuleFileCacheFreeze.h>
 #include <Modules/AdModuleTintRaceCrash.h>
+#include <Modules/AdModuleLoadFadeHold.h>
 
 namespace
 {
@@ -256,6 +257,7 @@ static auto sModuleFixBrokenAudioDataSrc			= std::make_shared<Addictol::ModuleFi
 static auto sModulePapyrusLeaks						= std::make_shared<Addictol::ModulePapyrusLeaks>();
 static auto sModuleFileCacheFreeze					= std::make_shared<Addictol::ModuleFileCacheFreeze>();
 static auto sModuleTintRaceCrash					= std::make_shared<Addictol::ModuleTintRaceCrash>();
+static auto sModuleLoadFadeHold						= std::make_shared<Addictol::ModuleLoadFadeHold>();
 
 void AdRegisterPreloadModules()
 {
@@ -405,6 +407,7 @@ void AdRegisterModules()
 	modules.Register(sModuleGrimReaperAPFix,				kGameDataReady);
 	modules.Register(sModuleArmorPenetration,				kGameDataReady);
 	modules.Register(sModuleThirdPersonSpeedMult,			kGameDataReady);
+	modules.Register(sModuleLoadFadeHold,					kGameDataReady);
 	modules.Register(sModuleEncounterZoneReset,				kGameLoaded);
 	modules.Register(sModuleInputSwitch,					kGameLoaded);
 	modules.Register(sModuleLoadScreen,						kGameLoaded);

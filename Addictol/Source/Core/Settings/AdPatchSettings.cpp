@@ -8,6 +8,10 @@ namespace Addictol
 		"$Setting_PatchesThreads",
 		"All threads have priority above idle, process above normal, for adequate latency, prohibition on changing processor cores."
 	);
+	static dmui::localize::LocalizeString lsPatchesLoadFadeHold(
+		"$Setting_PatchesLoadFadeHold",
+		"Shortens the black hold after a loading screen closes, before the fade-in starts."
+	);
 	static dmui::localize::LocalizeString lsPatchesLibDeflate(
 		"$Setting_PatchesLibDeflate",
 		"Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched."
@@ -316,6 +320,15 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		false,
 		std::addressof(lsPatchesRefExtended),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bPatchesLoadFadeHold{
+		"Patches"sv,
+		"bLoadFadeHold"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsPatchesLoadFadeHold),
 		SettingApplyTiming::kNextLaunch
 	};
 }

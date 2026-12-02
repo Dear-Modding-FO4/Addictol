@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the "Load Fade Hold" module, shortening the black hold after a loading screen closes, before the fade-in starts.
 - Added the "File Cache Freeze" module, fixing loading that hangs forever once the game's file cache runs out of free entries.
 - Added the "Warn To Leave Crash" module, fixing a crash when a home owner warns the player to leave and pursues them. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
 - Added the "Skinned Decal Crash" module, fixing crashes and memory corruption when several projectiles hit the same character in one frame. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.

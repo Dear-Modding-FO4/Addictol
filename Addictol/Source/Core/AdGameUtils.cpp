@@ -1,9 +1,11 @@
 #include <Core/AdGameUtils.h>
+#include <Core/AdModule.h>
 #include "F4SE/Impl/PCH.h"
 
 #include <RE/C/COMPILER_NAME.h>
 #include <RE/C/ConcreteFormFactory.h>
 #include <RE/S/Script.h>
+#include <RE/S/Setting.h>
 #include <RE/S/ScriptCompiler.h>
 
 // Causes crashes if put above RE/S/Script.h
@@ -67,5 +69,21 @@ namespace Addictol
 			return "ERROR_NULL_MESSAGE";
 
 		return g_msgName.size() > a_msg->type ? g_msgName[a_msg->type].data() : "ERROR_NO_TYPE";
+	}
+
+	RE::Setting* FindFloatINISetting(const Module& a_module, std::string_view a_name) noexcept
+	{
+		const auto setting = RE::GetINISetting(a_name);
+		if (!setting)
+		{
+			a_module.Skip(std::format("engine setting {} is not registered", a_name));
+			return nullptr;
+		}
+		if (setting->GetType() != RE::Setting::SETTING_TYPE::kFloat)
+		{
+			a_module.Skip(std::format("engine setting {} has an unexpected type", a_name));
+			return nullptr;
+		}
+		return setting;
 	}
 }

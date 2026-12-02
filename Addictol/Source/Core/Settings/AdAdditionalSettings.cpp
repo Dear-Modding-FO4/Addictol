@@ -61,6 +61,10 @@ namespace Addictol
 		"$Setting_AdditionalMenuRefreshMs",
 		"How often an open Addictol tab refreshes its copy of plugin data, in milliseconds. Clamped to 100-2000."
 	);
+	static dmui::localize::LocalizeString lsAdditionalLoadFadeHoldSeconds(
+		"$Setting_AdditionalLoadFadeHoldSeconds",
+		"Sets the black hold after a loading screen in seconds; the game's default is 1.5 (needs bLoadFadeHold)."
+	);
 	static dmui::localize::LocalizeString lsAdditionalUseCameraOverrideScale(
 		"$Setting_AdditionalUseCameraOverrideScale",
 		"Fix the screen issue when using Terminals (needs bCustomScale)."
@@ -197,6 +201,16 @@ namespace Addictol
 		std::addressof(lsAdditionalMenuRefreshMs),
 		SettingApplyTiming::kNextLaunch,
 		SettingNumericRange{ 100.0, 2000.0 }
+	};
+
+	F32Setting fAdditionalLoadFadeHoldSeconds{
+		"Additional"sv,
+		"fLoadFadeHoldSeconds"sv,
+		SettingDisplayCategory::kPerformance,
+		0.5f,
+		std::addressof(lsAdditionalLoadFadeHoldSeconds),
+		SettingApplyTiming::kNextLaunch,
+		SettingNumericRange{ 0.0, 1.5 }
 	};
 
 	BoolSetting bAdditionalUseCameraOverrideScale{

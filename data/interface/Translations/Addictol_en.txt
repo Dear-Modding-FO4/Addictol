@@ -12,6 +12,7 @@ $Setting_AdditionalBloomScale	Bloom render-target downsample factor (needs bHigh
 $Setting_AdditionalIgnoreCompatibilityChecks	Ignore Mod Compatibility Checks.
 $Setting_AdditionalLocalMapScaleFactor	Local Map Scale Factor (needs bHighResLocalMaps).
 $Setting_AdditionalMenuRefreshMs	How often an open Addictol tab refreshes its copy of plugin data, in milliseconds. Clamped to 100-2000.
+$Setting_AdditionalLoadFadeHoldSeconds	Sets the black hold after a loading screen in seconds; the game's default is 1.5 (needs bLoadFadeHold).
 $Setting_AdditionalUseCameraOverrideScale	Fix the screen issue when using Terminals (needs bCustomScale).
 $Setting_AdditionalUseCustomFurniturePosition	Change the position of the actor based on the scale of the actor when using furnitures (needs bCustomScale).
 $Setting_FixesGreyMovie	Fixes a bug where movies that don't define "BackgroundAlpha" on their movie root could load with a grey background.
@@ -102,6 +103,7 @@ $Setting_FixesPapyrusLeaks	Releases Papyrus scripts the engine leaves bound to d
 $Setting_FixesFileCacheFreeze	Fixes loading hanging forever once the game's file cache runs out of free entries.
 $Setting_FixesTintRaceCrash	Fixes a save load crash when an NPC has tint data but no race.
 $Setting_PatchesThreads	All threads have priority above idle, process above normal, for adequate latency, prohibition on changing processor cores.
+$Setting_PatchesLoadFadeHold	Shortens the black hold after a loading screen closes, before the fade-in starts.
 $Setting_PatchesLibDeflate	Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched.
 $Setting_PatchesLoadScreen	Black loading screen with fixes for 21:9 display.Need High FPS Physics Fix mod, otherwise slowly loads game.
 $Setting_PatchesProfile	Added settings Pref.ini for default.ini, This provides an opportunity mods change settings Pref.ini.

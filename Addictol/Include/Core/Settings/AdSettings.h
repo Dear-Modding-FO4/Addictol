@@ -28,6 +28,7 @@ namespace Addictol
 	extern BoolSetting bPatchesAudioSwitch;
 	extern BoolSetting bPatchesHighResLocalMaps;
 	extern BoolSetting bPatchesRefExtended;
+	extern BoolSetting bPatchesLoadFadeHold;
 
 	extern BoolSetting bFixesGreyMovie;
 	extern BoolSetting bFixesPackageAllocateLocation;
@@ -148,6 +149,7 @@ namespace Addictol
 	extern BoolSetting bAdditionalIgnoreCompatibilityChecks;
 	extern F32Setting fAdditionalLocalMapScaleFactor;
 	extern U32Setting uAdditionalMenuRefreshMs;
+	extern F32Setting fAdditionalLoadFadeHoldSeconds;
 	extern BoolSetting bAdditionalUseCameraOverrideScale;
 	extern BoolSetting bAdditionalUseCustomFurniturePosition;
 }
