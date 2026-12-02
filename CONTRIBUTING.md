@@ -164,7 +164,7 @@ The C++ initializer is the only default. The game writes descriptions and user o
 empty stub that packaging fills with `Tools/AdSettingsGenerator`; do not populate it by hand.
 
 Default a new module to `true` only for an outright bug fix that is safe and validated in game.
-Heuristics and behavior changes ship `false` until they have field data.
+Heuristics and behavior changes ship `true` once they are validated in game; until then they ship `false`.
 
 ## Game addresses across OG, NG and AE
 
