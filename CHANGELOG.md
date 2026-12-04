@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the "PipBoy Inventory" module, rebuilding only changed Pip-Boy inventory entries to reduce hitches with large inventories while the Pip-Boy is open.
 - Added the "Form Type Cache" module, fixing a rare crash where a record loaded on one thread could be given another record's type by the game's shared signature lookup cache.
 - Telemetry: Added Form Type Audit, which counts record type lookups where the game's shared cache returned the wrong type; with Form Type Cache off the game's answer is still returned.
 - Added the "Post Load Update" module, ending the Papyrus catch-up after a door, fast travel or coc as soon as scripts are idle, instead of always holding the loading screen for 500 ms.

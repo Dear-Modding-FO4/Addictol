@@ -125,6 +125,7 @@
 #include <Modules/AdModuleLoadFadeHold.h>
 #include <Modules/AdModuleLoadQueueWait.h>
 #include <Modules/AdModulePostLoadUpdate.h>
+#include <Modules/AdModulePipBoyInventory.h>
 #include <Modules/AdModuleFormTypeCache.h>
 
 namespace
@@ -153,6 +154,7 @@ static auto sModuleFacegen							= std::make_shared<Addictol::ModuleFacegen>();
 static auto sModuleFormLoadTiming					= std::make_shared<Addictol::ModuleFormLoadTiming>();
 static auto sModuleSaveLoadTiming					= std::make_shared<Addictol::ModuleSaveLoadTiming>();
 static auto sModulePostLoadUpdate					= std::make_shared<Addictol::ModulePostLoadUpdate>();
+static auto sModulePipBoyInventory					= std::make_shared<Addictol::ModulePipBoyInventory>();
 static auto sModuleBGSAIWorldLocationRefRadius		= std::make_shared<Addictol::ModuleBGSAIWorldLocationRefRadius>();
 static auto sModuleSafeExit							= std::make_shared<Addictol::ModuleSafeExit>();
 static auto sModuleUnalignedLoad					= std::make_shared<Addictol::ModuleUnalignedLoad>();
@@ -310,6 +312,7 @@ void AdRegisterModules()
 	modules.Register(sModuleFormLoadTiming);
 	modules.Register(sModuleSaveLoadTiming);
 	modules.Register(sModulePostLoadUpdate);
+	modules.Register(sModulePipBoyInventory);
 	modules.Register(sModuleBGSAIWorldLocationRefRadius);
 	modules.Register(sModuleSafeExit);
 	modules.Register(sModuleThreads);

@@ -20,6 +20,10 @@ namespace Addictol
 		"$Setting_PatchesPostLoadUpdate",
 		"Ends the Papyrus catch-up after a door, fast travel or coc as soon as scripts are idle, instead of always holding the loading screen for 500 ms."
 	);
+	static dmui::localize::LocalizeString lsPatchesPipBoyInventory(
+		"$Setting_PatchesPipBoyInventory",
+		"Rebuilds only the Pip-Boy inventory entries that changed, reducing hitches with large inventories while the Pip-Boy is open."
+	);
 	static dmui::localize::LocalizeString lsPatchesLibDeflate(
 		"$Setting_PatchesLibDeflate",
 		"Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched."
@@ -355,6 +359,15 @@ namespace Addictol
 		SettingDisplayCategory::kPerformance,
 		true,
 		std::addressof(lsPatchesPostLoadUpdate),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bPatchesPipBoyInventory{
+		"Patches"sv,
+		"bPipBoyInventory"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsPatchesPipBoyInventory),
 		SettingApplyTiming::kNextLaunch
 	};
 }

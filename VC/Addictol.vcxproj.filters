@@ -429,6 +429,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModulePuddleCubemaps.cpp">
       <Filter>Source\Modules\P</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePipBoyInventory.cpp">
+      <Filter>Source\Modules\P</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModulePostLoadUpdate.cpp">
       <Filter>Source\Modules\P</Filter>
     </ClCompile>
@@ -937,6 +940,9 @@
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModulePuddleCubemaps.h">
+      <Filter>Include\Modules\P</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePipBoyInventory.h">
       <Filter>Include\Modules\P</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModulePostLoadUpdate.h">
