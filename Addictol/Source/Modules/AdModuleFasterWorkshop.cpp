@@ -50,14 +50,7 @@ namespace Addictol
 		// the filter vanilla maps to null, which selects keywordless recipes
 		static const RE::TESForm* GetDefaultFilter() noexcept
 		{
-			constexpr auto object = RE::DEFAULT_OBJECT::kWorkshopMiscItemKeyword;
-			if (RELEX::IsRuntimeOG())
-				return RE::BGSDefaultObjectManager::GetSingleton()->GetDefaultObject(object);
-
-			// NG/AE shifted this default object up by one
-			using func_t = RE::TESForm* (*)(std::uint32_t);
-			static REL::Relocation<func_t> func{ RE::ID::BGSDefaultObjectManager::GetDefaultObject };
-			return func(std::to_underlying(object) + 1);
+			return RE::BGSDefaultObjectManager::GetSingleton()->GetDefaultObject(RE::DEFAULT_OBJECT::kWorkshopMiscItemKeyword);
 		}
 
 		// ---- Map Functions ---- //
