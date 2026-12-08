@@ -1,4 +1,5 @@
 #include <Modules/AdModuleHBAOSkipSAO.h>
+#include <Core/AdGameUtils.h>
 #include <Core/AdUtils.h>
 
 #include <RE/I/ImageSpaceEffectScalableAmbientObscuranceCS.h>
@@ -46,12 +47,9 @@ namespace Addictol
 			return false;
 		}
 
-		s_hbao = RE::GetINISetting("bEnable:NVHBAO"sv);
+		s_hbao = FindINISetting(*this, "bEnable:NVHBAO"sv, RE::Setting::SETTING_TYPE::kBinary);
 		if (!s_hbao)
-		{
-			Skip("bEnable:NVHBAO is not registered"sv);
 			return false;
-		}
 
 		s_imagespaceSAO = reinterpret_cast<ImagespaceSAO_t>(RELEX::DetourCall(callSite.address(), reinterpret_cast<uintptr_t>(&HKImagespaceSAO)));
 		return s_imagespaceSAO != nullptr;

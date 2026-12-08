@@ -26,7 +26,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsPatchesHBAOSkipSAO(
 		"$Setting_PatchesHBAOSkipSAO",
-		"Skips the game's own ambient occlusion and blur passes while HBAO+ is enabled, since HBAO+ overwrites their result."
+		"Saves GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites."
 	);
 	static dmui::localize::LocalizeString lsPatchesLibDeflate(
 		"$Setting_PatchesLibDeflate",

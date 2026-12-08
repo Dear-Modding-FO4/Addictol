@@ -23,7 +23,7 @@ namespace Addictol
 	{
 		using namespace loadFadeHoldDetail;
 
-		const auto setting = FindFloatINISetting(*this, kSetting);
+		const auto setting = FindINISetting(*this, kSetting, RE::Setting::SETTING_TYPE::kFloat);
 		if (!setting)
 			return false;
 

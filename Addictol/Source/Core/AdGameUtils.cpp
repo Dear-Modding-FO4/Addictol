@@ -71,7 +71,7 @@ namespace Addictol
 		return g_msgName.size() > a_msg->type ? g_msgName[a_msg->type].data() : "ERROR_NO_TYPE";
 	}
 
-	RE::Setting* FindFloatINISetting(const Module& a_module, std::string_view a_name) noexcept
+	RE::Setting* FindINISetting(const Module& a_module, std::string_view a_name, RE::Setting::SETTING_TYPE a_type) noexcept
 	{
 		const auto setting = RE::GetINISetting(a_name);
 		if (!setting)
@@ -79,7 +79,7 @@ namespace Addictol
 			a_module.Skip(std::format("engine setting {} is not registered", a_name));
 			return nullptr;
 		}
-		if (setting->GetType() != RE::Setting::SETTING_TYPE::kFloat)
+		if (setting->GetType() != a_type)
 		{
 			a_module.Skip(std::format("engine setting {} has an unexpected type", a_name));
 			return nullptr;
