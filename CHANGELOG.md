@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the "HBAO Skip SAO" module, skipping the game's own ambient occlusion and blur passes while HBAO+ is enabled, since HBAO+ overwrites their result.
 - Added the "PipBoy Inventory" module, rebuilding only changed Pip-Boy inventory entries to reduce hitches with large inventories while the Pip-Boy is open.
 - Added the "Form Type Cache" module, fixing a rare crash where a record loaded on one thread could be given another record's type by the game's shared signature lookup cache.
 - Telemetry: Added Form Type Audit, which counts record type lookups where the game's shared cache returned the wrong type; with Form Type Cache off the game's answer is still returned.

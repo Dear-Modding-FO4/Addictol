@@ -108,6 +108,7 @@ $Setting_PatchesLoadFadeHold	Shortens the black hold after a loading screen clos
 $Setting_PatchesLoadQueueWait	Checks for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it.
 $Setting_PatchesPostLoadUpdate	Ends the Papyrus catch-up after a door, fast travel or coc as soon as scripts are idle, instead of always holding the loading screen for 500 ms.
 $Setting_PatchesPipBoyInventory	Rebuilds only the Pip-Boy inventory entries that changed, reducing hitches with large inventories while the Pip-Boy is open.
+$Setting_PatchesHBAOSkipSAO	Skips the game's own ambient occlusion and blur passes while HBAO+ is enabled, since HBAO+ overwrites their result.
 $Setting_PatchesLibDeflate	Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched.
 $Setting_PatchesLoadScreen	Black loading screen with fixes for 21:9 display.Need High FPS Physics Fix mod, otherwise slowly loads game.
 $Setting_PatchesProfile	Added settings Pref.ini for default.ini, This provides an opportunity mods change settings Pref.ini.

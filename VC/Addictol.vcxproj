@@ -151,6 +151,7 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleLoadQueueWait.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModulePostLoadUpdate.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModulePipBoyInventory.cpp" />
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleHBAOSkipSAO.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleLocalMapRotation.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleLODDistance.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleMagicEffectApplyEvent.cpp" />
@@ -340,6 +341,7 @@
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleLoadQueueWait.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModulePostLoadUpdate.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModulePipBoyInventory.h" />
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleHBAOSkipSAO.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleLocalMapRotation.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleLODDistance.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleMagicEffectApplyEvent.h" />

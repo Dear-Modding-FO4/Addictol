@@ -24,6 +24,10 @@ namespace Addictol
 		"$Setting_PatchesPipBoyInventory",
 		"Rebuilds only the Pip-Boy inventory entries that changed, reducing hitches with large inventories while the Pip-Boy is open."
 	);
+	static dmui::localize::LocalizeString lsPatchesHBAOSkipSAO(
+		"$Setting_PatchesHBAOSkipSAO",
+		"Skips the game's own ambient occlusion and blur passes while HBAO+ is enabled, since HBAO+ overwrites their result."
+	);
 	static dmui::localize::LocalizeString lsPatchesLibDeflate(
 		"$Setting_PatchesLibDeflate",
 		"Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched."
@@ -368,6 +372,15 @@ namespace Addictol
 		SettingDisplayCategory::kPerformance,
 		true,
 		std::addressof(lsPatchesPipBoyInventory),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bPatchesHBAOSkipSAO{
+		"Patches"sv,
+		"bHBAOSkipSAO"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsPatchesHBAOSkipSAO),
 		SettingApplyTiming::kNextLaunch
 	};
 }

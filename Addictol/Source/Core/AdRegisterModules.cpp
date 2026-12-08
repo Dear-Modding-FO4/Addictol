@@ -126,6 +126,7 @@
 #include <Modules/AdModuleLoadQueueWait.h>
 #include <Modules/AdModulePostLoadUpdate.h>
 #include <Modules/AdModulePipBoyInventory.h>
+#include <Modules/AdModuleHBAOSkipSAO.h>
 #include <Modules/AdModuleFormTypeCache.h>
 
 namespace
@@ -155,6 +156,7 @@ static auto sModuleFormLoadTiming					= std::make_shared<Addictol::ModuleFormLoa
 static auto sModuleSaveLoadTiming					= std::make_shared<Addictol::ModuleSaveLoadTiming>();
 static auto sModulePostLoadUpdate					= std::make_shared<Addictol::ModulePostLoadUpdate>();
 static auto sModulePipBoyInventory					= std::make_shared<Addictol::ModulePipBoyInventory>();
+static auto sModuleHBAOSkipSAO						= std::make_shared<Addictol::ModuleHBAOSkipSAO>();
 static auto sModuleBGSAIWorldLocationRefRadius		= std::make_shared<Addictol::ModuleBGSAIWorldLocationRefRadius>();
 static auto sModuleSafeExit							= std::make_shared<Addictol::ModuleSafeExit>();
 static auto sModuleUnalignedLoad					= std::make_shared<Addictol::ModuleUnalignedLoad>();
@@ -420,6 +422,7 @@ void AdRegisterModules()
 	modules.Register(sModuleArmorPenetration,				kGameDataReady);
 	modules.Register(sModuleThirdPersonSpeedMult,			kGameDataReady);
 	modules.Register(sModuleLoadFadeHold,					kGameDataReady);
+	modules.Register(sModuleHBAOSkipSAO,					kGameDataReady);
 	modules.Register(sModuleEncounterZoneReset,				kGameLoaded);
 	modules.Register(sModuleInputSwitch,					kGameLoaded);
 	modules.Register(sModuleLoadScreen,						kGameLoaded);
