@@ -1,0 +1,372 @@
+$Setting_AdditionalDbgFacegenOutput	Отладочные сообщения о наличии facegen у NPC в консоли и логе (требует bFacegen).
+$Setting_AdditionalUseNewRedistributable	Перенаправляет импортированные функции работы с памятью на CRT из Addictol; сбои памяти могут приписываться Addictol (требует bMemoryManager).
+$Setting_AdditionalAllocator	Выбирает бэкенд аллокатора: стандартный (собственные аллокаторы игры), voltek, mimalloc или rpmalloc.
+$Setting_AdditionalZlibBackend	Выбирает бэкенд распаковки zlib: стандартный, zlib, zlib-ng, isa-l, hybrid-zlib-ng или hybrid-isa-l. Гибридные режимы сначала пробуют libdeflate, если поток помещается в один вызов (требует bLibDeflate).
+$Setting_AdditionalLogLevel	Задаёт уровень логирования во время работы: trace, debug, info, warn, error, critical или off.
+$Setting_AdditionalLogFlushLevel	Записывает лог на диск после сообщений этого уровня и выше: trace, debug, info, warn, error, critical или off.
+$Setting_AdditionalScaleformPageSize	Размер страницы (в КБ), в оригинале 64. Больше — лучше, но выше расход памяти. Лимит 2 МБ (2048), округляется вниз до степени двойки (требует bScaleformAllocator).
+$Setting_AdditionalScaleformHeapSize	Размер кучи (в МБ), в оригинале 2048. Это вся доступная память; её нехватка = вылет (CTD). Лимит 8 ГБ (8192), число должно быть кратно 8 (требует bScaleformAllocator).
+$Setting_AdditionalFullPrecisionDecalsEffectShaders	Исправляет частицы эффект-шейдеров на мешах полной точности (требует bFullPrecisionDecals).
+$Setting_AdditionalMaxPapyrusOpsPerFrame	Максимум операций Papyrus на кадр. Больше число — в среднем лучше производительность скриптов.
+$Setting_AdditionalBloomScale	Коэффициент понижения разрешения bloom-таргета (требует bHighResBloom). 1 = полное разрешение экрана (высшее качество, максимальная нагрузка на GPU), 2 = половина (рекомендуется), 4 = четверть как в оригинале, 8 = восьмая часть.
+$Setting_AdditionalIgnoreCompatibilityChecks	Игнорировать проверки совместимости модов.
+$Setting_AdditionalLocalMapScaleFactor	Коэффициент масштаба локальной карты (требует bHighResLocalMaps).
+$Setting_AdditionalMenuRefreshMs	Как часто открытая вкладка Addictol обновляет свою копию данных плагинов, в миллисекундах. Ограничено диапазоном 100–2000.
+$Setting_AdditionalLoadFadeHoldSeconds	Задаёт длительность чёрной заставки после экрана загрузки в секундах; по умолчанию в игре 1,5 (требует bLoadFadeHold).
+$Setting_AdditionalUseCameraOverrideScale	Исправляет проблему с экраном при использовании терминалов (требует bCustomScale).
+$Setting_AdditionalUseCustomFurniturePosition	Меняет положение актёра в зависимости от его масштаба при использовании мебели (требует bCustomScale).
+$Setting_FixesGreyMovie	Исправляет баг, из-за которого фильмы, не задающие «BackgroundAlpha» в корне своей movie-сцены, могли загружаться с серым фоном.
+$Setting_FixesPackageAllocateLocation	Исправляет вылет при выделении памяти под локацию для пакета.
+$Setting_FixesInitTints	Убирает блокировку при загрузке тинтов NPC из Fallout4.esm, а также для NPC с установленным флагом IsChargenPresent.
+$Setting_FixesLODDistance	Исправляет краткое повторное появление LOD дальних объектов загруженной ячейки, когда включается или перестраивается ссылка с дальним LOD.
+$Setting_FixesActorIsHostileToActor	Исправляет вылет при вызове Actor.IsHostileToActor с пустой формой (none).
+$Setting_FixesBGSAIWorldLocationRefRadius	Исправляет вылет в BGSAIWorldLocationRefRadius, когда целевая ссылка пуста.
+$Setting_FixesSafeExit	Исправляет вылеты и зависания, связанные с выходом из игры. Покрывает как вылеты при выключении F4SE-плагинов, так и зависание при выходе на рабочий стол.
+$Setting_FixesUnalignedLoad	Исправляет вылет, связанный с SIMD-интринсиками выровненной загрузки (aligned move) на невыровненной памяти.
+$Setting_FixesCellInit	Исправляет вылет, когда форма не преобразуется в указатель на форму для выгруженных ячеек.
+$Setting_FixesWorkbenchSwap	Исправляет вылет при разборе или замене множества предметов инвентаря в верстаке.
+$Setting_FixesMaxStdIO	Задаёт максимальное количество дескрипторов stdio. -1 выбирает 512; предел времени выполнения — 2048 на OG и 8192 на NG/AE.
+$Setting_FixesMovementPlanner	Исправляет баг, из-за которого «Планировщик движений» падал на не-актёрах.
+$Setting_FixesCompanionStrayBullet	Не даёт спутникам/напарникам стрелять в игрока во время боя и сразу после него (при выходе из боя им перевооружается оружие).
+$Setting_FixesEscapeFreeze	Исправляет зависание (дедлок) в бою при проверках условий перков: они вычисляются без глобальной блокировки условий.
+$Setting_FixesIOChacher	Использует дисковый кеш для ввода-вывода, снижая активность диска.
+$Setting_FixesCosaveIO	Буферизует чтение F4SE co-save в память, так что загрузка сохранения выполняет одно чтение вместо тысяч системных вызовов.
+$Setting_FixesTESObjectREFRGetEncounterZone	Исправляет вылет при поиске зоны encounters (Encounter Zone) у ссылки, которая ещё не инициализирована.
+$Setting_FixesPipBoyLightInv	Исправляет вылет, когда при включённом свете Pip-Boy открывается инвентарь.
+$Setting_FixesInteriorNavCut	Исправляет баг движка, из-за которого разрезы навмеша мастерской сохранялись во всех внутренних ячейках.
+$Setting_FixesMagicEffectApplyEvent	Исправляет вылет, когда события применения магического эффекта отправляются на пустые ссылки.
+$Setting_FixesMagicEffectConditions	Исправляет баг точности чисел с плавающей запятой, из-за которого условия магических эффектов со временем переставали пересчитываться в длинных сессиях.
+$Setting_FixesEncounterZoneReset	Исправляет мгновенный сброс зон encounters сразу после выхода из них пешком.
+$Setting_FixesLeveledListCrash	Предотвращает проблему, при которой уровневые списки могут содержать более 255 записей — это приводило к вылету игры при их разрешении.
+$Setting_FixesBakaMaxPapyrusOps	Исправляет выделение страниц скриптов и команду Toggle Scripts, регулируя максимум операций Papyrus на кадр через nMaxPapyrusOpsPerFrame.
+$Setting_FixesPapyrusGCBug	Исправляет критический баг сборки мусора, вызывающий преждевременное завершение цикла: предотвращает «голодание» инкрементальной GC и «Long Save Bug».
+$Setting_FixesCreateD3DAndSwapchain	Исправляет вылет при запуске при перечислении некоторых режимов монитора.
+$Setting_FixesCheckInternetAccess	Устраняет утечки памяти при потере доступа в интернет.
+$Setting_FixesStolenPowerArmorOwnership	Исправляет проблему, из-за которой игрок так и не получал права владения украденными каркасами силовой брони.
+$Setting_FixesManyItems	Исправляет лимит стопки предметов, позволяя добавлять/выбрасывать более 32767 предметов (с генерацией стопок), аналогично модам Add/Drop7FFFPatch.
+$Setting_FixesCombatMusic	Исправляет проблему, из-за которой боевая музыка могла продолжать играть по кругу после окончания боя или загрузки сохранения.
+$Setting_FixesWorkbenchSound	Исправляет проблему, из-за которой звуковые эффекты верстака бесконечно зацикливались на актёрах. Эту проблему обычно называют «багом звука швейной машинки».
+$Setting_FixesActorCauseSaveBloat	Удаляет неиспользуемые данные ActorCause из снарядов при выгрузке ячейки, чтобы уменьшить размер сохранения.
+$Setting_FixesAnimSignedCrash	Исправляет вылет (CTD) при загрузке анимаций с 16-битными ID событий со взятым старшим битом.
+$Setting_FixesBethesdaNetCrash	Исправляет вылет при запуске на неанглоязычных установках Windows, вызванный не-ASCII символами в заголовках ответов Bethesda.net.
+$Setting_FixesUtilityShader	Исправляет вылет, когда для заданного ID техники не находится шейдер.
+$Setting_FixesPipBoyCursorConstraints	Автоматически задаёт ограничения курсора Pip-Boy по его разрешению для геймпадов.
+$Setting_FixesMuzzleFlashLight	Исправляет баг, из-за которого свет от вспышки выстрела продолжал освещать сцену после её окончания.
+$Setting_FixesPowerGridScrap	Исправляет вылет при разборе или подключении проводки после удаления мода на поселение: очищает «осиротевшие» записи энергосети, оставшиеся от удалённых ссылок.
+$Setting_FixesViewmodelShading	Исправляет неверное зеркальное освещение модели от первого лица, вызванное тем, что вектор позиции глаз не учитывал покадровое смещение света движка.
+$Setting_FixesDofFix	Исправляет размытие модели от первого лица глубиной резкости (прицеливание с мушкой, диалоговая камера), повторно растеризуя её после прохода DoF.
+$Setting_FixesToggleGrassCommand	Исправляет команду «ToggleGrass» / «tg», которая в версиях AE была функцией ссылки.
+$Setting_FixesTextureLoadCrash	Исправляет вылет, если NiTexture при создании оказалась nullptr, исправляет уровень деградации и также записывает в лог ошибки загрузки текстур.
+$Setting_FixesSaveInitialDataCrash	Исправляет вылет, когда скрипт освобождает созданную ссылку без ячейки, например предмет, перемещённый в инвентарь.
+$Setting_FixesTextureArraySliceCrash	Исправляет вылет, когда стример текстур загружает данные в массив текстур (например, тинты лица NPC), который был освобождён во время чтения среза.
+$Setting_FixesTextureCreateCrash	Исправляет вылет, когда рендерер регистрирует текстуру, которую D3D11 отказался создавать, например блочно-сжатую текстуру, верхний mip которой не кратен 4.
+$Setting_FixesFullPrecisionDecals	Включает исправления проекции декалей и частиц эффект-шейдеров на мешах полной точности.
+$Setting_FixesShaderReferenceEffectLifetime	Предотвращает вылеты, когда актёр с активным эффект-шейдером выгружается: шейдер отсоединяется при уничтожении его магического эффекта.
+$Setting_FixesMagicKeywordCrash	Исправляет вылет, когда у предмета магического эффекта нет настройки эффекта.
+$Setting_FixesEffectEnvMapCrash	Исправляет вылет, когда у материала эффект-шейдера включено отображение окружения, но нет текстуры окружения.
+$Setting_FixesNavmeshLocationCrash	Исправляет вылет, когда боевой ИИ ищет по навмешу допустимую позицию для атаки или возвращения.
+$Setting_FixesWarnToLeaveCrash	Исправляет вылет, когда владелец дома предупреждает игрока о необходимости уйти и начинает его преследовать.
+$Setting_FixesSkinnedDecalCrash	Исправляет вылеты и порчу памяти, когда в один кадр по одному персонажу попадают несколько снарядов.
+$Setting_FixesFootIkRaycastCrash	Исправляет вылет, когда одновременно загружено более 50 персонажей с foot IK.
+$Setting_FixesEffectItemConditions	Не даёт условиям эффекта, чей магический эффект отсутствует или неверного типа, привязаться к предыдущему эффекту.
+$Setting_FixesCreatedRefBaseCrash	Исправляет вылет при загрузке сохранения, когда у созданной ссылки потерян базовый объект.
+$Setting_FixesAttachLightCrash	Исправляет вылет, когда у эффекта попадания света нет корневой точки привязки.
+$Setting_FixesDownwardAiming	Исправляет баг, из-за которого выстрелы не срабатывали должным образом при прицеливании вниз в приседе на гребне.
+$Setting_FixesThirdPersonSpeedMult	Заставляет значение актёра SpeedMult влиять на скорость спринта и подкрадывания от третьего лица, как в первом.
+$Setting_FixesSprintStutter	Убирает микроподёргивание камеры при спринте от первого лица, повышая порог привязки изменения позиции.
+$Setting_FixesMoonRotation	Исправляет ориентацию лунного диска при инициализации луны.
+$Setting_FixesCrashRemoveRefFix	Исправляет вылет, когда функция удаления ссылки класса BGSObjectVisibilityManager не передаёт TESObjectREFR.
+$Setting_FixesClimateLoad	Исправляет баг, из-за которого игра не применяла данные восхода и заката из записей климата, если сохранение загружалось в интерьере.
+$Setting_FixesMusicOverlap	Исправляет баг, из-за которого одновременно играло несколько музыкальных треков.
+$Setting_FixesPuddleCubemaps	Обнуляет кубическую карту окружения воды в каждом worldspace, чтобы убрать мерцание луж и лужиц крови (также убирает отражения кубической карты на воде).
+$Setting_FixesCubemapArray	Исправляет отключение отражений кубических карт у материалов, когда у одной кубической карты неожиданный размер, формат или число mip, путём конвертации всех кубических карт в фиксированный массив 128x128 (заменяет скрипт Fix Cubemaps для xEdit).
+$Setting_FixesStringPoolRelease	Перехватывает вылет, когда игра освобождает недопустимую строку, и записывает в лог, какой код это сделал.
+$Setting_FixesLoadOrder	Исправляет несколько проблем порядка загрузки (Load Order) на AE при включённой Creations Platform: отключение или перемещение плагинов, невозможность переключить некоторые плагины в игре и зависание при загрузке.
+$Setting_FixesHUDMessageQueue	Исправляет вылет, связанный с очередью сообщений HUD, на NG и AE.
+$Setting_FixesWaterJetpackFix	Исправляет баг, из-за которого вход в воду не сбрасывал состояние реактивного ранца, позволяя игроку снова прыгать/летать.
+$Setting_FixesCraftingMenuFix	Снижает лаги при просмотре слотов модификаций в меню крафта оружия/брони. Меню перестаёт обходить все массивы форм COBJ/OMOD при каждом переключении слота.
+$Setting_FixesAIProcess3DUpdateFlag	Исправляет баг, при котором отсутствовала проверка на nullptr, когда ИИ персонажа отключён.
+$Setting_FixesNPCHealthOverflowFix	Исправляет переполнение в отрицательные значения автокалкулируемого здоровья и очков действия NPC высокого уровня, из-за которого они могли мгновенно падать замертво.
+$Setting_FixesBrokenAudioDataSrc	Исправляет вылет, когда блок данных стримируемого WAV- или XWM-звука заявляет больше байтов, чем есть в файле: игра запрашивала около 4 ГБ памяти.
+$Setting_FixesGrimReaperAPFix	Исправляет то, что перк «Жнец» (Grim Reaper's Sprint) восполнял очки действия только до постоянного предела, не заполняя временные бонусы от алкоголя, еды и препаратов.
+$Setting_FixesLeveledItemHealth	Исправляет то, что TESObjectREFR::InitLeveledItems записывала здоровье уровневого предмета за пределы массива разбора, когда уровневый список в записи контейнера с номером 16 и далее содержал здоровье, отличное от 100%: это портило кучу.
+$Setting_FixesArmorPenetration	Исправляет проблему, из-за которой пробивание брони не сбрасывалось при снятии или смене оружия.
+$Setting_FixesLocalMapRotation	Исправляет проблему, из-за которой маркеры карты игрока в повёрнутых ячейках оказывались не там, где ожидается.
+$Setting_FixesNeverFadesSpotlight	Исправляет ситуацию, когда прожекторы с отбрасываемыми тенями и флагом Never Fades отсекались вместо пропуска проверки расстояния.
+$Setting_FixesLightOrder	Исправляет то, что previs отбрасывал списки источников света объектов, из-за чего стекло и другие объекты освещались только солнцем.
+$Setting_FixesLightPriority	Исправляет ситуацию, когда объекты, освещённые более чем четырьмя источниками, получали четыре самых слабых вместо четырёх самых сильных.
+$Setting_FixesRadioSilence	[ЭКСПЕРИМЕНТАЛЬНО] Исправляет проблему, из-за которой радиосигналы со временем могли замолкать.
+$Setting_FixesQuestLogBloat	Предотвращает добавление дублирующихся узлов журнала заданий повторяемыми заданиями и удаляет дубликаты из разросшихся журналов заданий при загрузке сохранения.
+$Setting_FixesCustomScale	Исправляет проблемы прицеливания, возникающие при изменении масштаба игрока.
+$Setting_FixesArchiveStreamClose	Ожидает завершения незакрытых операций чтения стримера BA2 перед закрытием сжатых архивов, предотвращая порчу кучи.
+$Setting_FixesPapyrusLeaks	Освобождает Papyrus-скрипты, которые движок оставляет привязанными к уничтоженным предметам инвентаря и неиспользуемым обёрткам форм плагинов; существующие сохранения чистятся при загрузке.
+$Setting_FixesFileCacheFreeze	Исправляет вечное зависание загрузки, когда в файловом кеше игры заканчиваются свободные записи.
+$Setting_FixesTintRaceCrash	Исправляет вылет при загрузке сохранения, когда у NPC есть данные тинтов, но нет расы.
+$Setting_FixesFormTypeCache	Исправляет редкий вылет, когда запись, загруженная в одном потоке, получала через общий кеш поиска тип другой записи.
+$Setting_PatchesThreads	Все потоки получают приоритет выше idle, процесс — выше normal, для адекватной задержки; запрещено менять ядра процессора.
+$Setting_PatchesLoadFadeHold	Сокращает чёрную заставку после закрытия экрана загрузки, до начала появления изображения.
+$Setting_PatchesLoadQueueWait	Проверяет завершение работы по загрузке каждые 1 мс вместо каждых 50 мс, пока экран загрузки её ожидает.
+$Setting_PatchesPostLoadUpdate	Завершает «догоняющую» обработку Papyrus после двери, быстрого перемещения или coc, как только скрипты простаивают, вместо того чтобы всегда держать экран загрузки 500 мс.
+$Setting_PatchesPipBoyInventory	Перестраивает только изменившиеся записи инвентаря Pip-Boy, снижая подтормаживания с большими инвентарями при открытом Pip-Boy.
+$Setting_PatchesHBAOSkipSAO	Экономит время GPU, пропуская проходы ambient occlusion игры, которые перезаписываются HBAO+.
+$Setting_PatchesLibDeflate	Заменяет распаковку zlib игры бэкендом, выбранным в sZlibBackend. Если zlib уже патчит другой мод, zlib игры остаётся нетронутым.
+$Setting_PatchesLoadScreen	Чёрный экран загрузки с исправлениями для мониторов 21:9. Нужен мод High FPS Physics Fix, иначе игра грузится медленно.
+$Setting_PatchesProfile	Добавлены настройки Pref.ini для default.ini — это даёт модам возможность менять настройки Pref.ini.
+$Setting_PatchesAchievements	Включает достижения на модифицированных сохранениях.
+$Setting_PatchesFacegen	Включает поддержку facegen и убирает зависания.
+$Setting_PatchesMemoryManager	Заменяет глобальный менеджер памяти аллокатором vmm.
+$Setting_PatchesSmallBlockAllocator	Заменяет аллокаторы малых блоков памяти аллокатором visper.
+$Setting_PatchesSmallBlockAllocatorUseSelectedHeap	Направляет выделения малых блоков в выбранную кучу вместо visper.
+$Setting_PatchesScaleformAllocator	Заменяет аллокатор памяти Scaleform на аллокатор ОС.
+$Setting_PatchesBSMTAManager	Общее улучшение производительности рендеринга.
+$Setting_PatchesBSPreCulledObjects	Общее улучшение производительности рендеринга.
+$Setting_PatchesINISettingCollection	Ускоряет запуск при большом порядке загрузки за счёт оптимизации чтения настроек INI.
+$Setting_PatchesArchiveLimits	Увеличивает допустимое число архивов с 255 GNRL и 254 DX10 до 65355.
+$Setting_PatchesInputSwitch	Автоматически переключает ввод между клавиатура + мышь и геймпадом.
+$Setting_PatchesFasterWorkshop	Снижает лаги при открытии меню мастерской.
+$Setting_PatchesSaveAddedSoundCategories	Сохраняет громкость звуковых категорий, добавленных модами.
+$Setting_PatchesCOMInit	Блокирует использование модами неверных настроек инициализации COM-интерфейсов.
+$Setting_PatchesHighResBloom	Повышает разрешение bloom-таргета, чтобы убрать мерцание ярких пикселей (блики солнца, неон, огонь). Стоимость масштабируется с nBloomScale.
+$Setting_PatchesDpiScaling	Помечает процесс как DPI-aware, чтобы меню и курсор корректно отслеживались на высоких DPI-десктопах.
+$Setting_PatchesSaveCompression	Меняет сжатие сохранений движка на libdeflate (уровень zlib 6) для более быстрых и чуть меньших сохранений.
+$Setting_PatchesAudioSwitch	Позволяет бесшовно переключать аудиоустройства для XAudio 2.7: автоматически переходит на новое устройство по умолчанию.
+$Setting_PatchesHighResLocalMaps	Повышает разрешение локальных карт, масштабируется с fLocalMapScaleFactor. Влияет и на приложение Companion, может повысить производительность и расход видеопамяти.
+$Setting_PatchesRefExtended	[Экспериментально] [Только последняя AE] Увеличивает число доступных BSPointerHandle с 2^21 до 2^23, уменьшая внутренний счётчик QRefCount с 2^10 до 2^8. Для большого порядка загрузки, чтобы играть дольше 2 часов. Включайте, только если срабатывает «OUT OF HANDLE ARRAY ENTRIES». Используйте на свой риск! Массовое изменение всего .exe — более 15 тысяч правок.
+$Setting_TelemetryEnabled	Включает малозатратную выборочную телеметрию.
+$Setting_TelemetryOperationProfiling	Включает выборочный захват профилирования операций при следующем запуске.
+$Setting_TelemetrySampleMs	Задаёт частоту выборки телеметрии в миллисекундах.
+$Setting_TelemetryFrameRecordMs	Задаёт порог, выше которого записываются отдельные кадры.
+$Setting_TelemetryCsv	Экспортирует выборочную телеметрию в AddictolTelemetry.csv и AddictolSeries.csv.
+$Setting_TelemetryPluginTiming	Замеряет экспорты и колбэки F4SE-плагинов.
+$Setting_TelemetryFormLoadTiming	Замеряет компиляцию и создание форм.
+$Setting_TelemetrySaveLoadTiming	Замеряет загрузку сохранений: нативные этапы загрузки, восстановление Papyrus и экран загрузки.
+$Setting_TelemetryFormTypeAudit	Подсчитывает поиски типов записей, где общий кеш игры возвращал неверный тип, не меняя результат.
+$Setting_TelemetryImageMemory	Приписывает поток выделения памяти и живые блоки от 64 КиБ не-системным DLL.
+$Setting_TelemetryImageSampling	Выборочно снимает стеки активных потоков, чтобы оценить время CPU по DLL; недоступно под Wine.
+$Setting_TelemetryImageSampleHz	Задаёт число сэмплов CPU в секунду; более высокие частоты увеличивают диагностическую нагрузку (требует bImageSampling).
+$Setting_WarningsImageSpaceAdapter	Предупреждает о плохих определениях IMAD, которые испортят память и приведут к вылету игры.
+$Setting_WarningsDuplicateAddonNodeIndex	Предупреждает, если в порядке загрузки есть две формы AddonNode с одинаковым индексом — это вызовет ошибки визуальных эффектов.
+$Setting_WarningsReferenceHandleLimit	Предупреждает при приближении к пределу числа ссылок-хендлов или его превышении. При исчерпании записей — завершает процесс!
+$Setting_WarningsSlowPlugin	Предупреждает, когда F4SE-плагин тратит на загрузку или обработку игрового события больше секунды, что замедляет главное меню.
+$Menu_Category_General	Общее
+$Menu_Category_Diagnostics	Диагностика
+$Menu_Common_On	вкл
+$Menu_Common_Off	выкл
+$Menu_Common_Enabled	Включён
+$Menu_Common_Disabled	Отключён
+$Menu_Common_Cancel	Отмена
+$Menu_Status_PresentationFailed	Не удалось отобразить меню. Подробности в Addictol.log.
+$Menu_Footer_RefreshCadence	обновление {} мс, интервал {} мс
+$Menu_Action_CopyDiagnosticsLabel	Скопировать диагностику
+$Menu_Action_CopyDiagnosticsTooltip	Скопировать в буфер обмена сведения о версии игры и статусах модулей Addictol.
+$Menu_Page_Home	Главная
+$Menu_Page_HomeSummary	Обзор, живой статус модулей, ссылки на проект и FAQ.
+$Menu_Page_Settings	Настройки
+$Menu_Page_SettingsSummary	Настройка исправлений, производительности, графики, геймплея и диагностики Addictol.
+$Menu_Page_Modules	Модули
+$Menu_Page_ModulesSummary	Статус каждого модуля: установлен, отключён, пропущен или не установился.
+$Menu_Page_Changelog	Список изменений
+$Menu_Page_ChangelogSummary	История выпусков: исправления, функции и улучшения Addictol.
+$Menu_Page_FacegenExceptions	Исключения Facegen
+$Menu_Page_FacegenExceptionsSummary	Покрытие исключений Facegen, состояние настроек и ошибки разрешения.
+$Menu_Page_LogControl	Управление логом
+$Menu_Page_LogControlSummary	Уровни логирования во время работы и статистика вывода.
+$Menu_Home_WelcomeTitle	Добро пожаловать в Addictol
+$Menu_Home_WelcomeBody	Addictol объединяет исправления движка, исправления вылетов и патчи производительности для Fallout 4 в одном F4SE-плагине. Используйте страницы слева, чтобы просмотреть живую диагностику и поведение в рантайме.
+$Menu_Home_OverviewHeader	Обзор
+$Menu_Home_GameRuntime	Рантайм игры: {}
+$Menu_Home_ModulesSummary	Модули: {} установлено, {} отключено, {} пропущено
+$Menu_Home_ModulesFailures	{} не прошли опрос, {} не установились ({} всего)
+$Menu_Home_QuickLinksHeader	Быстрые ссылки
+$Menu_Home_LinkNexusLabel	Nexus Mods
+$Menu_Home_LinkNexusNote	Открыть Addictol на Nexus Mods в браузере.
+$Menu_Home_LinkGitHubLabel	GitHub
+$Menu_Home_LinkGitHubNote	Открыть Addictol на GitHub в браузере.
+$Menu_Home_LinkFailedNotification	Не удалось открыть ссылку на проект. Подробности в Addictol.log.
+$Menu_Home_FaqHeader	FAQ
+$Menu_Home_FaqRuntimeQuestion	Какие рантаймы Fallout 4 поддерживаются?
+$Menu_Home_FaqRuntimeAnswer	Одна DLL-библиотека Addictol поддерживает OG 1.10.163, NG 1.10.984 и AE 1.11.240.
+$Menu_Home_FaqConfigQuestion	Где хранится конфигурация?
+$Menu_Home_FaqConfigAnswer	Addictol описывает активный файл настроек в Data/F4SE/Plugins (AddictolCustom.toml, если он есть, иначе Addictol.toml). Раскомментируйте настройку, чтобы переопределить заводское значение по умолчанию.
+$Menu_Home_ModdingStateHeader	О состоянии модов F4SE
+$Menu_Home_ModdingStateGpl	CommonLibF4 распространяется по лицензии GPL-3.0. Если плагин линкуется с ней и распространяется без исходного кода — это нарушение лицензии. Не разногласие о стиле, не вопрос вкуса. Нарушение. Вы имеете право на исходный код. Запросите его.
+$Menu_Home_ModdingStatePractice	Остальное — не юридическая проблема, а просто плохая практика. Код, сгенерированный моделью и не понятый никем, распространяемый как исправление движка без каких-либо измерений. Реализации, взятые из чужих модов без разрешения и указания авторства. Ещё один фреймворк, который делает то же, что уже делает существующий, дробит сообщество пользователей и даёт двум модам ещё один способ конфликтовать. Релизы, рассчитанные на внимание и очки донатов, а не на корректность.
+$Menu_Home_ModdingStateCheck	Не верьте нам на слово ни в одном из этих пунктов. Проверьте.
+$Menu_Home_BeforeInstallHeader	Перед установкой:
+$Menu_Home_ModCheckBullet	{} {}
+$Menu_Home_CheckSourceTitle	Опубликован ли исходный код?
+$Menu_Home_CheckSourceDetail	Если плагин линкуется с CommonLibF4, GPL-3.0 этого требует.
+$Menu_Home_CheckDataTitle	Подтверждаются ли заявления данными?
+$Menu_Home_CheckDataDetail	«+30% FPS» должны сопровождаться методикой и числами, которые вы можете воспроизвести.
+$Menu_Home_CheckBugsTitle	Как автор работает с сообщениями об ошибках?
+$Menu_Home_CheckBugsDetail	Взаимодействие и исправления — или удаление комментариев и баны.
+$Menu_Home_CheckDuplicateTitle	Дублирует ли он исправление, которое у вас уже есть?
+$Menu_Home_CheckDuplicateDetail	Два мода, патчащих один и тот же код, — частая причина вылетов.
+$Menu_Home_CheckFilesTitle	Разумен ли список файлов?
+$Menu_Home_CheckFilesDetail	Посторонние DLL, необъяснимые INI и вложенные редистрибутивы заслуживают вопроса.
+$Menu_Home_CheckChangelogTitle	Говорит ли описание, что именно меняется?
+$Menu_Home_CheckChangelogDetail	Чейнджлог с перечислением конкретных систем лучше, чем «различные оптимизации».
+$Menu_Home_MidnightRideNote	Впервые с этим сталкиваетесь? The Midnight Ride — это поддерживаемый авторский гайд, который приведёт вас к стабильной Fallout 4 без гаданий. Начните с него, а уже потом добавляйте моды.
+$Menu_Home_DiagnosticsCopied	Диагностика скопирована.
+$Menu_Home_DiagnosticsCopyFailed	Не удалось скопировать диагностику.
+$Menu_Home_DiagnosticsModulesLine	Модули Addictol: {} установлено, {} отключено, {} пропущено, {} не прошли опрос, {} не установились ({} всего)
+$Menu_Settings_SavedNotification	Настройки сохранены.
+$Menu_Settings_Category_Stability	Стабильность
+$Menu_Settings_Category_Performance	Производительность
+$Menu_Settings_Category_Visuals	Графика
+$Menu_Settings_Category_Audio	Звук
+$Menu_Settings_Category_Gameplay	Геймплей
+$Menu_Settings_Category_Interface	Интерфейс
+$Menu_Settings_Category_Diagnostics	Диагностика
+$Menu_Settings_NoteRestart	Большинство настроек вступает в силу после следующего запуска игры; настройки с пометкой «применяется сразу» обновляются сразу.
+$Menu_Settings_NoteAppearance	Внешним видом меню управляют «Настройки интерфейса» в панели шестерёнки.
+$Menu_LogControl_SessionNote	Изменения действуют только для текущей сессии; при выходе из игры они сбрасываются.
+$Menu_LogControl_TomlNote	[Additional] sLogLevel и sLogFlushLevel — постоянные настройки в TOML.
+$Menu_LogControl_LevelsHeader	Уровни
+$Menu_LogControl_RecordLevelDesc	Уровень записи определяет, какие строки вообще сохраняются.
+$Menu_LogControl_RecordLevelLabel	Уровень записи
+$Menu_LogControl_FlushLevelDesc	Уровень сброса принуждает синхронную запись на диск для сообщений этого уровня и выше.
+$Menu_LogControl_FlushLevelLabel	Уровень сброса
+$Menu_LogControl_UnknownLevel	неизвестно
+$Menu_LogControl_OutputHeader	Вывод
+$Menu_LogControl_RecentOutputLabel	Последний вывод
+$Menu_LogControl_LinesWrittenLabel	Записано строк (за сессию)
+$Menu_LogControl_FlushesLabel	Сбросов на диск (за сессию)
+$Menu_Modules_Outcome_Installed	Установлен
+$Menu_Modules_Outcome_Disabled	Отключён
+$Menu_Modules_Outcome_Skipped	Пропущен
+$Menu_Modules_Outcome_FailedQuery	Не прошёл опрос
+$Menu_Modules_Outcome_FailedInstall	Не установился
+$Menu_Modules_Outcome_Pending	Ожидает
+$Menu_Modules_Filter_All	Все статусы
+$Menu_Modules_Column_Search	Поиск
+$Menu_Modules_SearchPlaceholder	Поиск модулей...
+$Menu_Modules_Column_Module	Модуль
+$Menu_Modules_Column_Outcome	Статус
+$Menu_Modules_Column_Reason	Причина / подробности
+$Menu_Modules_DisabledBySetting	Настройка: [{}] {}
+$Menu_Modules_DisabledByConfig	Отключён настройками
+$Menu_Modules_EmptyFilterResult	Под текущий поиск и фильтр статусов не подходит ни один модуль.
+$Menu_Telemetry_Page_Overview	Обзор
+$Menu_Telemetry_Page_OverviewSummary	Ритм кадров и показатели, которые чаще всего требуют внимания.
+$Menu_Telemetry_Page_Memory	Память
+$Menu_Telemetry_Page_MemorySummary	Память процесса, системы, видео и аллокатора.
+$Menu_Telemetry_Page_Decompression	Распаковка
+$Menu_Telemetry_Page_DecompressionSummary	Суммарные интервалы libdeflate и распределение нагрузки zlib.
+$Menu_Telemetry_Page_Stability	Стабильность
+$Menu_Telemetry_Page_StabilitySummary	Восстановление после Esc, дескрипторы ссылок и статусы модулей.
+$Menu_Telemetry_Page_Audio	Звук
+$Menu_Telemetry_Page_AudioSummary	Телеметрия XAudio2: голоса, задержка, память и сбои.
+$Menu_Telemetry_Group_Frame	Кадры
+$Menu_Telemetry_Group_Profile	Профилирование операций
+$Menu_Telemetry_Group_Process	Процесс
+$Menu_Telemetry_Group_System	Система
+$Menu_Telemetry_Group_Gpu	Видеопамять
+$Menu_Telemetry_Group_Allocator	Аллокатор
+$Menu_Telemetry_Group_Zlib	Собственная распаковка
+$Menu_Telemetry_Group_Escape	Восстановление после Esc
+$Menu_Telemetry_Group_References	Дескрипторы ссылок
+$Menu_Telemetry_Group_Modules	Статусы модулей
+$Menu_Telemetry_Group_Plugin	Тайминги плагина
+$Menu_Telemetry_Group_Esp	Загрузка форм
+$Menu_Telemetry_Group_Audio	XAudio2
+$Menu_Telemetry_Column_Metric	Показатель
+$Menu_Telemetry_Column_Value	Значение
+$Menu_Telemetry_Column_ChangeUsage	Изменение / использование
+$Menu_Telemetry_KeyMetricsHeader	Ключевые показатели
+$Menu_Telemetry_FrameHistoryHeader	История времени кадра
+$Menu_Telemetry_NoFrameSamples	Валидные замеры времени кадра пока не поступали.
+$Menu_Telemetry_MeanFrameTimeLabel	Среднее время кадра (мс)
+$Menu_Telemetry_FrameRecordsHeader	Последние записи по кадрам
+$Menu_Telemetry_NoFrameRecords	Ни один кадр не превысил порог записи.
+$Menu_Telemetry_Column_QpcTime	Время QPC
+$Menu_Telemetry_Column_FrameTime	Время кадра
+$Menu_Telemetry_SeriesHeader	Ряды
+$Menu_Telemetry_Column_Series	Ряд
+$Menu_Telemetry_Column_Bucket	Интервал
+$Menu_Telemetry_Column_Calls	Вызовы
+$Menu_Telemetry_Column_Ticks	Такты
+$Menu_Telemetry_Column_Bytes	Байты
+$Menu_Telemetry_CaptureActive	активна
+$Menu_Telemetry_CaptureComplete	завершена
+$Menu_Telemetry_CaptureIncomplete	неполная
+$Menu_Telemetry_CaptureDisabled	отключена
+$Menu_Telemetry_StatusMode	Телеметрия {}  профилирование {}  запись {}
+$Menu_Telemetry_StatusSample	Замер {}  интервал {} мс  опоздание {} мс
+$Menu_Telemetry_StatusRing	Перезаписей кольца {}  пропущено {}  переполнений записи кадров {}
+$Menu_Telemetry_StatusProfile1	Принято профилей {}  ёмкость {}  разногласие {}  устаревших {}  незавершённых {}
+$Menu_Telemetry_StatusProfile2	Недействительных результатов профиля {}  отброшено из-за нехватки ёмкости производителя {}
+$Menu_Telemetry_WaitingFirstSample	Ожидание первого замера.
+$Menu_Facegen_Status_Resolved	Разрешено
+$Menu_Facegen_Status_PluginNotFound	Плагин не загружен
+$Menu_Facegen_Status_MissingPluginName	Отсутствует имя плагина
+$Menu_Facegen_Status_FatalError	Критическая ошибка разрешения
+$Menu_Facegen_Status_EmptyValue	Пустое значение
+$Menu_Facegen_Status_MalformedFormID	Некорректный FormID
+$Menu_Facegen_Status_DataNotReady	Игровые данные ещё не готовы
+$Menu_Facegen_Status_Unknown	Неизвестно
+$Menu_Facegen_Action_Edit	Изменить
+$Menu_Facegen_Action_Remove	Удалить
+$Menu_Facegen_CompletionHint	Tab — автодополнение, Up/Down — выбор
+$Menu_Facegen_Editor_AddTitle	Добавить исключение
+$Menu_Facegen_Editor_EditTitle	Изменить исключение
+$Menu_Facegen_Editor_KeyLabel	Уникальное имя
+$Menu_Facegen_Editor_FormIDLabel	FormID
+$Menu_Facegen_Editor_PluginLabel	Имя плагина (необязательно)
+$Menu_Facegen_Editor_ValidationLabel	Проверка:
+$Menu_Facegen_Editor_ValidationValid	Корректно
+$Menu_Facegen_Editor_ResolvedFormIDLabel	Итоговый FormID во время работы:
+$Menu_Facegen_Editor_AddButton	Добавить запись
+$Menu_Facegen_Editor_UpdateButton	Обновить запись
+$Menu_Facegen_Confirm_OpenFailed	Не удалось открыть подтверждение.
+$Menu_Facegen_Action_Add	Добавить исключение
+$Menu_Facegen_Action_Save	Сохранить изменения
+$Menu_Facegen_Notify_Saved	Исключения Facegen сохранены.
+$Menu_Facegen_Action_Discard	Отменить изменения
+$Menu_Facegen_Confirm_DiscardTitle	Отменить изменения?
+$Menu_Facegen_Confirm_DiscardBody	Отменить все несохранённые изменения исключений Facegen?
+$Menu_Facegen_Confirm_DiscardAccept	Отменить
+$Menu_Facegen_Action_Reload	Перечитать из файла
+$Menu_Facegen_Confirm_ReloadTitle	Перечитать исключения?
+$Menu_Facegen_Confirm_ReloadBody	Заменить текущие исключения Facegen содержимым файла?
+$Menu_Facegen_Confirm_ReloadAccept	Перечитать
+$Menu_Facegen_Notify_Reloaded	Исключения Facegen перечитаны.
+$Menu_Facegen_DirtyWarning	Есть несохранённые изменения. Сохраните или отмените их перед перечитыванием из файла.
+$Menu_Facegen_ApplyNote	Сохранённые изменения затрагивают NPC, обрабатываемых после них. NPC, уже использующие предобработанные данные головы, нужно перезагрузить.
+$Menu_Facegen_Overview_Header	Статус
+$Menu_Facegen_Overview_ModuleLabel	Модуль Facegen:
+$Menu_Facegen_Overview_EffectiveLabel	Действующие исключения:
+$Menu_Facegen_Overview_CoverageLabel	Настроенное покрытие:
+$Menu_Facegen_Overview_CoverageValue	{} встроенных, {} разрешённых пользовательских
+$Menu_Facegen_Overview_DebugOutputLabel	Отладочный вывод ([Additional] bDbgFacegenOutput):
+$Menu_Facegen_Overview_InactiveWarning	Исключения не действуют, так как [Patches] bFacegen отключён. Включите его и перезапустите игру.
+$Menu_Facegen_Overview_FailureSingle	Не действует пользовательских записей: {}
+$Menu_Facegen_Overview_FailureMultiple	Не действует пользовательских записей: {}
+$Menu_Facegen_Overview_DebugHint	Включите bDbgFacegenOutput, чтобы сообщения о наличии facegen у NPC выводились в консоль и лог.
+$Menu_Facegen_Config_Header	Конфигурация
+$Menu_Facegen_Config_FileLabel	Файл:
+$Menu_Facegen_Config_IniStateLabel	Состояние INI:
+$Menu_Facegen_Config_NotReadYet	Ещё не прочитан
+$Menu_Facegen_Config_NotReadDisabled	Не читается, пока модуль отключён
+$Menu_Facegen_Config_SectionLabel	Секция [FacegenException]:
+$Menu_Facegen_Config_NotChecked	Не проверялась
+$Menu_Facegen_Config_Found	Найдена
+$Menu_Facegen_Config_Missing	Отсутствует
+$Menu_Facegen_Primary_Header	Встроенные основные исключения
+$Menu_Facegen_Primary_Desc	Эти шесть исключений настроены без записей в пользовательском INI.
+$Menu_Facegen_Column_Name	Название
+$Menu_Facegen_Column_FormID	FormID
+$Menu_Facegen_Empty_NotRead	Пользовательские исключения появятся после того, как модуль прочитает INI.
+$Menu_Facegen_Empty_IniNotFound	Файл исключений INI не найден.
+$Menu_Facegen_Empty_IniNotFoundHint	Создайте файл по указанному выше пути и добавьте секцию [FacegenException].
+$Menu_Facegen_Empty_SectionNotFound	В INI нет секции [FacegenException].
+$Menu_Facegen_Empty_SectionNotFoundHint	Добавьте секцию, затем укажите UniqueName=FormID или UniqueName=FormID:PluginName.
+$Menu_Facegen_Empty_NoEntries	Пользовательские исключения Facegen не настроены.
+$Menu_Facegen_Empty_FormatHint	Используйте UniqueName=FormID или UniqueName=FormID:PluginName.
+$Menu_Facegen_User_Header	Пользовательские исключения
+$Menu_Facegen_Column_Key	Ключ
+$Menu_Facegen_Column_Plugin	Плагин
+$Menu_Facegen_Column_ResolvedFormID	Разрешённый FormID
+$Menu_Facegen_Column_Status	Статус
+$Menu_Facegen_Column_Actions	Действия
+$Menu_Facegen_Confirm_Failed	Не удалось подтвердить изменение исключения Facegen.
