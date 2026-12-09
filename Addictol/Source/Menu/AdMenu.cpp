@@ -1,4 +1,4 @@
-#include <Menu/AdMenu.h>
+﻿#include <Menu/AdMenu.h>
 #include <Menu/AdMenuChangelog.h>
 #include <Menu/AdMenuFacegenExceptions.h>
 #include <Menu/AdMenuFormatting.h>
@@ -17,19 +17,40 @@
 #include <atomic>
 #include <cstring>
 #include <vector>
+#include <functional>
+#include <unordered_map>
 
 namespace Addictol
 {
 	namespace menuDetail
 	{
+		// Приведено в сооствествии с документацией и LocalizeString механизмом
+		inline constexpr std::string_view kClientId{ "addictol" };
+
 		static dmui::Client s_client{
-			"dear-modding.addictol",
+			kClientId,
 			"Addictol",
 			dmui::Version{ VERSION_MAJOR, VERSION_MINOR },
 			Menu::kClientIconName,
 			{},
 			Menu::kClientOptions
 		};
+
+		struct StringHash
+		{
+			using is_transparent = void;
+			[[nodiscard]] size_t operator()(std::string_view a_value) const noexcept
+			{
+				return std::hash<std::string_view>{}(a_value);
+			}
+		};
+
+		struct TranslationEntry
+		{
+			std::string text;
+			bool final{ false };
+		};
+
 		static std::atomic<uint32_t> s_refreshMs{ kMenuMinRefreshMs };
 		static std::atomic<bool> s_connected{ false };
 		static std::vector<Menu::Panel> s_pendingPanels;
@@ -71,19 +92,25 @@ namespace Addictol
 
 		[[nodiscard]] bool RegisterPage(const Menu::Panel& a_panel) noexcept
 		{
-			const auto page = s_client.AddPage(
-				a_panel.page,
+			auto page = a_panel.page;
+			if (page.displayName && page.displayName[0] == '$')
+				page.displayName = Menu::Translate(page.displayName, page.displayName);
+			if (page.summary && page.summary[0] == '$')
+				page.summary = Menu::Translate(page.summary, page.summary);
+
+			const auto registered = s_client.AddPage(
+				page,
 				[a_panel] {
 					DrawPanel(a_panel);
 				});
-			if (!page)
+			if (!registered)
 			{
 				REX::WARN(
 					"Menu: page \"{}\" rejected, result {}."sv,
-					a_panel.page.displayName,
+					page.displayName,
 					DMUI_ResultToString(s_client.LastResult()));
 			}
-			return page.has_value();
+			return registered.has_value();
 		}
 	}
 
@@ -109,6 +136,67 @@ namespace Addictol
 		}
 	}
 
+	const char* Menu::Translate(std::string_view a_key, std::string_view a_fallback) noexcept
+	{
+		using namespace menuDetail;
+
+		static std::unordered_map<
+			std::string,
+			TranslationEntry,
+			StringHash,
+			std::equal_to<>>
+			s_cache;
+
+		try
+		{
+			if (const auto it = s_cache.find(a_key); it != s_cache.end() && it->second.final)
+				return it->second.text.c_str();
+
+			DMUI_Result result{ DMUI_RESULT_OK };
+			auto resolved = dmui::Client::ResolveText(kClientId, a_key, &result);
+
+			auto [it, _] = s_cache.try_emplace(std::string{ a_key });
+			if (resolved)
+			{
+				it->second.text = std::move(*resolved);
+				it->second.final = true;
+			}
+			else
+			{
+				it->second.text.assign(a_fallback);
+				it->second.final = (result != DMUI_RESULT_HOST_NOT_READY);
+			}
+			return it->second.text.c_str();
+		}
+		catch (...)
+		{
+			return a_fallback.data();
+		}
+	}
+
+	std::string Menu::FormatTranslated(std::string_view a_key, std::string_view a_fallback,
+		std::initializer_list<std::string_view> a_args) noexcept
+	{
+		try
+		{
+			std::string result{ Translate(a_key, a_fallback) };
+			size_t searchPos{ 0 };
+			for (const auto arg : a_args)
+			{
+				const auto placeholder = result.find("{}", searchPos);
+				if (placeholder == std::string::npos)
+					break;
+				result.replace(placeholder, 2, arg);
+				searchPos = placeholder + arg.size();
+			}
+			return result;
+		}
+		catch (...)
+		{
+			return std::string{ a_fallback };
+		}
+	}
+
 	dmui::Client& Menu::Client() noexcept
 	{
 		return menuDetail::s_client;
@@ -130,9 +218,8 @@ namespace Addictol
 			REX::ERROR(
 				"Menu: DearModdingUI presentation failed, result {}."sv,
 				DMUI_ResultToString(result));
-			ReportStatus(
-				DMUI_STATUS_SEVERITY_ERROR,
-				"Menu presentation failed. See Addictol.log for details.");
+			ReportStatus(DMUI_STATUS_SEVERITY_ERROR,
+				Translate("$Menu_Status_PresentationFailed", "Menu presentation failed. See Addictol.log for details."));
 		}
 	}
 
@@ -151,10 +238,14 @@ namespace Addictol
 	void Menu::DrawRefreshFooter(uint64_t a_refreshTicks) noexcept
 	{
 		dmui::ui::Separator();
-		ReportPresentationResult(dmui::DrawStyledText(Client(), MenuUi::Print(
-			"refresh %.3f ms, cadence %u ms",
-			QpcToMilliseconds(a_refreshTicks, GetQpcFrequency()),
-			RefreshMs()), kMutedText));
+		const auto footerText = FormatTranslated(
+			"$Menu_Footer_RefreshCadence",
+			"refresh {} ms, cadence {} ms",
+			{
+				MenuUi::Print("%.3f", QpcToMilliseconds(a_refreshTicks, GetQpcFrequency())),
+				MenuUi::FormatCount(RefreshMs())
+			});
+		ReportPresentationResult(dmui::DrawStyledText(Client(), footerText.c_str(), kMutedText));
 	}
 
 	void Menu::ReportStatus(
@@ -232,13 +323,15 @@ namespace Addictol
 		}
 
 		if (!s_client.AddAction(
-				"copy-diagnostics",
-				"Copy diagnostics",
-				"clipboard-text",
-				"Copy the game runtime and Addictol module outcomes to the clipboard.",
-				[] {
-					CopyDiagnosticsSummaryToClipboard(nullptr);
-				}))
+			"copy-diagnostics",
+			Translate("$Menu_Action_CopyDiagnosticsLabel", "Copy diagnostics"),
+			"clipboard-text",
+			Translate(
+				"$Menu_Action_CopyDiagnosticsTooltip",
+				"Copy the game runtime and Addictol module outcomes to the clipboard."),
+			[] {
+				CopyDiagnosticsSummaryToClipboard(nullptr);
+			}))
 		{
 			REX::ERROR(
 				"Menu: diagnostics action registration failed, result {}."sv,

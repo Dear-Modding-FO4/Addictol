@@ -1,4 +1,4 @@
-#include <Menu/AdMenuSettings.h>
+﻿#include <Menu/AdMenuSettings.h>
 
 #include <Core/Settings/AdSettingsModel.h>
 #include <DearModdingUI/IconGlyphs.h>
@@ -34,6 +34,32 @@ namespace Addictol::Menu
 			return IconGlyph(name, name);
 		}
 
+		[[nodiscard]] const char* TranslateSettingCategory(
+			SettingDisplayCategory a_category) noexcept
+		{
+			const auto fallback = SettingDisplayCategoryName(a_category);
+			switch (a_category)
+			{
+			case SettingDisplayCategory::kStability:
+				return Translate("$Menu_Settings_Category_Stability", fallback);
+			case SettingDisplayCategory::kPerformance:
+				return Translate("$Menu_Settings_Category_Performance", fallback);
+			case SettingDisplayCategory::kVisuals:
+				return Translate("$Menu_Settings_Category_Visuals", fallback);
+			case SettingDisplayCategory::kAudio:
+				return Translate("$Menu_Settings_Category_Audio", fallback);
+			case SettingDisplayCategory::kGameplay:
+				return Translate("$Menu_Settings_Category_Gameplay", fallback);
+			case SettingDisplayCategory::kInterface:
+				return Translate("$Menu_Settings_Category_Interface", fallback);
+			case SettingDisplayCategory::kDiagnostics:
+				return Translate("$Menu_Settings_Category_Diagnostics", fallback);
+			case SettingDisplayCategory::kCount:
+				break;
+			}
+			return fallback.data();
+		}
+
 		void EnsureDraft()
 		{
 			if (!g_draft.active)
@@ -59,7 +85,7 @@ namespace Addictol::Menu
 				CompleteSettingsDraftApply(g_draft, commit);
 				Menu::Notify(
 					DMUI_STATUS_SEVERITY_SUCCESS,
-					"Settings saved.");
+					Translate("$Menu_Settings_SavedNotification", "Settings saved."));
 			}
 			else
 			{
@@ -115,8 +141,8 @@ namespace Addictol::Menu
 			return dmui::NumericSettingRange<T>{
 				.minimum = ConvertNumericBound<T>(
 					a_setting.NumericRange()->minimum),
-				.maximum = ConvertNumericBound<T>(
-					a_setting.NumericRange()->maximum)
+					.maximum = ConvertNumericBound<T>(
+						a_setting.NumericRange()->maximum)
 			};
 		}
 
@@ -154,7 +180,7 @@ namespace Addictol::Menu
 					control.options.push_back({
 						std::string{ option },
 						std::string{ option }
-					});
+						});
 				}
 				return control;
 			}
@@ -196,14 +222,14 @@ namespace Addictol::Menu
 				},
 				[identity = a_identity, fallback = a_fallback](
 					T a_value) -> T {
-					auto* entry =
-						ResolveSettingDraftEntry(g_draft, identity);
-					if (!entry || !std::holds_alternative<T>(entry->draft))
-						return fallback;
-					entry->draft = NormalizeSettingDraftValue(
-						*entry->setting,
-						SettingValue{ std::move(a_value) });
-					return std::get<T>(entry->draft);
+						auto* entry =
+							ResolveSettingDraftEntry(g_draft, identity);
+						if (!entry || !std::holds_alternative<T>(entry->draft))
+							return fallback;
+						entry->draft = NormalizeSettingDraftValue(
+							*entry->setting,
+							SettingValue{ std::move(a_value) });
+						return std::get<T>(entry->draft);
 				});
 		}
 
@@ -232,7 +258,7 @@ namespace Addictol::Menu
 				.control = MakeSettingControl(a_setting),
 				.defaultValue = defaultValue,
 				.binding = std::visit(
-					[&]<class T>(const T& a_value) {
+					[&]<class T>(const T & a_value) {
 						return BindDraftSetting(identity, a_value);
 					},
 					defaultValue),
@@ -261,7 +287,7 @@ namespace Addictol::Menu
 				const auto name = SettingDisplayCategoryName(category);
 				auto group = dmui::SettingGroup{
 					.id = std::string{ name },
-					.label = std::string{ name },
+					.label = std::string{ TranslateSettingCategory(category) },
 					.glyph = CategoryGlyph(category)
 				};
 				for (const auto& entry : g_draft.entries)
@@ -284,7 +310,25 @@ namespace Addictol::Menu
 				g_resetView = false;
 			}
 			if (a_page.groups.empty())
+			{
 				a_page.groups = MakeSettingGroups();
+				a_page.notes = {
+					{
+						Translate(
+							"$Menu_Settings_NoteRestart",
+							"Most settings take effect after the next game launch; "
+							"settings marked to apply immediately update right away."),
+						false
+					},
+					{
+						Translate(
+							"$Menu_Settings_NoteAppearance",
+							"Menu appearance is owned by the gear panel's "
+							"Interface Settings."),
+						true
+					}
+				};
+			}
 		}
 
 		[[nodiscard]] dmui::SettingsPage MakeSettingsPage()
@@ -308,13 +352,17 @@ namespace Addictol::Menu
 				},
 				.notes = {
 					{
-						"Most settings take effect after the next game launch; "
-						"settings marked to apply immediately update right away.",
+						Translate(
+							"$Menu_Settings_NoteRestart",
+							"Most settings take effect after the next game launch; "
+							"settings marked to apply immediately update right away."),
 						false
 					},
 					{
-						"Menu appearance is owned by the gear panel's "
-						"Interface Settings.",
+						Translate(
+							"$Menu_Settings_NoteAppearance",
+							"Menu appearance is owned by the gear panel's "
+							"Interface Settings."),
 						true
 					}
 				},

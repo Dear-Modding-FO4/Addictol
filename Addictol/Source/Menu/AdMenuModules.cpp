@@ -1,8 +1,9 @@
-#include <Menu/AdMenuModules.h>
+﻿#include <Menu/AdMenuModules.h>
 
 #include <Core/AdPlugin.h>
 #include <DearModdingUI/IconGlyphs.h>
 #include <Menu/AdMenu.h>
+#include <Menu/AdMenuFormatting.h>
 #include <Menu/AdMenuTable.h>
 
 #include <DearModdingUI/UI.h>
@@ -20,6 +21,51 @@ namespace Addictol::Menu
 			std::string search;
 			ModuleOutcomeFilter filter{ ModuleOutcomeFilter::kAll };
 		};
+
+		[[nodiscard]] const char* TranslateOutcome(
+			ModuleOutcome a_outcome,
+			std::string_view a_fallback) noexcept
+		{
+			switch (a_outcome)
+			{
+			case ModuleOutcome::kInstalled:
+				return Translate("$Menu_Modules_Outcome_Installed", a_fallback);
+			case ModuleOutcome::kDisabled:
+				return Translate("$Menu_Modules_Outcome_Disabled", a_fallback);
+			case ModuleOutcome::kSkipped:
+				return Translate("$Menu_Modules_Outcome_Skipped", a_fallback);
+			case ModuleOutcome::kFailedQuery:
+				return Translate("$Menu_Modules_Outcome_FailedQuery", a_fallback);
+			case ModuleOutcome::kFailedInstall:
+				return Translate("$Menu_Modules_Outcome_FailedInstall", a_fallback);
+			case ModuleOutcome::kPending:
+				return Translate("$Menu_Modules_Outcome_Pending", a_fallback);
+			}
+			return Translate("$Menu_Modules_Outcome_Pending", a_fallback);
+		}
+
+		[[nodiscard]] const char* TranslateFilterOption(
+			const ModuleOutcomeFilterOption& a_option) noexcept
+		{
+			switch (a_option.filter)
+			{
+			case ModuleOutcomeFilter::kAll:
+				return Translate("$Menu_Modules_Filter_All", a_option.label);
+			case ModuleOutcomeFilter::kPending:
+				return Translate("$Menu_Modules_Outcome_Pending", a_option.label);
+			case ModuleOutcomeFilter::kInstalled:
+				return Translate("$Menu_Modules_Outcome_Installed", a_option.label);
+			case ModuleOutcomeFilter::kDisabled:
+				return Translate("$Menu_Modules_Outcome_Disabled", a_option.label);
+			case ModuleOutcomeFilter::kSkipped:
+				return Translate("$Menu_Modules_Outcome_Skipped", a_option.label);
+			case ModuleOutcomeFilter::kFailedQuery:
+				return Translate("$Menu_Modules_Outcome_FailedQuery", a_option.label);
+			case ModuleOutcomeFilter::kFailedInstall:
+				return Translate("$Menu_Modules_Outcome_FailedInstall", a_option.label);
+			}
+			return a_option.label.data();
+		}
 
 		[[nodiscard]] dmui::ui::Vec4 OutcomeColor(
 			ModuleOutcomeSeverity a_severity) noexcept
@@ -45,36 +91,54 @@ namespace Addictol::Menu
 		{
 			const auto total =
 				a_counts[0] + a_counts[1] + a_counts[2] + a_counts[3] + a_counts[4];
-			dmui::ui::Text(
-				"Modules: %llu installed, %llu disabled, %llu skipped",
-				static_cast<unsigned long long>(a_counts[0]),
-				static_cast<unsigned long long>(a_counts[1]),
-				static_cast<unsigned long long>(a_counts[2]));
+
+			const auto summaryText = FormatTranslated(
+				"$Menu_Home_ModulesSummary",
+				"Modules: {} installed, {} disabled, {} skipped",
+				{
+					MenuUi::FormatCount(a_counts[0]),
+					MenuUi::FormatCount(a_counts[1]),
+					MenuUi::FormatCount(a_counts[2])
+				});
+			dmui::ui::TextUnformatted(summaryText.c_str());
+
+			const auto failuresText = FormatTranslated(
+				"$Menu_Home_ModulesFailures",
+				"{} failed query, {} failed install ({} total)",
+				{
+					MenuUi::FormatCount(a_counts[3]),
+					MenuUi::FormatCount(a_counts[4]),
+					MenuUi::FormatCount(total)
+				});
 			dmui::ui::TextColored(
 				a_counts[3] == 0 && a_counts[4] == 0 ?
-					dmui::ToUIVec4(ThemeColors().statusSuccess) :
-					dmui::ToUIVec4(ThemeColors().statusError),
-				"%llu failed query, %llu failed install (%llu total)",
-				static_cast<unsigned long long>(a_counts[3]),
-				static_cast<unsigned long long>(a_counts[4]),
-				static_cast<unsigned long long>(total));
+				dmui::ToUIVec4(ThemeColors().statusSuccess) :
+				dmui::ToUIVec4(ThemeColors().statusError),
+				"%s",
+				failuresText.c_str());
 		}
 
 		void DrawFilters(ModulesPageState& a_state) noexcept
 		{
 			if (!dmui::ui::BeginTable(
-					"##module_filters",
-					2,
-					dmui::ui::TableFlags::kSizingStretchProp))
+				"##module_filters",
+				2,
+				dmui::ui::TableFlags::kSizingStretchProp))
 				return;
-			dmui::ui::TableSetupColumn("Search", dmui::ui::TableColumnFlags::kWidthStretch, 3.0f);
-			dmui::ui::TableSetupColumn("Outcome", dmui::ui::TableColumnFlags::kWidthStretch, 1.0f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Modules_Column_Search", "Search"),
+				dmui::ui::TableColumnFlags::kWidthStretch,
+				3.0f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Modules_Column_Outcome", "Outcome"),
+				dmui::ui::TableColumnFlags::kWidthStretch,
+				1.0f);
 			dmui::ui::TableHeadersRow();
 			dmui::ui::TableNextRow();
 			(void)dmui::ui::TableSetColumnIndex(0);
 			const auto search = Client().DrawSearchInput(
 				"ModuleSearchBar",
-				"Search modules...",
+				Translate("$Menu_Modules_SearchPlaceholder", "Search modules..."),
 				a_state.search);
 			ReportPresentationResult(search.has_value());
 			(void)dmui::ui::TableSetColumnIndex(1);
@@ -88,17 +152,17 @@ namespace Addictol::Menu
 					const auto& option = kModuleOutcomeFilters[index];
 					result[index] = {
 						option.filter,
-						std::string{ option.label },
+						std::string{ TranslateFilterOption(option) },
 						std::string{ option.key }
 					};
 				}
 				return result;
-			}();
+				}();
 			const auto selected = dmui::DrawChoice<ModuleOutcomeFilter>(
 				"##module_outcome_filter",
 				a_state.filter,
 				choices,
-				"All outcomes");
+				Translate("$Menu_Modules_Filter_All", "All outcomes"));
 			if (selected.changed && selected.selected)
 			{
 				a_state.filter = *selected.selected;
@@ -129,13 +193,20 @@ namespace Addictol::Menu
 			{
 				if (!a_status.settingKey.empty())
 				{
-					dmui::ui::Text(
-						"Setting: [%s] %s",
-						a_status.settingSection.c_str(),
-						a_status.settingKey.c_str());
+					const auto settingText = FormatTranslated(
+						"$Menu_Modules_DisabledBySetting",
+						"Setting: [{}] {}",
+						{
+							a_status.settingSection,
+							a_status.settingKey
+						});
+					dmui::ui::TextUnformatted(settingText.c_str());
 				}
 				else
-					dmui::ui::TextUnformatted("Disabled by configuration");
+				{
+					dmui::ui::TextUnformatted(
+						Translate("$Menu_Modules_DisabledByConfig", "Disabled by configuration"));
+				}
 			}
 		}
 
@@ -150,22 +221,25 @@ namespace Addictol::Menu
 			if (!panel)
 				return;
 			if (!dmui::ui::BeginTable(
-					"##modules",
-					3,
-					SortableTableFlags(
-						dmui::ui::TableFlags::kBordersInnerH |
-						dmui::ui::TableFlags::kRowBg |
-						dmui::ui::TableFlags::kSizingStretchProp)))
+				"##modules",
+				3,
+				SortableTableFlags(
+					dmui::ui::TableFlags::kBordersInnerH |
+					dmui::ui::TableFlags::kRowBg |
+					dmui::ui::TableFlags::kSizingStretchProp)))
 				return;
 
-			dmui::ui::TableSetupColumn("Module", dmui::ui::TableColumnFlags::kWidthStretch, 2.0f);
 			dmui::ui::TableSetupColumn(
-				"Outcome",
+				Translate("$Menu_Modules_Column_Module", "Module"),
+				dmui::ui::TableColumnFlags::kWidthStretch,
+				2.0f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Modules_Column_Outcome", "Outcome"),
 				dmui::ui::TableColumnFlags::kWidthStretch |
-					dmui::ui::TableColumnFlags::kPreferSortDescending,
+				dmui::ui::TableColumnFlags::kPreferSortDescending,
 				1.0f);
 			dmui::ui::TableSetupColumn(
-				"Reason / detail",
+				Translate("$Menu_Modules_Column_Reason", "Reason / detail"),
 				dmui::ui::TableColumnFlags::kWidthStretch | dmui::ui::TableColumnFlags::kNoSort,
 				2.0f);
 			dmui::ui::TableHeadersRow();
@@ -174,10 +248,10 @@ namespace Addictol::Menu
 			for (const auto& status : a_statuses)
 			{
 				if (MatchesModuleStatus(
-						status.name,
-						status.outcome,
-						a_state.search,
-						a_state.filter))
+					status.name,
+					status.outcome,
+					a_state.search,
+					a_state.filter))
 					rows.push_back(&status);
 			}
 			SortTableRows(rows, [](int32_t a_column, const ModuleStatusSnapshot& a_lhs, const ModuleStatusSnapshot& a_rhs) -> std::weak_ordering {
@@ -187,7 +261,7 @@ namespace Addictol::Menu
 						ClassifyModuleOutcome(a_rhs.outcome).severity;
 				}
 				return a_lhs.name <=> a_rhs.name;
-			});
+				});
 
 			size_t visibleCount{ 0 };
 			for (const auto* row : rows)
@@ -206,9 +280,8 @@ namespace Addictol::Menu
 				(void)dmui::ui::TableSetColumnIndex(1);
 				dmui::ui::TextColored(
 					OutcomeColor(presentation.severity),
-					"%.*s",
-					static_cast<int>(presentation.label.size()),
-					presentation.label.data());
+					"%s",
+					TranslateOutcome(status.outcome, presentation.label));
 				(void)dmui::ui::TableSetColumnIndex(2);
 				DrawModuleDetail(status);
 				dmui::ui::PopID();
@@ -218,7 +291,11 @@ namespace Addictol::Menu
 			{
 				dmui::ui::TableNextRow();
 				(void)dmui::ui::TableSetColumnIndex(0);
-				dmui::ui::TextDisabled("No modules match the current search and outcome filter.");
+				dmui::ui::TextDisabled(
+					"%s",
+					Translate(
+						"$Menu_Modules_EmptyFilterResult",
+						"No modules match the current search and outcome filter."));
 			}
 			dmui::ui::EndTable();
 		}
@@ -236,7 +313,8 @@ namespace Addictol::Menu
 			if (panel)
 			{
 				ReportPresentationResult(Client().DrawSectionHeader(
-					"Modules", DearModdingUI::PhosphorGlyph::kPuzzlePiece));
+					Translate("$Menu_Page_Modules", "Modules"),
+					DearModdingUI::PhosphorGlyph::kPuzzlePiece));
 				DrawSummary(counts);
 				DrawFilters(state);
 			}

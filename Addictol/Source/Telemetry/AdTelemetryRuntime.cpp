@@ -1,4 +1,4 @@
-#include <Menu/AdMenu.h>
+﻿#include <Menu/AdMenu.h>
 #include <Core/AdClock.h>
 #include <Core/AdModuleManager.h>
 #include <Telemetry/AdTelemetryHub.h>
@@ -127,7 +127,7 @@ namespace Addictol
 						&DrawMenuTelemetryPanel,
 						nullptr,
 						const_cast<TelemetryPanelDefinition*>(&panel)
-					});
+						});
 					panelsRegistered = registered && panelsRegistered;
 				}
 			}

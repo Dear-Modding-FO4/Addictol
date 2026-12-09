@@ -1,4 +1,4 @@
-#include <Core/AdClock.h>
+﻿#include <Core/AdClock.h>
 #include <Menu/AdMenu.h>
 #include <Telemetry/AdTelemetryHub.h>
 #include <Menu/AdMenuTelemetry.h>
@@ -15,7 +15,9 @@ namespace Addictol
 	namespace
 	{
 		using namespace MenuUi;
+		using Menu::FormatTranslated;
 		using Menu::ReportPresentationResult;
+		using Menu::Translate;
 
 		struct TelemetryMenuCache
 		{
@@ -195,9 +197,18 @@ namespace Addictol
 			if (!dmui::ui::BeginTable(a_id, 3, flags))
 				return;
 
-			dmui::ui::TableSetupColumn("Metric", dmui::ui::TableColumnFlags::kWidthStretch, 0.52f);
-			dmui::ui::TableSetupColumn("Value", dmui::ui::TableColumnFlags::kWidthFixed, 150.0f);
-			dmui::ui::TableSetupColumn("Change / usage", dmui::ui::TableColumnFlags::kWidthStretch, 0.30f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Metric", "Metric"),
+				dmui::ui::TableColumnFlags::kWidthStretch,
+				0.52f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Value", "Value"),
+				dmui::ui::TableColumnFlags::kWidthFixed,
+				150.0f);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_ChangeUsage", "Change / usage"),
+				dmui::ui::TableColumnFlags::kWidthStretch,
+				0.30f);
 			dmui::ui::TableHeadersRow();
 			const auto columns = Telemetry::Hub().Columns();
 			if (a_fps)
@@ -213,7 +224,10 @@ namespace Addictol
 
 		void DrawOverviewMetrics() noexcept
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), "Key metrics", Menu::kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Menu::Client(),
+				Translate("$Menu_Telemetry_KeyMetricsHeader", "Key metrics"),
+				Menu::kHeadingText));
 			DrawMetricTable(
 				"TelemetryOverviewMetrics",
 				[](std::string_view a_key) noexcept {
@@ -229,7 +243,11 @@ namespace Addictol
 
 		void DrawMetricGroup(const TelemetryMetricGroup& a_group) noexcept
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), a_group.heading, Menu::kHeadingText));
+			const auto heading = a_group.headingKey ?
+				Translate(a_group.headingKey, a_group.heading) :
+				a_group.heading.data();
+			ReportPresentationResult(dmui::DrawStyledText(
+				Menu::Client(), heading, Menu::kHeadingText));
 			DrawMetricTable(
 				a_group.prefix.data(),
 				[&a_group](std::string_view a_key) noexcept {
@@ -240,11 +258,16 @@ namespace Addictol
 
 		void DrawFrameHistory() noexcept
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), "Frame time history", Menu::kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Menu::Client(),
+				Translate("$Menu_Telemetry_FrameHistoryHeader", "Frame time history"),
+				Menu::kHeadingText));
 			if (!s_cache.frameTimeCount)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), "No valid frame-time samples are available.", Menu::kMutedText));
+					Menu::Client(),
+					Translate("$Menu_Telemetry_NoFrameSamples", "No valid frame-time samples are available."),
+					Menu::kMutedText));
 				return;
 			}
 			dmui::ui::PlotLines(
@@ -252,7 +275,7 @@ namespace Addictol
 				s_cache.frameTimes.data(),
 				static_cast<int>(s_cache.frameTimeCount),
 				0,
-				"Mean frame time (ms)",
+				Translate("$Menu_Telemetry_MeanFrameTimeLabel", "Mean frame time (ms)"),
 				FLT_MAX,
 				FLT_MAX,
 				dmui::ui::Vec2(0.0f, 100.0f));
@@ -261,11 +284,15 @@ namespace Addictol
 		void DrawFrameRecords() noexcept
 		{
 			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(), "Recent frame records", Menu::kHeadingText));
+				Menu::Client(),
+				Translate("$Menu_Telemetry_FrameRecordsHeader", "Recent frame records"),
+				Menu::kHeadingText));
 			if (!s_cache.frameRecordCount)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), "No frame has crossed the recording threshold.", Menu::kMutedText));
+					Menu::Client(),
+					Translate("$Menu_Telemetry_NoFrameRecords", "No frame has crossed the recording threshold."),
+					Menu::kMutedText));
 				return;
 			}
 			const auto style = Menu::StyleMetrics();
@@ -281,8 +308,12 @@ namespace Addictol
 					Menu::kDiagnosticTableFlags,
 					dmui::ui::Vec2(0.0f, tableHeight)))
 				return;
-			dmui::ui::TableSetupColumn("QPC time", dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn("Frame time", dmui::ui::TableColumnFlags::kWidthFixed);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_QpcTime", "QPC time"),
+				dmui::ui::TableColumnFlags::kWidthStretch);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_FrameTime", "Frame time"),
+				dmui::ui::TableColumnFlags::kWidthFixed);
 			dmui::ui::TableHeadersRow();
 			const auto frequency = Addictol::GetQpcFrequency();
 			for (size_t index = 0; index < s_cache.frameRecordCount; ++index)
@@ -308,18 +339,31 @@ namespace Addictol
 				"TelemetrySeriesPanel", { 0.0f, 260.0f }, dmui::ui::PanelFlags::kScrollable };
 			if (!panel)
 				return;
-			ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), "Series", Menu::kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Menu::Client(),
+				Translate("$Menu_Telemetry_SeriesHeader", "Series"),
+				Menu::kHeadingText));
 			if (!dmui::ui::BeginTable(
 					"TelemetrySeries", 5, Menu::SortableTableFlags(Menu::kStaticDiagnosticTableFlags)))
 				return;
 			constexpr auto kCountColumn =
 				dmui::ui::TableColumnFlags::kWidthFixed |
 				dmui::ui::TableColumnFlags::kPreferSortDescending;
-			dmui::ui::TableSetupColumn("Series", dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn("Bucket", dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn("Calls", kCountColumn);
-			dmui::ui::TableSetupColumn("Ticks", kCountColumn);
-			dmui::ui::TableSetupColumn("Bytes", kCountColumn);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Series", "Series"),
+				dmui::ui::TableColumnFlags::kWidthStretch);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Bucket", "Bucket"),
+				dmui::ui::TableColumnFlags::kWidthStretch);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Calls", "Calls"),
+				kCountColumn);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Ticks", "Ticks"),
+				kCountColumn);
+			dmui::ui::TableSetupColumn(
+				Translate("$Menu_Telemetry_Column_Bytes", "Bytes"),
+				kCountColumn);
 			dmui::ui::TableHeadersRow();
 
 			std::vector<const SeriesSample*> rows;
@@ -374,47 +418,75 @@ namespace Addictol
 					switch (s_cache.capture.state)
 					{
 					case TelemetryCaptureState::kActive:
-						return "active";
+						return Translate("$Menu_Telemetry_CaptureActive", "active");
 					case TelemetryCaptureState::kComplete:
-						return "complete";
+						return Translate("$Menu_Telemetry_CaptureComplete", "complete");
 					case TelemetryCaptureState::kIncomplete:
-						return "incomplete";
+						return Translate("$Menu_Telemetry_CaptureIncomplete", "incomplete");
 					default:
-						return "disabled";
+						return Translate("$Menu_Telemetry_CaptureDisabled", "disabled");
 					}
 				}();
-				dmui::ui::Text(
-					"Mode telemetry %s  profiling %s  capture %s",
-					s_cache.stats.ordinaryTelemetryEnabled ? "on" : "off",
-					s_cache.stats.operationProfilingEnabled ? "on" : "off",
-					captureState);
+				const auto modeText = FormatTranslated(
+					"$Menu_Telemetry_StatusMode",
+					"Mode telemetry {}  profiling {}  capture {}",
+					{
+						s_cache.stats.ordinaryTelemetryEnabled ?
+							Translate("$Menu_Common_On", "on") :
+							Translate("$Menu_Common_Off", "off"),
+						s_cache.stats.operationProfilingEnabled ?
+							Translate("$Menu_Common_On", "on") :
+							Translate("$Menu_Common_Off", "off"),
+						captureState
+					});
+				dmui::ui::TextUnformatted(modeText.c_str());
 			}
-			dmui::ui::Text(
-				"Sample %llu  interval %.3f ms  late %.3f ms",
-				static_cast<unsigned long long>(s_cache.current.sequence),
-				s_cache.current.intervalMs,
-				s_cache.current.latenessMs);
-			dmui::ui::Text(
-				"Ring overwrites %llu  skipped %llu  frame-record overflows %llu",
-				static_cast<unsigned long long>(s_cache.stats.overwrittenSamples),
-				static_cast<unsigned long long>(s_cache.stats.skippedSamples),
-				static_cast<unsigned long long>(s_cache.stats.frameRecordOverflows));
+
+			const auto sampleText = FormatTranslated(
+				"$Menu_Telemetry_StatusSample",
+				"Sample {}  interval {} ms  late {} ms",
+				{
+					FormatCount(s_cache.current.sequence),
+					Print("%.3f", s_cache.current.intervalMs),
+					Print("%.3f", s_cache.current.latenessMs)
+				});
+			dmui::ui::TextUnformatted(sampleText.c_str());
+
+			const auto ringText = FormatTranslated(
+				"$Menu_Telemetry_StatusRing",
+				"Ring overwrites {}  skipped {}  frame-record overflows {}",
+				{
+					FormatCount(s_cache.stats.overwrittenSamples),
+					FormatCount(s_cache.stats.skippedSamples),
+					FormatCount(s_cache.stats.frameRecordOverflows)
+				});
+			dmui::ui::TextUnformatted(ringText.c_str());
+
 			if (s_cache.stats.operationProfilingEnabled)
 			{
 				const auto& profile = s_cache.stats.operationProfile;
-				dmui::ui::Text(
-					"Profile accepted %llu  capacity %llu  contention %llu  stale %llu  unfinished %llu",
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kAcceptedRecords]),
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kCapacityDrops]),
-					static_cast<unsigned long long>(
-						profile[OperationProfileQuality::kAdmissionContentionDrops] +
-						profile[OperationProfileQuality::kPublicationContentionDrops]),
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kStaleTokens]),
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kUnfinishedOperations]));
-				dmui::ui::Text(
-					"Profile invalid results %llu  producer-capacity drops %llu",
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kInvalidResults]),
-					static_cast<unsigned long long>(profile[OperationProfileQuality::kProducerCapacityDrops]));
+				const auto profileLine1 = FormatTranslated(
+					"$Menu_Telemetry_StatusProfile1",
+					"Profile accepted {}  capacity {}  contention {}  stale {}  unfinished {}",
+					{
+						FormatCount(profile[OperationProfileQuality::kAcceptedRecords]),
+						FormatCount(profile[OperationProfileQuality::kCapacityDrops]),
+						FormatCount(
+							profile[OperationProfileQuality::kAdmissionContentionDrops] +
+							profile[OperationProfileQuality::kPublicationContentionDrops]),
+						FormatCount(profile[OperationProfileQuality::kStaleTokens]),
+						FormatCount(profile[OperationProfileQuality::kUnfinishedOperations])
+					});
+				dmui::ui::TextUnformatted(profileLine1.c_str());
+
+				const auto profileLine2 = FormatTranslated(
+					"$Menu_Telemetry_StatusProfile2",
+					"Profile invalid results {}  producer-capacity drops {}",
+					{
+						FormatCount(profile[OperationProfileQuality::kInvalidResults]),
+						FormatCount(profile[OperationProfileQuality::kProducerCapacityDrops])
+					});
+				dmui::ui::TextUnformatted(profileLine2.c_str());
 			}
 		}
 	}
@@ -424,15 +496,19 @@ namespace Addictol
 		const auto& panel = *static_cast<const TelemetryPanelDefinition*>(a_context);
 		RefreshCache();
 
-		ReportPresentationResult(dmui::DrawStyledText(
-			Menu::Client(), panel.page.displayName, { .fontRole = DMUI_FONT_ROLE_TITLE }));
-		ReportPresentationResult(dmui::DrawStyledText(
-			Menu::Client(), panel.page.summary, Menu::kMutedText));
-		dmui::ui::Separator();
+		// КАКОЙ В ЭТОМ СМЫСЛ? ВЕРОЯТНО ДРЕВНИЙ КОД
+		// 
+		//ReportPresentationResult(dmui::DrawStyledText(
+		//	Menu::Client(), Translate(panel.page.displayName, panel.page.displayName), { .fontRole = DMUI_FONT_ROLE_TITLE }));
+		//ReportPresentationResult(dmui::DrawStyledText(
+		//	Menu::Client(), Translate(panel.page.summary, panel.page.summary), Menu::kMutedText));
+		//dmui::ui::Separator();
 		if (!s_cache.hasData)
 		{
 			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(), "Waiting for the first sample.", Menu::kMutedText));
+				Menu::Client(),
+				Translate("$Menu_Telemetry_WaitingFirstSample", "Waiting for the first sample."),
+				Menu::kMutedText));
 			Menu::DrawRefreshFooter(s_cache.refreshTicks);
 			return;
 		}

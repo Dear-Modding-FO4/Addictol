@@ -1,4 +1,4 @@
-#include <Menu/AdMenuFacegenExceptions.h>
+﻿#include <Menu/AdMenuFacegenExceptions.h>
 
 #include <Core/Settings/AdSettings.h>
 #include <DearModdingUI/IconGlyphs.h>
@@ -44,26 +44,26 @@ namespace Addictol::Menu
 
 		FacegenExceptionsPageState g_pageState;
 
-		[[nodiscard]] std::string_view StatusLabel(FacegenExceptionStatus a_status) noexcept
+		[[nodiscard]] const char* StatusLabel(FacegenExceptionStatus a_status) noexcept
 		{
 			switch (a_status)
 			{
 			case FacegenExceptionStatus::kResolved:
-				return "Resolved"sv;
+				return Translate("$Menu_Facegen_Status_Resolved", "Resolved");
 			case FacegenExceptionStatus::kPluginNotFound:
-				return "Plugin not loaded"sv;
+				return Translate("$Menu_Facegen_Status_PluginNotFound", "Plugin not loaded");
 			case FacegenExceptionStatus::kMissingPluginName:
-				return "Missing plugin name"sv;
+				return Translate("$Menu_Facegen_Status_MissingPluginName", "Missing plugin name");
 			case FacegenExceptionStatus::kFatalError:
-				return "Fatal resolution error"sv;
+				return Translate("$Menu_Facegen_Status_FatalError", "Fatal resolution error");
 			case FacegenExceptionStatus::kEmptyValue:
-				return "Empty value"sv;
+				return Translate("$Menu_Facegen_Status_EmptyValue", "Empty value");
 			case FacegenExceptionStatus::kMalformedFormID:
-				return "Malformed FormID"sv;
+				return Translate("$Menu_Facegen_Status_MalformedFormID", "Malformed FormID");
 			case FacegenExceptionStatus::kDataNotReady:
-				return "Game data not ready"sv;
+				return Translate("$Menu_Facegen_Status_DataNotReady", "Game data not ready");
 			}
-			return "Unknown"sv;
+			return Translate("$Menu_Facegen_Status_Unknown", "Unknown");
 		}
 
 		void DrawStatus(FacegenExceptionStatus a_status) noexcept
@@ -98,8 +98,8 @@ namespace Addictol::Menu
 			const auto style = StyleMetrics();
 			if (!style)
 				return 0.0f;
-			return dmui::ui::CalcTextSize("Edit").x +
-				dmui::ui::CalcTextSize("Remove").x +
+			return dmui::ui::CalcTextSize(Translate("$Menu_Facegen_Action_Edit", "Edit")).x +
+				dmui::ui::CalcTextSize(Translate("$Menu_Facegen_Action_Remove", "Remove")).x +
 				style->framePadding.x * 4.0f +
 				style->itemSpacing.x +
 				style->cellPadding.x * 2.0f;
@@ -290,7 +290,9 @@ namespace Addictol::Menu
 					dmui::ui::TextUnformatted(name);
 			}
 			ReportPresentationResult(dmui::DrawStyledText(
-				Client(), "Tab completes, Up/Down selects", kMutedText));
+				Client(),
+				Translate("$Menu_Facegen_CompletionHint", "Tab completes, Up/Down selects"),
+				kMutedText));
 			dmui::ui::EndTooltip();
 		}
 
@@ -332,6 +334,7 @@ namespace Addictol::Menu
 				input.focusKey = true;
 			}
 			dmui::ui::ModalScope modal{ popup, g_pageState.editorOpen };
+		
 			if (!g_pageState.editorOpen)
 			{
 				g_pageState.editingIndex.reset();
@@ -349,42 +352,45 @@ namespace Addictol::Menu
 			const auto adding =
 				*g_pageState.editingIndex == g_pageState.entries.size();
 			const auto inputWidth = dmui::ui::CalcTextSize("00000000000000000000000000000000").x;
+			
 			ReportPresentationResult(dmui::DrawStyledText(
-				Client(), adding ? "Add exception"sv : "Edit exception"sv, kHeadingText));
-
+				Client(),
+				adding ?
+				Translate("$Menu_Facegen_Editor_AddTitle", "Add exception") :
+				Translate("$Menu_Facegen_Editor_EditTitle", "Edit exception"),
+				kHeadingText));
 			auto submitted = false;
 			auto canceled = false;
 			const auto track = [&](const dmui::ui::TextEditState& a_state) {
 				submitted = submitted || HasTextEditEvent(a_state, TextEditEvents::kSubmitted);
 				canceled = canceled || HasTextEditEvent(a_state, TextEditEvents::kCanceled);
-			};
-
+				};
 			track(DrawEditorField(
-				"Unique name",
+				Translate("$Menu_Facegen_Editor_KeyLabel", "Unique name"),
 				"##facegen_exception_key",
 				g_pageState.editor.key,
 				std::exchange(input.focusKey, false) ? TextEditFlags::kRequestFocus : TextEditFlags::kNone,
 				0,
 				inputWidth));
 			track(DrawEditorField(
-				"FormID",
+				Translate("$Menu_Facegen_Editor_FormIDLabel", "FormID"),
 				"##facegen_exception_formid",
 				g_pageState.editor.formID,
 				TextEditFlags::kNone,
 				0,
 				inputWidth));
-
 			auto pluginFlags = TextEditFlags::kHistoryKeys | TextEditFlags::kCompletionKey;
 			if (std::exchange(input.reloadPlugin, false))
 				pluginFlags |= TextEditFlags::kReload;
 			const auto pluginState = DrawEditorField(
-				"Plugin name (optional)",
+				Translate("$Menu_Facegen_Editor_PluginLabel", "Plugin name (optional)"),
 				"##facegen_exception_plugin",
 				input.plugin,
 				pluginFlags,
 				input.plugin.size(),
 				inputWidth);
 			track(pluginState);
+			
 			if (HandlePluginField(pluginState))
 			{
 				if (input.plugin.empty())
@@ -392,37 +398,50 @@ namespace Addictol::Menu
 				else
 					g_pageState.editor.pluginName = input.plugin;
 			}
+			
 			DrawPluginCompletions(pluginState);
-
 			const auto ignoredIndex =
 				adding ? std::optional<size_t>{} : g_pageState.editingIndex;
 			const auto validation = ValidateFacegenException(
 				g_pageState.editor,
 				g_pageState.entries,
 				ignoredIndex);
+			
 			if (validation.valid)
 			{
-				ReportPresentationResult(dmui::DrawLabeledValue(Client(), "Validation:", "Valid", {
-					.valueStyle = {
-						.fontRole = DMUI_FONT_ROLE_HEADING,
-						.tone = dmui::TextTone::kSuccess
-					}
-				}));
 				ReportPresentationResult(dmui::DrawLabeledValue(
-					Client(), "Resolved runtime FormID:",
+					Client(),
+					Translate("$Menu_Facegen_Editor_ValidationLabel", "Validation:"),
+					Translate("$Menu_Facegen_Editor_ValidationValid", "Valid"),
+					{
+					.valueStyle = {
+					.fontRole = DMUI_FONT_ROLE_HEADING,
+					.tone = dmui::TextTone::kSuccess
+					}
+					}));
+				ReportPresentationResult(dmui::DrawLabeledValue(
+					Client(),
+					Translate("$Menu_Facegen_Editor_ResolvedFormIDLabel", "Resolved runtime FormID:"),
 					MenuUi::Print("0x%08X", *validation.resolvedFormID),
 					{ .valueStyle = kBodyText }));
 			}
 			else
 				ReportPresentationResult(dmui::DrawStyledText(
 					Client(), validation.message, { .tone = dmui::TextTone::kError }));
-
+			
 			dmui::ui::BeginDisabled(!validation.valid);
-			submitted = dmui::ui::Button(adding ? "Add entry" : "Update entry") || submitted;
+			const auto submitLabel = std::string{
+				adding ?
+					Translate("$Menu_Facegen_Editor_AddButton", "Add entry") :
+					Translate("$Menu_Facegen_Editor_UpdateButton", "Update entry")
+				} + "##EditorSubmit";
+			submitted = dmui::ui::Button(submitLabel.c_str()) || submitted;
 			dmui::ui::EndDisabled();
 			dmui::ui::SameLine();
-			canceled = dmui::ui::Button("Cancel") || canceled;
-
+			const auto cancelLabel = std::string{
+				Translate("$Menu_Common_Cancel", "Cancel")
+				} + "##EditorCancel";
+			canceled = dmui::ui::Button(cancelLabel.c_str()) || canceled;
 			if (canceled)
 				CloseEditor();
 			else if (submitted && validation.valid)
@@ -437,28 +456,34 @@ namespace Addictol::Menu
 					.title = a_title,
 					.body = a_body,
 					.acceptLabel = a_acceptLabel,
-					.cancelLabel = "Cancel"
+					.cancelLabel = Translate("$Menu_Common_Cancel", "Cancel")
 				}, std::move(a_submit)))
-				Notify(DMUI_STATUS_SEVERITY_ERROR, "Could not open confirmation.");
+				Notify(DMUI_STATUS_SEVERITY_ERROR,
+					Translate("$Menu_Facegen_Confirm_OpenFailed", "Could not open confirmation."));
 		}
 
 		void DrawEditActions()
 		{
 			dmui::ui::BeginDisabled(g_pageState.confirmation.Active());
-			if (dmui::ui::Button("Add exception"))
+			const auto addBtn = std::string{
+				Translate("$Menu_Facegen_Action_Add", "Add exception")
+				} + "##FacegenAdd";
+			if (dmui::ui::Button(addBtn.c_str()))
 				BeginAdd();
 			dmui::ui::SameLine();
 			dmui::ui::BeginDisabled(!g_pageState.dirty);
-			if (dmui::ui::Button("Save changes"))
+			const auto saveBtn = std::string{
+				Translate("$Menu_Facegen_Action_Save", "Save changes")
+				} + "##FacegenSave";
+			if (dmui::ui::Button(saveBtn.c_str()))
 			{
 				const auto result =
 					SaveFacegenExceptions(g_pageState.entries);
 				if (result.success)
 				{
 					RefreshDraft(GetFacegenExceptionSnapshot());
-					Menu::Notify(
-						DMUI_STATUS_SEVERITY_SUCCESS,
-						"Facegen exceptions saved.");
+					Menu::Notify(DMUI_STATUS_SEVERITY_SUCCESS,
+						Translate("$Menu_Facegen_Notify_Saved", "Facegen exceptions saved."));
 				}
 				else
 				{
@@ -470,24 +495,34 @@ namespace Addictol::Menu
 			dmui::ui::EndDisabled();
 			dmui::ui::SameLine();
 			dmui::ui::BeginDisabled(!g_pageState.dirty);
-			if (dmui::ui::Button("Discard changes"))
-				Confirm("Discard changes?", "Discard all unsaved facegen exception changes?",
-					"Discard", [](std::string_view) -> std::optional<std::string> {
+			const auto discardBtn = std::string{
+				Translate("$Menu_Facegen_Action_Discard", "Discard changes")
+			} + "##FacegenDiscard";
+			if (dmui::ui::Button(discardBtn.c_str()))
+				Confirm(
+					Translate("$Menu_Facegen_Confirm_DiscardTitle", "Discard changes?"),
+					Translate("$Menu_Facegen_Confirm_DiscardBody", "Discard all unsaved facegen exception changes?"),
+					Translate("$Menu_Facegen_Confirm_DiscardAccept", "Discard"), [](std::string_view) -> std::optional<std::string> {
 						RefreshDraft(GetFacegenExceptionSnapshot());
 						return std::nullopt;
 					});
 			dmui::ui::EndDisabled();
 			dmui::ui::SameLine();
 			dmui::ui::BeginDisabled(g_pageState.dirty);
-			if (dmui::ui::Button("Reload from file"))
+			const auto reloadBtn = std::string{
+				Translate("$Menu_Facegen_Action_Reload", "Reload from file")
+				} + "##FacegenReload";
+			if (dmui::ui::Button(reloadBtn.c_str()))
 			{
-				Confirm("Reload exceptions?", "Replace the current facegen exceptions with the file contents?",
-					"Reload", [](std::string_view) -> std::optional<std::string> {
+				Confirm(
+					Translate("$Menu_Facegen_Confirm_ReloadTitle", "Reload exceptions?"),
+					Translate("$Menu_Facegen_Confirm_ReloadBody", "Replace the current facegen exceptions with the file contents?"),
+					Translate("$Menu_Facegen_Confirm_ReloadAccept", "Reload"), [](std::string_view) -> std::optional<std::string> {
 						const auto result = ReloadFacegenExceptions();
 						RefreshDraft(GetFacegenExceptionSnapshot());
 						Menu::Notify(
 							result.success ? DMUI_STATUS_SEVERITY_SUCCESS : DMUI_STATUS_SEVERITY_ERROR,
-							result.success ? "Facegen exceptions reloaded." : result.error.c_str());
+							result.success ? Translate("$Menu_Facegen_Notify_Reloaded", "Facegen exceptions reloaded.") : result.error.c_str());
 						return std::nullopt;
 					});
 			}
@@ -496,10 +531,14 @@ namespace Addictol::Menu
 
 			if (g_pageState.dirty)
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Unsaved changes. Save or discard before reloading from file.",
+					Client(),
+					Translate("$Menu_Facegen_DirtyWarning", "Unsaved changes. Save or discard before reloading from file."),
 					{ .tone = dmui::TextTone::kWarning }));
 			ReportPresentationResult(dmui::DrawStyledText(
-				Client(), "Saved changes affect NPCs processed afterward. NPCs already using preprocessed head data must be reloaded.",
+				Client(),
+				Translate(
+					"$Menu_Facegen_ApplyNote",
+					"Saved changes affect NPCs processed afterward. NPCs already using preprocessed head data must be reloaded."),
 				kMutedText));
 		}
 
@@ -517,47 +556,78 @@ namespace Addictol::Menu
 			const auto effectiveCount =
 				a_facegenEnabled ? a_snapshot.effectiveExceptionCount : 0;
 
-			ReportPresentationResult(dmui::DrawStyledText(Client(), "Status", kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Client(),
+				Translate("$Menu_Facegen_Overview_Header", "Status"),
+				kHeadingText));
 			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "Facegen module:", a_facegenEnabled ? "Enabled"sv : "Disabled"sv, {
+				Client(),
+				Translate("$Menu_Facegen_Overview_ModuleLabel", "Facegen module:"),
+				a_facegenEnabled ?
+				Translate("$Menu_Common_Enabled", "Enabled") :
+				Translate("$Menu_Common_Disabled", "Disabled"), {
 					.valueStyle = {
 						.fontRole = DMUI_FONT_ROLE_HEADING,
 						.tone = a_facegenEnabled ? dmui::TextTone::kSuccess : dmui::TextTone::kWarning
 					}
 				}));
 			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "Exceptions in effect:", MenuUi::FormatCount(effectiveCount),
+				Client(),
+				Translate("$Menu_Facegen_Overview_EffectiveLabel", "Exceptions in effect:"), 
+				MenuUi::FormatCount(effectiveCount),
+				{ .valueStyle = kBodyText }));
+			const auto coverageValue = FormatTranslated(
+				"$Menu_Facegen_Overview_CoverageValue",
+				"{} built-in, {} resolved user-defined",
+				{
+				MenuUi::FormatCount(kFacegenPrimaryExceptions.size()),
+				MenuUi::FormatCount(resolvedCount)
+				});
+			ReportPresentationResult(dmui::DrawLabeledValue(
+				Client(),
+				Translate("$Menu_Facegen_Overview_CoverageLabel", "Configured coverage:"),
+				coverageValue.c_str(),
 				{ .valueStyle = kBodyText }));
 			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "Configured coverage:",
-				MenuUi::Print(
-					"%llu built-in, %llu resolved user-defined",
-					static_cast<unsigned long long>(kFacegenPrimaryExceptions.size()),
-					static_cast<unsigned long long>(resolvedCount)),
-				{ .valueStyle = kBodyText }));
-			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "Debug output ([Additional] bDbgFacegenOutput):",
-				bAdditionalDbgFacegenOutput.GetValue() ? "Enabled"sv : "Disabled"sv,
+				Client(),
+				Translate("$Menu_Facegen_Overview_DebugOutputLabel", "Debug output ([Additional] bDbgFacegenOutput):"),
+				bAdditionalDbgFacegenOutput.GetValue() ?
+				Translate("$Menu_Common_Enabled", "Enabled") :
+				Translate("$Menu_Common_Disabled", "Disabled"),
 				{ .valueStyle = kBodyText }));
 
 			if (!a_facegenEnabled)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Exceptions are inactive because [Patches] bFacegen is disabled. Enable it and restart the game.",
+					Client(),
+					Translate(
+						"$Menu_Facegen_Overview_InactiveWarning",
+						"Exceptions are inactive because [Patches] bFacegen is disabled. Enable it and restart the game."),
 					{ .tone = dmui::TextTone::kWarning }));
 			}
 			if (failureCount != 0)
 			{
-				ReportPresentationResult(dmui::DrawStyledText(Client(), MenuUi::Print(
-					"%llu user-defined entr%s failed and %s not in effect.",
-					static_cast<unsigned long long>(failureCount),
-					failureCount == 1 ? "y" : "ies",
-					failureCount == 1 ? "is" : "are"), { .tone = dmui::TextTone::kError }));
+				const auto failureText = failureCount == 1 ?
+					FormatTranslated(
+						"$Menu_Facegen_Overview_FailureSingle",
+						"{} user-defined entry failed and is not in effect.",
+						{ MenuUi::FormatCount(failureCount) }) :
+					FormatTranslated(
+						"$Menu_Facegen_Overview_FailureMultiple",
+						"{} user-defined entries failed and are not in effect.",
+						{ MenuUi::FormatCount(failureCount) });
+				ReportPresentationResult(dmui::DrawStyledText(
+					Client(),
+					failureText.c_str(),
+					{ .tone = dmui::TextTone::kError }));
 			}
 			else if (!bAdditionalDbgFacegenOutput.GetValue())
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Enable bDbgFacegenOutput for NPC facegen presence messages in the console and log.",
+					Client(),
+					Translate(
+						"$Menu_Facegen_Overview_DebugHint",
+						"Enable bDbgFacegenOutput for NPC facegen presence messages in the console and log."),
 					kMutedText));
 			}
 		}
@@ -566,22 +636,38 @@ namespace Addictol::Menu
 			const FacegenExceptionSnapshot& a_snapshot,
 			bool a_facegenEnabled) noexcept
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Client(), "Configuration", kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Client(),
+				Translate("$Menu_Facegen_Config_Header", "Configuration"),
+				kHeadingText));
 			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "File:", kFacegenExceptionsPath, { .valueStyle = kBodyText }));
+				Client(),
+				Translate("$Menu_Facegen_Config_FileLabel", "File:"),
+				kFacegenExceptionsPath,
+				{ .valueStyle = kBodyText }));
 			if (!a_snapshot.readAttempted)
 			{
 				ReportPresentationResult(dmui::DrawLabeledValue(
-					Client(), "INI state:",
-					a_facegenEnabled ? "Not read yet"sv : "Not read while module is disabled"sv,
+					Client(),
+					Translate("$Menu_Facegen_Config_IniStateLabel", "INI state:"),
+					a_facegenEnabled ?
+					Translate("$Menu_Facegen_Config_NotReadYet", "Not read yet") :
+					Translate("$Menu_Facegen_Config_NotReadDisabled", "Not read while module is disabled"),
 					{ .valueStyle = kBodyText }));
 				ReportPresentationResult(dmui::DrawLabeledValue(
-					Client(), "Section [FacegenException]:", "Not checked", { .valueStyle = kBodyText }));
+					Client(),
+					Translate("$Menu_Facegen_Config_SectionLabel", "Section [FacegenException]:"),
+					Translate("$Menu_Facegen_Config_NotChecked", "Not checked"),
+					{ .valueStyle = kBodyText }));
 				return;
 			}
 
 			ReportPresentationResult(dmui::DrawLabeledValue(
-				Client(), "INI state:", a_snapshot.iniFound ? "Found"sv : "Missing"sv, {
+				Client(),
+				Translate("$Menu_Facegen_Config_IniStateLabel", "INI state:"),
+				a_snapshot.iniFound ?
+				Translate("$Menu_Facegen_Config_Found", "Found") :
+				Translate("$Menu_Facegen_Config_Missing", "Missing"), {
 					.valueStyle = {
 						.fontRole = DMUI_FONT_ROLE_HEADING,
 						.tone = a_snapshot.iniFound ? dmui::TextTone::kSuccess : dmui::TextTone::kWarning
@@ -590,8 +676,11 @@ namespace Addictol::Menu
 			if (a_snapshot.iniFound)
 			{
 				ReportPresentationResult(dmui::DrawLabeledValue(
-					Client(), "Section [FacegenException]:",
-					a_snapshot.sectionFound ? "Found"sv : "Missing"sv, {
+					Client(),
+					Translate("$Menu_Facegen_Config_SectionLabel", "Section [FacegenException]:"),
+					a_snapshot.sectionFound ?
+					Translate("$Menu_Facegen_Config_Found", "Found") :
+					Translate("$Menu_Facegen_Config_Missing", "Missing"), {
 						.valueStyle = {
 							.fontRole = DMUI_FONT_ROLE_HEADING,
 							.tone = a_snapshot.sectionFound ? dmui::TextTone::kSuccess : dmui::TextTone::kWarning
@@ -600,25 +689,34 @@ namespace Addictol::Menu
 			}
 			else
 				ReportPresentationResult(dmui::DrawLabeledValue(
-					Client(), "Section [FacegenException]:", "Not checked", { .valueStyle = kBodyText }));
+					Client(),
+					Translate("$Menu_Facegen_Config_SectionLabel", "Section [FacegenException]:"),
+					Translate("$Menu_Facegen_Config_NotChecked", "Not checked"),
+					{ .valueStyle = kBodyText }));
 		}
 
 		void DrawPrimaryExceptions() noexcept
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Client(), "Built-in primary exceptions", kHeadingText));
 			ReportPresentationResult(dmui::DrawStyledText(
-				Client(), "These six exceptions are configured without user INI entries.", kMutedText));
+				Client(),
+				Translate("$Menu_Facegen_Primary_Header", "Built-in primary exceptions"),
+				kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Client(),
+				Translate("$Menu_Facegen_Primary_Desc", "These six exceptions are configured without user INI entries."),
+				kMutedText));
 			if (!dmui::ui::BeginTable(
 					"##facegen_primary_exceptions",
 					2,
 					kStaticDiagnosticTableFlags))
 				return;
 
-			dmui::ui::TableSetupColumn("Name", dmui::ui::TableColumnFlags::kWidthStretch, 3.0f);
+			const auto formIdHeading = Translate("$Menu_Facegen_Column_FormID", "FormID");
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_Name", "Name"), dmui::ui::TableColumnFlags::kWidthStretch, 3.0f);
 			dmui::ui::TableSetupColumn(
-				"FormID",
+				formIdHeading,
 				dmui::ui::TableColumnFlags::kWidthFixed,
-				FormIDColumnWidth("FormID"));
+				FormIDColumnWidth(formIdHeading));
 			dmui::ui::TableHeadersRow();
 			for (const auto& exception : kFacegenPrimaryExceptions)
 			{
@@ -637,35 +735,51 @@ namespace Addictol::Menu
 			if (!a_snapshot.readAttempted)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "User-defined exceptions will appear after the module reads the INI.", kMutedText));
+					Client(),
+					Translate("$Menu_Facegen_Empty_NotRead", "User-defined exceptions will appear after the module reads the INI."),
+					kMutedText));
 			}
 			else if (!a_snapshot.iniFound)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "The exceptions INI was not found.", { .tone = dmui::TextTone::kError }));
+					Client(),
+					Translate("$Menu_Facegen_Empty_IniNotFound", "The exceptions INI was not found."),
+					{ .tone = dmui::TextTone::kError }));
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Create the file at the path above and add a [FacegenException] section.", kMutedText));
+					Client(),
+					Translate("$Menu_Facegen_Empty_IniNotFoundHint", "Create the file at the path above and add a [FacegenException] section."),
+					kMutedText));
 			}
 			else if (!a_snapshot.sectionFound)
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "The INI does not contain a [FacegenException] section.",
+					Client(),
+					Translate("$Menu_Facegen_Empty_SectionNotFound", "The INI does not contain a [FacegenException] section."),
 					{ .tone = dmui::TextTone::kError }));
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Add the section, then use UniqueName=FormID or UniqueName=FormID:PluginName.", kMutedText));
+					Client(),
+					Translate("$Menu_Facegen_Empty_SectionNotFoundHint", "Add the section, then use UniqueName=FormID or UniqueName=FormID:PluginName."),
+					kMutedText));
 			}
 			else
 			{
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "No user-defined facegen exceptions are configured.", kMutedText));
+					Client(),
+					Translate("$Menu_Facegen_Empty_NoEntries", "No user-defined facegen exceptions are configured."),
+					kMutedText));
 				ReportPresentationResult(dmui::DrawStyledText(
-					Client(), "Use UniqueName=FormID or UniqueName=FormID:PluginName.", kMutedText));
+					Client(),
+					Translate("$Menu_Facegen_Empty_FormatHint", "Use UniqueName=FormID or UniqueName=FormID:PluginName."),
+					kMutedText));
 			}
 		}
 
 		void DrawUserExceptions(const FacegenExceptionSnapshot& a_snapshot)
 		{
-			ReportPresentationResult(dmui::DrawStyledText(Client(), "User-defined exceptions", kHeadingText));
+			ReportPresentationResult(dmui::DrawStyledText(
+				Client(),
+				Translate("$Menu_Facegen_User_Header", "User-defined exceptions"),
+				kHeadingText));
 			DrawEditActions();
 			if (g_pageState.entries.empty())
 			{
@@ -684,23 +798,26 @@ namespace Addictol::Menu
 					{ 0.0f, height }))
 				return;
 
+			const auto resolvedFormIdHeading =
+				Translate("$Menu_Facegen_Column_ResolvedFormID", "Resolved FormID");
 			dmui::ui::TableSetupScrollFreeze(0, 1);
-			dmui::ui::TableSetupColumn("Key", dmui::ui::TableColumnFlags::kWidthStretch, 1.5f);
-			dmui::ui::TableSetupColumn("FormID", dmui::ui::TableColumnFlags::kWidthStretch, 1.2f);
-			dmui::ui::TableSetupColumn("Plugin", dmui::ui::TableColumnFlags::kWidthStretch, 1.5f);
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_Key", "Key"), dmui::ui::TableColumnFlags::kWidthStretch, 1.5f);
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_FormID", "FormID"), dmui::ui::TableColumnFlags::kWidthStretch, 1.2f);
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_Plugin", "Plugin"), dmui::ui::TableColumnFlags::kWidthStretch, 1.5f);
 			dmui::ui::TableSetupColumn(
-				"Resolved FormID",
+				resolvedFormIdHeading,
 				dmui::ui::TableColumnFlags::kWidthFixed,
-				FormIDColumnWidth("Resolved FormID"));
-			dmui::ui::TableSetupColumn("Status", dmui::ui::TableColumnFlags::kWidthStretch, 1.2f);
-			dmui::ui::TableSetupColumn(
-				"Actions",
+				FormIDColumnWidth(resolvedFormIdHeading));
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_Status", "Status"), dmui::ui::TableColumnFlags::kWidthStretch, 1.2f);
+			dmui::ui::TableSetupColumn(Translate("$Menu_Facegen_Column_Actions", "Actions"),
 				dmui::ui::TableColumnFlags::kWidthFixed,
 				ActionsColumnWidth());
 			dmui::ui::TableHeadersRow();
 
 			for (size_t index = 0; index < g_pageState.entries.size(); ++index)
 			{
+				const auto editBtnLabel = Translate("$Menu_Facegen_Action_Edit", "Edit");
+				const auto removeBtnLabel = Translate("$Menu_Facegen_Action_Remove", "Remove");
 				const auto& entry = g_pageState.entries[index];
 				const auto validation =
 					ValidateFacegenException(entry, g_pageState.entries, index);
@@ -725,10 +842,10 @@ namespace Addictol::Menu
 				(void)dmui::ui::TableSetColumnIndex(4);
 				DrawStatus(validation.status);
 				(void)dmui::ui::TableSetColumnIndex(5);
-				if (dmui::ui::Button("Edit"))
+				if (dmui::ui::Button(editBtnLabel))
 					BeginEdit(index);
 				dmui::ui::SameLine();
-				if (dmui::ui::Button("Remove"))
+				if (dmui::ui::Button(removeBtnLabel))
 				{
 					RemoveEntry(index);
 					dmui::ui::PopID();
@@ -749,7 +866,8 @@ namespace Addictol::Menu
 		{
 			REX::WARN("Menu: confirmation failed, result {}."sv,
 				DMUI_ResultToString(g_pageState.confirmation.LastResult()));
-			Notify(DMUI_STATUS_SEVERITY_ERROR, "Facegen exception confirmation failed.");
+			Notify(DMUI_STATUS_SEVERITY_ERROR,
+				Translate("$Menu_Facegen_Confirm_Failed", "Facegen exception confirmation failed."));
 		}
 	}
 
@@ -760,7 +878,7 @@ namespace Addictol::Menu
 		EnsureDraft(snapshot);
 
 		ReportPresentationResult(Client().DrawSectionHeader(
-			"Facegen Exceptions",
+			Translate("$Menu_Page_FacegenExceptions", "Facegen Exceptions"),
 			DearModdingUI::PhosphorGlyph::kFiles));
 		DrawOverview(snapshot, facegenEnabled);
 		dmui::ui::Spacing();

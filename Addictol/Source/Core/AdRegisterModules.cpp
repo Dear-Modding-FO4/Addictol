@@ -1,4 +1,4 @@
-#include <Core/AdPlugin.h>
+﻿#include <Core/AdPlugin.h>
 #include <Core/AdUtils.h>
 #include <Modules/AdModuleThreads.h>
 #include <Modules/AdModuleGreyMovie.h>

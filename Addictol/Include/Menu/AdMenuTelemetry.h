@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Menu/AdMenu.h>
 #include <Menu/AdMenuTargets.h>
@@ -33,9 +33,9 @@ namespace Addictol
 			TelemetryPanel::kOverview,
 			{
 				.id = "overview",
-				.displayName = "Overview",
+				.displayName = "$Menu_Telemetry_Page_Overview",
 				.categoryId = Menu::kDiagnosticsCategory.id,
-				.summary = "Frame pacing and the signals most likely to need attention.",
+				.summary = "$Menu_Telemetry_Page_OverviewSummary",
 				.sortKey = 0,
 				.kind = DMUI_PAGE_KIND_SETTINGS,
 				.iconName = "chart-line"
@@ -45,9 +45,9 @@ namespace Addictol
 			TelemetryPanel::kMemory,
 			{
 				.id = "memory",
-				.displayName = "Memory",
+				.displayName = "$Menu_Telemetry_Page_Memory",
 				.categoryId = Menu::kDiagnosticsCategory.id,
-				.summary = "Process, system, video, and allocator memory.",
+				.summary = "$Menu_Telemetry_Page_MemorySummary",
 				.sortKey = 10,
 				.kind = DMUI_PAGE_KIND_SETTINGS,
 				.iconName = "memory"
@@ -57,9 +57,9 @@ namespace Addictol
 			TelemetryPanel::kDecompression,
 			{
 				.id = "decompression",
-				.displayName = "Decompression",
+				.displayName = "$Menu_Telemetry_Page_Decompression",
 				.categoryId = Menu::kDiagnosticsCategory.id,
-				.summary = "Libdeflate interval totals and zlib workload distribution.",
+				.summary = "$Menu_Telemetry_Page_DecompressionSummary",
 				.sortKey = 20,
 				.kind = DMUI_PAGE_KIND_SETTINGS,
 				.iconName = "archive"
@@ -69,9 +69,9 @@ namespace Addictol
 			TelemetryPanel::kStability,
 			{
 				.id = "stability",
-				.displayName = "Stability",
+				.displayName = "$Menu_Telemetry_Page_Stability",
 				.categoryId = Menu::kDiagnosticsCategory.id,
-				.summary = "Escape recovery, reference handles, and module outcomes.",
+				.summary = "$Menu_Telemetry_Page_StabilitySummary",
 				.sortKey = 30,
 				.kind = DMUI_PAGE_KIND_SETTINGS,
 				.iconName = "shield-check"
@@ -81,9 +81,9 @@ namespace Addictol
 			TelemetryPanel::kAudio,
 			{
 				.id = "audio",
-				.displayName = "Audio",
+				.displayName = "$Menu_Telemetry_Page_Audio",
 				.categoryId = Menu::kDiagnosticsCategory.id,
-				.summary = "XAudio2 voice, latency, memory, and glitch telemetry.",
+				.summary = "$Menu_Telemetry_Page_AudioSummary",
 				.sortKey = 40,
 				.kind = DMUI_PAGE_KIND_SETTINGS,
 				.iconName = "speaker-high"
@@ -96,22 +96,23 @@ namespace Addictol
 		std::string_view prefix;
 		std::string_view heading;
 		TelemetryPanel panel;
+		const char* headingKey{ nullptr };
 	};
 
 	inline constexpr std::array kTelemetryMetricGroups{
-		TelemetryMetricGroup{ "frame."sv, "Frame"sv, TelemetryPanel::kOverview },
-		TelemetryMetricGroup{ "profile."sv, "Operation profiling"sv, TelemetryPanel::kOverview },
-		TelemetryMetricGroup{ "process."sv, "Process"sv, TelemetryPanel::kMemory },
-		TelemetryMetricGroup{ "system."sv, "System"sv, TelemetryPanel::kMemory },
-		TelemetryMetricGroup{ "gpu."sv, "Video memory"sv, TelemetryPanel::kMemory },
-		TelemetryMetricGroup{ "allocator."sv, "Allocator"sv, TelemetryPanel::kMemory },
-		TelemetryMetricGroup{ "zlib."sv, "Owned decompression"sv, TelemetryPanel::kDecompression },
-		TelemetryMetricGroup{ "escape."sv, "Escape recovery"sv, TelemetryPanel::kStability },
-		TelemetryMetricGroup{ "references."sv, "Reference handles"sv, TelemetryPanel::kStability },
-		TelemetryMetricGroup{ "modules."sv, "Module outcomes"sv, TelemetryPanel::kStability },
-		TelemetryMetricGroup{ "plugin."sv, "Plugin timing"sv, TelemetryPanel::kStability },
-		TelemetryMetricGroup{ "esp."sv, "Form loading"sv, TelemetryPanel::kStability },
-		TelemetryMetricGroup{ "audio."sv, "XAudio2"sv, TelemetryPanel::kAudio }
+		TelemetryMetricGroup{ "frame."sv, "Frame"sv, TelemetryPanel::kOverview, "$Menu_Telemetry_Group_Frame" },
+		TelemetryMetricGroup{ "profile."sv, "Operation profiling"sv, TelemetryPanel::kOverview, "$Menu_Telemetry_Group_Profile" },
+		TelemetryMetricGroup{ "process."sv, "Process"sv, TelemetryPanel::kMemory, "$Menu_Telemetry_Group_Process" },
+		TelemetryMetricGroup{ "system."sv, "System"sv, TelemetryPanel::kMemory, "$Menu_Telemetry_Group_System" },
+		TelemetryMetricGroup{ "gpu."sv, "Video memory"sv, TelemetryPanel::kMemory, "$Menu_Telemetry_Group_Gpu" },
+		TelemetryMetricGroup{ "allocator."sv, "Allocator"sv, TelemetryPanel::kMemory, "$Menu_Telemetry_Group_Allocator" },
+		TelemetryMetricGroup{ "zlib."sv, "Owned decompression"sv, TelemetryPanel::kDecompression, "$Menu_Telemetry_Group_Zlib" },
+		TelemetryMetricGroup{ "escape."sv, "Escape recovery"sv, TelemetryPanel::kStability, "$Menu_Telemetry_Group_Escape" },
+		TelemetryMetricGroup{ "references."sv, "Reference handles"sv, TelemetryPanel::kStability, "$Menu_Telemetry_Group_References" },
+		TelemetryMetricGroup{ "modules."sv, "Module outcomes"sv, TelemetryPanel::kStability, "$Menu_Telemetry_Group_Modules" },
+		TelemetryMetricGroup{ "plugin."sv, "Plugin timing"sv, TelemetryPanel::kStability, "$Menu_Telemetry_Group_Plugin" },
+		TelemetryMetricGroup{ "esp."sv, "Form loading"sv, TelemetryPanel::kStability, "$Menu_Telemetry_Group_Esp" },
+		TelemetryMetricGroup{ "audio."sv, "XAudio2"sv, TelemetryPanel::kAudio, "$Menu_Telemetry_Group_Audio" }
 	};
 
 	inline constexpr std::array kTelemetryOverviewMetrics{
