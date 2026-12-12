@@ -122,6 +122,7 @@ namespace Addictol
 	extern BoolSetting bFixesFileCacheFreeze;
 	extern BoolSetting bFixesTintRaceCrash;
 	extern BoolSetting bFixesFormTypeCache;
+	extern BoolSetting bFixesShieldSlot;
 
 	extern BoolSetting bWarningsImageSpaceAdapter;
 	extern BoolSetting bWarningsDuplicateAddonNodeIndex;

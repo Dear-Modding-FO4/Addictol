@@ -128,6 +128,7 @@
 #include <Modules/AdModulePipBoyInventory.h>
 #include <Modules/AdModuleHBAOSkipSAO.h>
 #include <Modules/AdModuleFormTypeCache.h>
+#include <Modules/AdModuleShieldSlot.h>
 
 namespace
 {
@@ -268,6 +269,7 @@ static auto sModuleTintRaceCrash					= std::make_shared<Addictol::ModuleTintRace
 static auto sModuleFormTypeCache					= std::make_shared<Addictol::ModuleFormTypeCache>();
 static auto sModuleLoadFadeHold						= std::make_shared<Addictol::ModuleLoadFadeHold>();
 static auto sModuleLoadQueueWait					= std::make_shared<Addictol::ModuleLoadQueueWait>();
+static auto sModuleShieldSlot						= std::make_shared<Addictol::ModuleShieldSlot>();
 
 void AdRegisterPreloadModules()
 {
@@ -401,6 +403,7 @@ void AdRegisterModules()
 	modules.Register(sModuleFileCacheFreeze);
 	modules.Register(sModuleTintRaceCrash);
 	modules.Register(sModuleFormTypeCache);
+	modules.Register(sModuleShieldSlot);
 
 	// Registers other patches
 	modules.Register(sModuleFacegen,						kGameDataReady);

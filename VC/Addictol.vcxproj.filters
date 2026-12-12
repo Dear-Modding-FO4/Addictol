@@ -465,6 +465,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSmallblockAllocator.cpp">
       <Filter>Source\Modules\S</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleShieldSlot.cpp">
+      <Filter>Source\Modules\S</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSprintStutter.cpp">
       <Filter>Source\Modules\S</Filter>
     </ClCompile>
@@ -979,6 +982,9 @@
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSmallblockAllocator.h">
+      <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleShieldSlot.h">
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSprintStutter.h">

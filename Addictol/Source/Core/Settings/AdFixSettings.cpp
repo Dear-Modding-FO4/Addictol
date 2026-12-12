@@ -356,6 +356,10 @@ namespace Addictol
 		"$Setting_FixesFormTypeCache",
 		"Fixes a rare crash where a record loaded on one thread could be given another record's type by a shared lookup cache."
 	);
+	static dmui::localize::LocalizeString lsFixesShieldSlot(
+		"$Setting_FixesShieldSlot",
+		"Stops Shield Biped Slot Equipment from making the Player block on POV switch."
+	);
 
 	BoolSetting bFixesGreyMovie{
 		"Fixes"sv,
@@ -1147,6 +1151,15 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesFormTypeCache),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesShieldSlot{
+		"Fixes"sv,
+		"bShieldSlot"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesShieldSlot),
 		SettingApplyTiming::kNextLaunch
 	};
 }

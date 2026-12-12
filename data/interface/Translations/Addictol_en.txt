@@ -103,6 +103,7 @@ $Setting_FixesPapyrusLeaks	Releases Papyrus scripts the engine leaves bound to d
 $Setting_FixesFileCacheFreeze	Fixes loading hanging forever once the game's file cache runs out of free entries.
 $Setting_FixesTintRaceCrash	Fixes a save load crash when an NPC has tint data but no race.
 $Setting_FixesFormTypeCache	Fixes a rare crash where a record loaded on one thread could be given another record's type by a shared lookup cache.
+$Setting_FixesShieldSlot	Stops Shield Biped Slot Equipment from making the Player block on POV switch.
 $Setting_PatchesThreads	All threads have priority above idle, process above normal, for adequate latency, prohibition on changing processor cores.
 $Setting_PatchesLoadFadeHold	Shortens the black hold after a loading screen closes, before the fade-in starts.
 $Setting_PatchesLoadQueueWait	Checks for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it.
