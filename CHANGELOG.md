@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0
 
 - Added the "HBAO Skip SAO" module, saving GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites.
 - Added the "PipBoy Inventory" module, rebuilding only changed Pip-Boy inventory entries to reduce hitches with large inventories while the Pip-Boy is open.
