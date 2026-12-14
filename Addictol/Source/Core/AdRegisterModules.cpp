@@ -113,8 +113,6 @@
 #include <Modules/AdModuleLocalMapRotation.h>
 #include <Modules/AdModuleRadioSilence.h>
 #include <Modules/AdModuleQuestLogBloat.h>
-#include <Modules/AdModuleLightOrder.h>
-#include <Modules/AdModuleLightPriority.h>
 #include <Modules/AdModuleRefExtended.h>
 #include <Modules/AdModuleCustomScale.h>
 #include <Modules/AdModuleArchiveStreamClose.h>
@@ -257,8 +255,6 @@ static auto sModuleArmorPenetration					= std::make_shared<Addictol::ModuleArmor
 static auto sModuleLocalMapRotation					= std::make_shared<Addictol::ModuleLocalMapRotation>();
 static auto sModuleRadioSilence						= std::make_shared<Addictol::ModuleRadioSilence>();
 static auto sModuleQuestLogBloat					= std::make_shared<Addictol::ModuleQuestLogBloat>();
-static auto sModuleLightOrder						= std::make_shared<Addictol::ModuleLightOrder>();
-static auto sModuleLightPriority					= std::make_shared<Addictol::ModuleLightPriority>();
 static auto sModuleRefExtended						= std::make_shared<Addictol::ModuleRefExtended>();
 static auto sModuleCustomScale						= std::make_shared<Addictol::ModuleCustomScale>();
 static auto sModuleArchiveStreamClose				= std::make_shared<Addictol::ModuleArchiveStreamClose>();
@@ -393,8 +389,6 @@ void AdRegisterModules()
 	modules.Register(sModuleLocalMapRotation);
 	modules.Register(sModuleRadioSilence);
 	modules.Register(sModuleQuestLogBloat);
-	modules.Register(sModuleLightOrder);
-	modules.Register(sModuleLightPriority);
 	modules.Register(sModuleRefExtended);
 	modules.Register(sModuleCustomScale);
 	modules.Register(sModuleArchiveStreamClose);

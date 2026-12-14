@@ -76,8 +76,6 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleThirdPersonSpeedMult.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleMoonRotation.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleNeverFadesSpotlight.cpp" />
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleLightOrder.cpp" />
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleLightPriority.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleAIProcess3DUpdateFlag.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSaveCompression.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSaveInitialDataCrash.cpp" />
@@ -266,8 +264,6 @@
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleThirdPersonSpeedMult.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleMoonRotation.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleNeverFadesSpotlight.h" />
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleLightOrder.h" />
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleLightPriority.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleAIProcess3DUpdateFlag.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSaveCompression.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSaveInitialDataCrash.h" />
