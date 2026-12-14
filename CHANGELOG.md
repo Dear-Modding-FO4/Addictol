@@ -1,8 +1,5 @@
 # Changelog
 
-## Unreleased
-- Removed Light Order and Priority patch.
-
 ## 1.9.0
 
 - Added the "HBAO Skip SAO" module, saving GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites.
@@ -46,6 +43,7 @@
 - Added the "Fix Broken AudioDataSrc" module, fixing a crash, or a "BIG REQUESTED SIZE" assertion, when a streamed sound's data chunk claims more bytes than its file holds (#75).
 - Added the "Tint Race Crash" module, fixing a save load crash when an NPC has tint data but no race.
 - Added the "Shield Slot" module, stopping Shield Biped Slot Equipment from making the Player block on POV switch.
+- Removed the "Light Order" and "Light Priority" modules.
 
 ## 1.8.0
 
