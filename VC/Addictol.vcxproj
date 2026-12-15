@@ -465,7 +465,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="StagePayload" AfterTargets="Build">
     <ItemGroup>
-      <AddictolPayload Include="$(ProjectDir)..\data\**\*" />
+      <AddictolPayload Include="$(ProjectDir)..\data\**\*" Exclude="$(ProjectDir)..\data\F4SE\Plugins\Addictol.toml" />
     </ItemGroup>
     <Copy SourceFiles="@(AddictolPayload)" DestinationFiles="@(AddictolPayload->'$(ProjectDir)..\.Build\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
