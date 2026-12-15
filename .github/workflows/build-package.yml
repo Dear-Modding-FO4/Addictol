@@ -103,6 +103,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path "$env:BUNDLE_NAME\f4se\plugins" -Force | Out-Null
           New-Item -ItemType Directory -Path "$env:BUNDLE_NAME\scripts" -Force | Out-Null
+          New-Item -ItemType Directory -Path "$env:BUNDLE_NAME\interface" -Force | Out-Null
 
           $plugins = (Resolve-Path '.\.Build\F4SE\Plugins').Path
           Get-ChildItem -Recurse -File -Path $plugins `
@@ -116,6 +117,10 @@ jobs:
 
           if (Test-Path '.\.Build\Scripts') {
             Copy-Item -Path '.\.Build\Scripts\*' -Destination "$env:BUNDLE_NAME\scripts" -Recurse -Force
+          }
+
+          if (Test-Path '.\.Build\Interface') {
+            Copy-Item -Path '.\.Build\Interface\*' -Destination "$env:BUNDLE_NAME\interface" -Recurse -Force
           }
 
           @(
