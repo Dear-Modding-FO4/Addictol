@@ -52,7 +52,7 @@ namespace Addictol
 	}
 
 	ModuleFixedLooseStreamRecreateBuffer::ModuleFixedLooseStreamRecreateBuffer() :
-		Module("Fixed LooseStream Recreate Buffer", &bFixesPackageAllocateLocation)
+		Module("Fixed LooseStream Recreate Buffer", &bFixesLooseStreamRecreateBuffer)
 	{}
 
 	bool ModuleFixedLooseStreamRecreateBuffer::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
