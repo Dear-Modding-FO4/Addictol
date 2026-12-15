@@ -31,6 +31,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleFixBrokenAudioDataSrc.cpp">
       <Filter>Source\Modules\F</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleFixedLooseStreamRecreateBuffer.cpp">
+      <Filter>Source\Modules\F</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Addictol\Source\Zlib\AdOwnedInflate.cpp">
@@ -1081,6 +1084,9 @@
       <Filter>Include\Modules\R</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleFixBrokenAudioDataSrc.h">
+      <Filter>Include\Modules\F</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleFixedLooseStreamRecreateBuffer.h">
       <Filter>Include\Modules\F</Filter>
     </ClInclude>
   </ItemGroup>

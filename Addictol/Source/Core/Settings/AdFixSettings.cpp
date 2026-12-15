@@ -1,4 +1,4 @@
-#include <Core/Settings/AdSettings.h>
+﻿#include <Core/Settings/AdSettings.h>
 
 namespace Addictol
 {
@@ -359,6 +359,10 @@ namespace Addictol
 	static dmui::localize::LocalizeString lsFixesShieldSlot(
 		"$Setting_FixesShieldSlot",
 		"Stops Shield Biped Slot Equipment from making the Player block on POV switch."
+	);
+	static dmui::localize::LocalizeString lsFixesLooseStreamRecreateBuffer(
+		"$Setting_FixesLooseStreamRecreateBuffer",
+		"Fixes a unperfomance reading loose files."
 	);
 
 	BoolSetting bFixesGreyMovie{
@@ -1160,6 +1164,15 @@ namespace Addictol
 		SettingDisplayCategory::kGameplay,
 		true,
 		std::addressof(lsFixesShieldSlot),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesLooseStreamRecreateBuffer{
+		"Fixes"sv,
+		"bLooseStreamRecreateBuffer"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsFixesLooseStreamRecreateBuffer),
 		SettingApplyTiming::kNextLaunch
 	};
 }

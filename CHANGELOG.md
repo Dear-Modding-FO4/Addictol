@@ -1,5 +1,8 @@
 # Changelog
 
+## 
+- Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
+
 ## 1.9.0
 
 - Added the "HBAO Skip SAO" module, saving GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites.

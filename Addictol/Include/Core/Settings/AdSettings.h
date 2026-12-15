@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Core/Settings/AdSetting.h>
 
@@ -123,6 +123,7 @@ namespace Addictol
 	extern BoolSetting bFixesTintRaceCrash;
 	extern BoolSetting bFixesFormTypeCache;
 	extern BoolSetting bFixesShieldSlot;
+	extern BoolSetting bFixesLooseStreamRecreateBuffer;
 
 	extern BoolSetting bWarningsImageSpaceAdapter;
 	extern BoolSetting bWarningsDuplicateAddonNodeIndex;

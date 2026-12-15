@@ -127,6 +127,7 @@
 #include <Modules/AdModuleHBAOSkipSAO.h>
 #include <Modules/AdModuleFormTypeCache.h>
 #include <Modules/AdModuleShieldSlot.h>
+#include <Modules/AdModuleFixedLooseStreamRecreateBuffer.h>
 
 namespace
 {
@@ -266,6 +267,9 @@ static auto sModuleFormTypeCache					= std::make_shared<Addictol::ModuleFormType
 static auto sModuleLoadFadeHold						= std::make_shared<Addictol::ModuleLoadFadeHold>();
 static auto sModuleLoadQueueWait					= std::make_shared<Addictol::ModuleLoadQueueWait>();
 static auto sModuleShieldSlot						= std::make_shared<Addictol::ModuleShieldSlot>();
+static auto sModuleFixedLooseStreamRecreateBuffer	= std::make_shared<Addictol::ModuleFixedLooseStreamRecreateBuffer>();
+
+
 
 void AdRegisterPreloadModules()
 {
@@ -398,7 +402,8 @@ void AdRegisterModules()
 	modules.Register(sModuleTintRaceCrash);
 	modules.Register(sModuleFormTypeCache);
 	modules.Register(sModuleShieldSlot);
-
+	modules.Register(sModuleFixedLooseStreamRecreateBuffer);
+	
 	// Registers other patches
 	modules.Register(sModuleFacegen,						kGameDataReady);
 	modules.Register(sModuleSafeExit,						kGameDataReady);

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <atomic>
 #include <string>
@@ -57,10 +57,10 @@ namespace RELEX
 	public:
 		enum class Result : uint32_t
 		{
-			WaitObject0 = 0x0,
-			WaitAbandoned = 0x80,
-			WaitTimeout = 0x102,
-			WaitFailed = 0xFFFFFFFF,
+			WaitObject0		= 0x0,
+			WaitAbandoned	= 0x80,
+			WaitTimeout		= 0x102,
+			WaitFailed		= 0xFFFFFFFF,
 		};
 
 		ScopeEvent(bool a_manualReset, bool a_initialState, const std::string_view& a_name) noexcept;
