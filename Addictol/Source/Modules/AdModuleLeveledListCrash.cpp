@@ -1,4 +1,4 @@
-#include <Modules/AdModuleLeveledListCrash.h>
+﻿#include <Modules/AdModuleLeveledListCrash.h>
 #include <Core/AdUtils.h>
 
 #include <RE/L/LEVELED_OBJECT.h>
@@ -31,13 +31,21 @@ namespace Addictol
 		static RE::LEVELED_OBJECT* HKAddLeveledObject(RE::TESLeveledList* a_this, uint16_t a_level, uint16_t a_count,
 			int8_t a_chanceNone, RE::TESForm* a_item, RE::ContainerItemExtra* a_itemExtra)
 		{
-			if (a_this->baseListCount == 0xFF && !HasReusableSlot(*a_this, a_level))
+			__try
 			{
-				REX::WARN("LeveledListCrash: refused to add {:08X} to a leveled list that already holds 255 entries"sv,
-					a_item ? a_item->GetFormID() : 0);
+				if (a_this->baseListCount == 0xFF && !HasReusableSlot(*a_this, a_level))
+				{
+					REX::WARN("LeveledListCrash: refused to add {:08X} to a leveled list that already holds 255 entries"sv,
+						a_item ? a_item->GetFormID() : 0);
+					return nullptr;
+				}
+				return s_originalAddLeveledObject(a_this, a_level, a_count, a_chanceNone, a_item, a_itemExtra);
+			}
+			__except (1)
+			{
+				REX::ERROR("LeveledListCrash: A critical error occurred while adding the leveled item."sv);
 				return nullptr;
 			}
-			return s_originalAddLeveledObject(a_this, a_level, a_count, a_chanceNone, a_item, a_itemExtra);
 		}
 	}
 
