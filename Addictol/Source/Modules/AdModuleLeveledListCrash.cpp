@@ -31,21 +31,13 @@ namespace Addictol
 		static RE::LEVELED_OBJECT* HKAddLeveledObject(RE::TESLeveledList* a_this, uint16_t a_level, uint16_t a_count,
 			int8_t a_chanceNone, RE::TESForm* a_item, RE::ContainerItemExtra* a_itemExtra)
 		{
-			__try
+			if (a_this->baseListCount == 0xFF && !HasReusableSlot(*a_this, a_level))
 			{
-				if (a_this->baseListCount == 0xFF && !HasReusableSlot(*a_this, a_level))
-				{
-					REX::WARN("LeveledListCrash: refused to add {:08X} to a leveled list that already holds 255 entries"sv,
-						a_item ? a_item->GetFormID() : 0);
-					return nullptr;
-				}
-				return s_originalAddLeveledObject(a_this, a_level, a_count, a_chanceNone, a_item, a_itemExtra);
-			}
-			__except (1)
-			{
-				REX::ERROR("LeveledListCrash: A critical error occurred while adding the leveled item."sv);
+				// a_item may still be a raw form ID while a plugin loads.
+				REX::WARN("LeveledListCrash: refused to add an entry to a leveled list that already holds 255 entries"sv);
 				return nullptr;
 			}
+			return s_originalAddLeveledObject(a_this, a_level, a_count, a_chanceNone, a_item, a_itemExtra);
 		}
 	}
 
