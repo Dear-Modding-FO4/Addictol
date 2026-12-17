@@ -305,7 +305,6 @@ namespace Addictol
 			}
 		}
 
-		Menu::BeginSettingsPageFrame();
 		if (!s_client.AddFrameObserver([] {
 				Menu::PollFacegenExceptionConfirmation();
 				const auto visible = s_client.IsMenuVisible();
@@ -313,7 +312,6 @@ namespace Addictol
 					Menu::EndSettingsPageFrame(*visible);
 				else
 					Menu::ReportPresentationResult(false);
-				Menu::BeginSettingsPageFrame();
 			}))
 		{
 			REX::ERROR(

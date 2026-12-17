@@ -67,7 +67,8 @@ namespace Addictol
 			return m_displayCategory;
 		}
 		[[nodiscard]] SettingValueType Type() const noexcept { return m_type; }
-		[[nodiscard]] SettingValue DefaultValue() const;
+		[[nodiscard]] const SettingValue& DefaultValue() const noexcept { return m_default; }
+		[[nodiscard]] SettingValue BaseValue() const { return m_readBase(m_setting); }
 		[[nodiscard]] SettingValue Value() const;
 		[[nodiscard]] bool SetValue(const SettingValue& a_value) const;
 		[[nodiscard]] std::string Description() const noexcept { return m_description ? m_description->GetValue() : "<LOOKUP LOCSTRING>"; }
@@ -93,7 +94,7 @@ namespace Addictol
 			SettingApplyTiming a_applyTiming,
 			std::optional<SettingNumericRange> a_numericRange,
 			void* a_setting,
-			ReadFunction a_readDefault,
+			ReadFunction a_readBase,
 			ReadFunction a_read,
 			WriteFunction a_write);
 
@@ -106,7 +107,8 @@ namespace Addictol
 		SettingApplyTiming m_applyTiming;
 		std::optional<SettingNumericRange> m_numericRange;
 		void* m_setting;
-		ReadFunction m_readDefault;
+		SettingValue m_default;
+		ReadFunction m_readBase;
 		ReadFunction m_read;
 		WriteFunction m_write;
 	};
@@ -172,7 +174,7 @@ namespace Addictol
 				return a_value;
 		}
 
-		[[nodiscard]] static SettingValue ReadDefault(const void* a_setting)
+		[[nodiscard]] static SettingValue ReadBase(const void* a_setting)
 		{
 			return Encode(static_cast<const Base*>(a_setting)->GetValueDefault());
 		}
@@ -245,7 +247,7 @@ namespace Addictol
 				a_applyTiming,
 				std::move(a_numericRange),
 				static_cast<Base*>(this),
-				&ReadDefault,
+				&ReadBase,
 				&Read,
 				&Write
 			});

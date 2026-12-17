@@ -189,7 +189,7 @@ $Menu_Home_FaqHeader	FAQ
 $Menu_Home_FaqRuntimeQuestion	Какие рантаймы Fallout 4 поддерживаются?
 $Menu_Home_FaqRuntimeAnswer	Одна DLL-библиотека Addictol поддерживает OG 1.10.163, NG 1.10.984 и AE 1.11.240.
 $Menu_Home_FaqConfigQuestion	Где хранится конфигурация?
-$Menu_Home_FaqConfigAnswer	Addictol описывает активный файл настроек в Data/F4SE/Plugins (AddictolCustom.toml, если он есть, иначе Addictol.toml). Раскомментируйте настройку, чтобы переопределить заводское значение по умолчанию.
+$Menu_Home_FaqConfigAnswer	Все настройки описаны в Data/F4SE/Plugins/Addictol.toml. Изменения из меню сохраняются там же, а при наличии AddictolCustom.toml — в нём.
 $Menu_Home_ModdingStateHeader	О состоянии модов F4SE
 $Menu_Home_ModdingStateGpl	CommonLibF4 распространяется по лицензии GPL-3.0. Если плагин линкуется с ней и распространяется без исходного кода — это нарушение лицензии. Не разногласие о стиле, не вопрос вкуса. Нарушение. Вы имеете право на исходный код. Запросите его.
 $Menu_Home_ModdingStatePractice	Остальное — не юридическая проблема, а просто плохая практика. Код, сгенерированный моделью и не понятый никем, распространяемый как исправление движка без каких-либо измерений. Реализации, взятые из чужих модов без разрешения и указания авторства. Ещё один фреймворк, который делает то же, что уже делает существующий, дробит сообщество пользователей и даёт двум модам ещё один способ конфликтовать. Релизы, рассчитанные на внимание и очки донатов, а не на корректность.
@@ -212,7 +212,6 @@ $Menu_Home_MidnightRideNote	Впервые с этим сталкиваетес�
 $Menu_Home_DiagnosticsCopied	Диагностика скопирована.
 $Menu_Home_DiagnosticsCopyFailed	Не удалось скопировать диагностику.
 $Menu_Home_DiagnosticsModulesLine	Модули Addictol: {} установлено, {} отключено, {} пропущено, {} не прошли опрос, {} не установились ({} всего)
-$Menu_Settings_SavedNotification	Настройки сохранены.
 $Menu_Settings_Category_Stability	Стабильность
 $Menu_Settings_Category_Performance	Производительность
 $Menu_Settings_Category_Visuals	Графика
@@ -220,7 +219,7 @@ $Menu_Settings_Category_Audio	Звук
 $Menu_Settings_Category_Gameplay	Геймплей
 $Menu_Settings_Category_Interface	Интерфейс
 $Menu_Settings_Category_Diagnostics	Диагностика
-$Menu_Settings_NoteRestart	Большинство настроек вступает в силу после следующего запуска игры; настройки с пометкой «применяется сразу» обновляются сразу.
+$Menu_Settings_NoteRestart	Изменения сохраняются автоматически. Для настроек без пометки «применяется сразу» требуется перезапуск игры.
 $Menu_Settings_NoteAppearance	Внешним видом меню управляют «Настройки интерфейса» в панели шестерёнки.
 $Menu_LogControl_SessionNote	Изменения действуют только для текущей сессии; при выходе из игры они сбрасываются.
 $Menu_LogControl_TomlNote	[Additional] sLogLevel и sLogFlushLevel — постоянные настройки в TOML.

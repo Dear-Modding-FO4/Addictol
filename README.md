@@ -84,8 +84,9 @@ commented out at its default. Uncomment a line to change it, or use the in-game 
 bUnalignedLoad = false
 ```
 
-If `AddictolCustom.toml` exists in the same folder, it is used instead of `Addictol.toml`.
-Most changes take effect on the next launch.
+The Settings page saves changes automatically when you finish editing a control.
+If `AddictolCustom.toml` exists, menu edits go there and override `Addictol.toml` key by key.
+Otherwise, edits go to `Addictol.toml`. Most settings require a restart; immediate settings are marked.
 
 Addictol writes `Addictol.log` to `Documents\My Games\Fallout4\F4SE\`. It records which modules
 loaded, were disabled, or skipped; check it first when something is not working.

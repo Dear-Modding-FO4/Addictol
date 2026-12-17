@@ -31,7 +31,8 @@ namespace Addictol
 		inline constexpr std::string_view kUtf8Bom{ "\xEF\xBB\xBF" };
 
 		std::atomic_uint64_t g_temporaryFileSequence{ 0 };
-		std::string g_settingsStorePath;
+		constexpr auto kBasePath = "Data/F4SE/Plugins/Addictol.toml";
+		constexpr auto kCustomPath = "Data/F4SE/Plugins/AddictolCustom.toml";
 
 		[[nodiscard]] bool ValueMatchesType(
 			SettingValueType a_type,
@@ -490,13 +491,19 @@ namespace Addictol
 
 		[[nodiscard]] bool UpdateOwnedSettings(
 			toml::ordered_value& a_output,
-			std::span<const SettingValueSnapshot> a_settings,
+			const SettingChanges& a_changes,
+			bool a_custom,
 			std::string& a_error)
 		{
 			auto& root = a_output.as_table();
-			for (const auto& item : a_settings)
+			for (const auto& [setting, value] : a_changes)
 			{
-				const auto section = std::string{ item.setting->Section() };
+				if (!setting || !ValueMatchesType(setting->Type(), value))
+				{
+					a_error = "invalid setting value";
+					return false;
+				}
+				const auto section = std::string{ setting->Section() };
 				auto sectionPosition = root.find(section);
 				if (sectionPosition != root.end() &&
 					!sectionPosition->second.is_table())
@@ -507,13 +514,14 @@ namespace Addictol
 					return false;
 				}
 
-				if (item.value == item.setting->DefaultValue())
+				// Removing a custom key reveals the base file, not the factory default.
+				const auto key = std::string{ setting->Key() };
+				if (value == (a_custom ? setting->BaseValue() : setting->DefaultValue()))
 				{
 					if (sectionPosition == root.end())
 						continue;
 					auto& table = sectionPosition->second.as_table();
-					const auto valuePosition = table.find(
-						std::string{ item.setting->Key() });
+					const auto valuePosition = table.find(key);
 					if (valuePosition == table.end())
 						continue;
 					table.erase(valuePosition);
@@ -528,14 +536,15 @@ namespace Addictol
 					sectionPosition = root.find(section);
 				}
 				auto& table = sectionPosition->second.as_table();
-				const auto key = std::string{ item.setting->Key() };
 				const auto valuePosition = table.find(key);
 				if (valuePosition == table.end())
 				{
-					table.emplace(key, ToTomlValue(item.value));
+					table.emplace(key, ToTomlValue(value));
 					continue;
 				}
-				valuePosition->second = ToTomlValue(item.value);
+				auto replacement = ToTomlValue(value);
+				replacement.comments() = std::move(valuePosition->second.comments());
+				valuePosition->second = std::move(replacement);
 			}
 			return true;
 		}
@@ -684,72 +693,44 @@ namespace Addictol
 		}
 	}
 
-	static bool BuildSettingsOverrideToml(
-		std::string_view a_existingToml,
-		std::span<const SettingValueSnapshot> a_settings,
-		std::string& a_output,
-		std::string& a_error) noexcept
-	{
-		try
-		{
-			for (const auto& item : a_settings)
-			{
-				if (!item.setting ||
-					!ValueMatchesType(item.setting->Type(), item.value))
-				{
-					a_error = "settings snapshot contains an invalid value";
-					return false;
-				}
-			}
-
-			toml::ordered_value output;
-			if (!ParseUnmanagedDocument(a_existingToml, output, a_error))
-				return false;
-			if (!UpdateOwnedSettings(output, a_settings, a_error))
-				return false;
-			return RenderDocument(output, a_existingToml, a_output, a_error);
-		}
-		catch (const std::exception& error)
-		{
-			a_error = error.what();
-			return false;
-		}
-		catch (...)
-		{
-			a_error = "unknown error while formatting settings";
-			return false;
-		}
-	}
-
-	bool WriteSettingsOverrideFile(
+	static bool UpdateSettingsFile(
 		const std::filesystem::path& a_path,
-		std::span<const SettingValueSnapshot> a_settings,
+		const SettingChanges& a_changes,
 		std::string& a_error) noexcept
 	{
 		try
 		{
 			std::string existing;
 			bool exists = false;
-			if (!ReadExistingFile(
-					a_path,
-					existing,
-					exists,
-					a_error))
+			if (!ReadExistingFile(a_path, existing, exists, a_error))
 				return false;
 
 			std::string output;
-			if (!BuildSettingsOverrideToml(
-					existing,
-					a_settings,
-					output,
-					a_error))
-				return false;
-			return WriteIfChanged(
-				a_path,
-				existing,
-				output,
-				exists,
-				a_error);
+			if (a_changes.empty())
+			{
+				if (!BuildSettingsDocumentToml(existing, output, a_error))
+					return false;
+			}
+			else
+			{
+				const bool custom = a_path == kCustomPath;
+				toml::ordered_value document;
+				if (!(custom ? ParseDocument(existing, document, a_error) :
+					ParseUnmanagedDocument(existing, document, a_error)) ||
+					!UpdateOwnedSettings(document, a_changes, custom, a_error))
+					return false;
+				if (custom)
+				{
+					if (existing.starts_with(kUtf8Bom))
+						output = kUtf8Bom;
+					output += toml::format(document);
+					if (!ValidateSerializedDocument(document, output, a_error))
+						return false;
+				}
+				else if (!RenderDocument(document, existing, output, a_error))
+					return false;
+			}
+			return WriteIfChanged(a_path, existing, output, exists, a_error);
 		}
 		catch (const std::exception& error)
 		{
@@ -763,133 +744,31 @@ namespace Addictol
 		}
 	}
 
-	bool RefreshSettingsDocument(
-		const std::filesystem::path& a_path,
-		std::string& a_error) noexcept
+	bool SaveSettings(const SettingChanges& a_changes, std::string& a_error) noexcept
 	{
-		try
+		if (a_changes.empty())
+			return true;
+		std::error_code ec;
+		const bool custom = std::filesystem::exists(kCustomPath, ec);
+		if (ec)
 		{
-			std::string existing;
-			bool exists = false;
-			if (!ReadExistingFile(
-					a_path,
-					existing,
-					exists,
-					a_error))
-				return false;
-
-			std::string output;
-			if (!BuildSettingsDocumentToml(existing, output, a_error))
-				return false;
-			return WriteIfChanged(
-				a_path,
-				existing,
-				output,
-				exists,
-				a_error);
-		}
-		catch (const std::exception& error)
-		{
-			a_error = error.what();
+			a_error = "could not inspect AddictolCustom.toml";
 			return false;
 		}
-		catch (...)
-		{
-			a_error = "unknown error while refreshing settings documentation";
-			return false;
-		}
-	}
-
-	std::filesystem::path ResolveSettingsPath() noexcept
-	{
-		return std::filesystem::path{ kAddictolSettingsDirectory } / kAddictolSettingsFileName;
+		return UpdateSettingsFile(custom ? kCustomPath : kBasePath, a_changes, a_error);
 	}
 
 	void InitializeSettings() noexcept
 	{
-		auto initialPath = std::filesystem::path{ kAddictolSettingsDirectory };
-		auto defaultSettings = initialPath / kAddictolSettingsFileName;
-		auto customSettings = initialPath / kAddictolCustomSettingsFileName;
-
 		std::string documentationError;
-		if (!RefreshSettingsDocument(defaultSettings, documentationError))
-			REX::ERROR("Settings: could not create or refresh \"{}\": {}"sv, defaultSettings.string(), documentationError);
-		
-		g_settingsStorePath = defaultSettings.string();
-		auto settingsPriorityPath = customSettings.string();
+		if (!UpdateSettingsFile(kBasePath, {}, documentationError))
+			REX::ERROR("Settings: could not refresh settings documentation: {}"sv, documentationError);
 
-		std::error_code error;
-		if (std::filesystem::exists(defaultSettings, error) && !error)
-			ValidateConfigKeys(g_settingsStorePath.c_str());
-		
-		if (std::filesystem::exists(customSettings, error) && !error)
-			ValidateConfigKeys(settingsPriorityPath.c_str());
+		ValidateConfigKeys(kBasePath);
+		ValidateConfigKeys(kCustomPath);
 
 		const auto config = REX::FTomlSettingStore::GetSingleton();
-		config->Init(g_settingsStorePath.c_str(), settingsPriorityPath.c_str());
+		config->Init(kBasePath, kCustomPath);
 		config->Load();
-	}
-
-	SettingsRepository& SettingsRepository::GetSingleton() noexcept
-	{
-		static SettingsRepository singleton{
-			g_settingsStorePath.empty() ?
-				ResolveSettingsPath() : std::filesystem::path{ g_settingsStorePath }
-		};
-		return singleton;
-	}
-
-	SettingsRepository::SettingsRepository(std::filesystem::path a_path) :
-		m_path(std::move(a_path))
-	{
-		const auto settings = SettingRegistry::GetSingleton().Settings();
-		m_committed.reserve(settings.size());
-		for (const auto* setting : settings)
-			m_committed.push_back({ setting, setting->Value() });
-	}
-
-	std::vector<SettingValueSnapshot> SettingsRepository::Snapshot() const
-	{
-		const std::scoped_lock lock{ m_mutex };
-		return m_committed;
-	}
-
-	SettingsApplyResult SettingsRepository::Apply(
-		std::span<const SettingValueSnapshot> a_settings) noexcept
-	{
-		const std::scoped_lock lock{ m_mutex };
-		if (a_settings.size() != m_committed.size())
-			return { false, 0, "settings snapshot size does not match the registry" };
-
-		std::vector<size_t> changed;
-		changed.reserve(a_settings.size());
-		for (size_t index = 0; index < a_settings.size(); ++index)
-		{
-			if (a_settings[index].setting != m_committed[index].setting ||
-				!a_settings[index].setting ||
-				!ValueMatchesType(
-					a_settings[index].setting->Type(),
-					a_settings[index].value))
-				return { false, 0, "settings snapshot does not match the registry" };
-			if (a_settings[index].value != m_committed[index].value)
-				changed.push_back(index);
-		}
-
-		std::string error;
-		if (!WriteSettingsOverrideFile(
-				m_path,
-				a_settings,
-				error))
-			return { false, 0, std::move(error) };
-
-		for (const auto index : changed)
-		{
-			const auto& item = a_settings[index];
-			if (item.setting->ApplyTiming() == SettingApplyTiming::kImmediate &&
-				!item.setting->SetValue(item.value))
-				return { false, 0, "an immediate setting rejected its value" };
-			m_committed[index].value = item.value;
-		}
-		return { true, changed.size(), {} };
 	}
 }

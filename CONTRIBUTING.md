@@ -159,8 +159,8 @@ already-installed behavior.
 Prefix keys by type: `b` boolean, `n` signed, `u` unsigned, `f` float, and embed the section in the
 variable name. Describe each key in one plain-language, user-facing line.
 
-The C++ initializer is the only default. The game writes descriptions and user overrides to
-`AddictolCustom.toml` if present, otherwise `Addictol.toml`. The `Addictol.toml` in `data/` is an
+The C++ initializer is the only factory default. Startup refreshes descriptions in `Addictol.toml`.
+Menu edits save to `AddictolCustom.toml` if present, otherwise `Addictol.toml`. The `Addictol.toml` in `data/` is an
 empty stub that packaging fills with `Tools/AdSettingsGenerator`; do not populate it by hand.
 
 Default a new module to `true` only for an outright bug fix that is safe and validated in game.

@@ -53,7 +53,7 @@ namespace Addictol
 		SettingApplyTiming a_applyTiming,
 		std::optional<SettingNumericRange> a_numericRange,
 		void* a_setting,
-		ReadFunction a_readDefault,
+		ReadFunction a_readBase,
 		ReadFunction a_read,
 		WriteFunction a_write) :
 		m_section(a_section),
@@ -65,15 +65,11 @@ namespace Addictol
 		m_applyTiming(a_applyTiming),
 		m_numericRange(std::move(a_numericRange)),
 		m_setting(a_setting),
-		m_readDefault(a_readDefault),
+		m_default(a_readBase(a_setting)),
+		m_readBase(a_readBase),
 		m_read(a_read),
 		m_write(a_write)
 	{}
-
-	SettingValue SettingEntry::DefaultValue() const
-	{
-		return m_readDefault(m_setting);
-	}
 
 	SettingValue SettingEntry::Value() const
 	{

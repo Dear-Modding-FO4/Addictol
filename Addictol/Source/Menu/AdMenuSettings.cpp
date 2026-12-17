@@ -1,6 +1,7 @@
 ﻿#include <Menu/AdMenuSettings.h>
 
 #include <Core/Settings/AdSettingsModel.h>
+#include <Core/Settings/AdSettingPersistence.h>
 #include <DearModdingUI/IconGlyphs.h>
 #include <Menu/AdMenu.h>
 
@@ -22,8 +23,10 @@ namespace Addictol::Menu
 
 	namespace
 	{
-		SettingsDraftState g_draft;
-		bool g_drawnThisFrame{ false };
+		SettingChanges g_nextLaunch;
+		SettingChanges g_edits;
+		bool g_pageDrawn{ false };
+		bool g_saveRequested{ false };
 		bool g_resetView{ false };
 
 		[[nodiscard]] char32_t CategoryGlyph(
@@ -60,42 +63,34 @@ namespace Addictol::Menu
 			return fallback.data();
 		}
 
-		void EnsureDraft()
+		[[nodiscard]] SettingValue DisplayValue(const SettingEntry& a_setting)
 		{
-			if (!g_draft.active)
-			{
-				g_draft = BeginSettingsDraft(
-					SettingsRepository::GetSingleton().Snapshot());
-			}
+			if (const auto it = g_edits.find(&a_setting); it != g_edits.end())
+				return it->second;
+			if (const auto it = g_nextLaunch.find(&a_setting); it != g_nextLaunch.end())
+				return it->second;
+			return a_setting.Value();
 		}
 
-		void DiscardDraft() noexcept
+		void SaveEdits()
 		{
-			if (g_draft.active)
-				LeaveSettingsDraft(g_draft);
-		}
-
-		void ApplyDraft()
-		{
-			const auto commit = PrepareSettingsDraftApply(g_draft);
-			const auto result =
-				SettingsRepository::GetSingleton().Apply(commit.values);
-			if (result.success)
+			std::string error;
+			if (!SaveSettings(g_edits, error))
 			{
-				CompleteSettingsDraftApply(g_draft, commit);
-				Menu::Notify(
-					DMUI_STATUS_SEVERITY_SUCCESS,
-					Translate("$Menu_Settings_SavedNotification", "Settings saved."));
+				Menu::Notify(DMUI_STATUS_SEVERITY_ERROR, error.c_str());
+				REX::WARN("Settings: the settings file could not be saved: {}"sv, error);
 			}
 			else
 			{
-				Menu::Notify(
-					DMUI_STATUS_SEVERITY_ERROR,
-					result.error.c_str());
-				REX::WARN(
-					"Settings: the settings file could not be saved: {}"sv,
-					result.error);
+				for (auto& [setting, value] : g_edits)
+				{
+					if (setting->ApplyTiming() == SettingApplyTiming::kNextLaunch)
+						g_nextLaunch.insert_or_assign(setting, std::move(value));
+					else if (!setting->SetValue(value))
+						REX::ERROR("Settings: could not apply {} immediately"sv, setting->Key());
+				}
 			}
+			g_edits.clear();
 		}
 
 		template <class T>
@@ -166,14 +161,16 @@ namespace Addictol::Menu
 		[[nodiscard]] dmui::SettingControl MakeSettingControl(
 			const SettingEntry& a_setting)
 		{
-			switch (SelectSettingControl(a_setting))
+			switch (a_setting.Type())
 			{
-			case SettingControlKind::kCheckbox:
+			case SettingValueType::kBoolean:
 				return dmui::CheckboxSettingControl{};
-			case SettingControlKind::kCombo:
+			case SettingValueType::kString:
 			{
-				dmui::ChoiceSettingControl control;
 				const auto options = SettingStringOptions(a_setting);
+				if (options.empty())
+					return dmui::TextSettingControl{ 512 };
+				dmui::ChoiceSettingControl control;
 				control.options.reserve(options.size());
 				for (const auto option : options)
 				{
@@ -184,53 +181,16 @@ namespace Addictol::Menu
 				}
 				return control;
 			}
-			case SettingControlKind::kTextInput:
-				return dmui::TextSettingControl{ 512 };
-			case SettingControlKind::kSlider:
-			case SettingControlKind::kDrag:
-			case SettingControlKind::kNumericInput:
-				switch (a_setting.Type())
-				{
-				case SettingValueType::kFloat32:
-					return MakeNumericControl<double>(a_setting);
-				case SettingValueType::kInt32:
-					return MakeNumericControl<int64_t>(a_setting);
-				case SettingValueType::kUInt32:
-					return MakeNumericControl<uint64_t>(a_setting);
-				default:
-					break;
-				}
-				break;
+			case SettingValueType::kFloat32:
+				return MakeNumericControl<double>(a_setting);
+			case SettingValueType::kInt32:
+				return MakeNumericControl<int64_t>(a_setting);
+			case SettingValueType::kUInt32:
+				return MakeNumericControl<uint64_t>(a_setting);
 			}
 			return dmui::UnsupportedSettingControl{
 				static_cast<uint32_t>(a_setting.Type())
 			};
-		}
-
-		template <dmui::SettingValueAlternative T>
-		[[nodiscard]] dmui::SettingBinding BindDraftSetting(
-			const SettingIdentity& a_identity,
-			const T& a_fallback)
-		{
-			return dmui::BindSetting(
-				[identity = a_identity, fallback = a_fallback]() -> T {
-					const auto* entry =
-						ResolveSettingDraftEntry(g_draft, identity);
-					if (!entry || !std::holds_alternative<T>(entry->draft))
-						return fallback;
-					return std::get<T>(entry->draft);
-				},
-				[identity = a_identity, fallback = a_fallback](
-					T a_value) -> T {
-						auto* entry =
-							ResolveSettingDraftEntry(g_draft, identity);
-						if (!entry || !std::holds_alternative<T>(entry->draft))
-							return fallback;
-						entry->draft = NormalizeSettingDraftValue(
-							*entry->setting,
-							SettingValue{ std::move(a_value) });
-						return std::get<T>(entry->draft);
-				});
 		}
 
 		[[nodiscard]] dmui::SettingApplyTiming ConvertApplyTiming(
@@ -244,38 +204,33 @@ namespace Addictol::Menu
 		[[nodiscard]] dmui::SettingDescriptor MakeSettingDescriptor(
 			const SettingEntry& a_setting)
 		{
-			const auto identity = MakeSettingIdentity(a_setting);
-			const auto defaultValue = a_setting.DefaultValue();
 			auto label = std::string{ a_setting.DisplayName() };
 			label.append(" [");
 			label.append(a_setting.Key());
 			label.push_back(']');
 
-			auto descriptor = dmui::SettingDescriptor{
-				.id = identity.section + "." + identity.key,
+			return {
+				.id = std::string{ a_setting.Section() } + "." + std::string{ a_setting.Key() },
 				.label = std::move(label),
 				.description = std::string{ a_setting.Description() },
 				.control = MakeSettingControl(a_setting),
-				.defaultValue = defaultValue,
-				.binding = std::visit(
-					[&]<class T>(const T & a_value) {
-						return BindDraftSetting(identity, a_value);
-					},
-					defaultValue),
-				.applyTiming = ConvertApplyTiming(a_setting.ApplyTiming()),
-				.isDirty = [identity] {
-					const auto* entry =
-						ResolveSettingDraftEntry(g_draft, identity);
-					return entry && entry->draft != entry->committed;
+				.defaultValue = a_setting.DefaultValue(),
+				.binding = {
+					.get = [&a_setting] { return DisplayValue(a_setting); },
+					.set = [&a_setting](SettingValue a_value) {
+						auto& edit = g_edits[&a_setting];
+						edit = NormalizeSettingValue(a_setting, std::move(a_value));
+						return edit;
+					}
 				},
-				.isModified = [identity] {
-					const auto* entry =
-						ResolveSettingDraftEntry(g_draft, identity);
-					return entry &&
-						IsSettingModified(*entry->setting, entry->draft);
+				.applyTiming = ConvertApplyTiming(a_setting.ApplyTiming()),
+				.isModified = [&a_setting] {
+					return DisplayValue(a_setting) != a_setting.DefaultValue();
+				},
+				.onEdit = [](const dmui::SettingEditEvent& a_edit) {
+					g_saveRequested |= a_edit.completed;
 				}
 			};
-			return descriptor;
 		}
 
 		[[nodiscard]] std::vector<dmui::SettingGroup> MakeSettingGroups()
@@ -290,11 +245,10 @@ namespace Addictol::Menu
 					.label = std::string{ TranslateSettingCategory(category) },
 					.glyph = CategoryGlyph(category)
 				};
-				for (const auto& entry : g_draft.entries)
+				for (const auto* setting : SettingRegistry::GetSingleton().Settings())
 				{
-					if (entry.setting->DisplayCategory() == category)
-						group.settings.push_back(
-							MakeSettingDescriptor(*entry.setting));
+					if (setting->DisplayCategory() == category)
+						group.settings.push_back(MakeSettingDescriptor(*setting));
 				}
 				if (!group.settings.empty())
 					groups.push_back(std::move(group));
@@ -304,6 +258,7 @@ namespace Addictol::Menu
 
 		void PrepareSettingsView(dmui::SettingsPage& a_page)
 		{
+			g_pageDrawn = true;
 			if (g_resetView)
 			{
 				a_page.ResetView();
@@ -316,8 +271,7 @@ namespace Addictol::Menu
 					{
 						Translate(
 							"$Menu_Settings_NoteRestart",
-							"Most settings take effect after the next game launch; "
-							"settings marked to apply immediately update right away."),
+							"Changes save automatically. Restart the game unless a setting is marked immediate."),
 						false
 					},
 					{
@@ -334,67 +288,25 @@ namespace Addictol::Menu
 		[[nodiscard]] dmui::SettingsPage MakeSettingsPage()
 		{
 			return {
-				.actions = {
-					.showReset = true,
-					.reset = [] {
-						ResetSettingsDraftToDefaults(g_draft);
-					},
-					.revert = [] {
-						RevertSettingsDraft(g_draft);
-					},
-					.apply = [] {
-						ApplyDraft();
-					}
-				},
+				.actions = { .showReset = true },
 				.filterOptions = {
 					.showSearch = true,
 					.showModifiedOnly = true
-				},
-				.notes = {
-					{
-						Translate(
-							"$Menu_Settings_NoteRestart",
-							"Most settings take effect after the next game launch; "
-							"settings marked to apply immediately update right away."),
-						false
-					},
-					{
-						Translate(
-							"$Menu_Settings_NoteAppearance",
-							"Menu appearance is owned by the gear panel's "
-							"Interface Settings."),
-						true
-					}
-				},
-				.prepare = [] {
-					g_drawnThisFrame = true;
-					EnsureDraft();
 				},
 				.prepareView = &PrepareSettingsView
 			};
 		}
 	}
 
-	void BeginSettingsPageFrame() noexcept
-	{
-		g_drawnThisFrame = false;
-	}
-
 	void EndSettingsPageFrame(bool a_menuVisible) noexcept
 	{
+		// Leaving the page mid-drag can suppress the final edit event.
+		if (!g_edits.empty() && (g_saveRequested || !g_pageDrawn || !a_menuVisible))
+			SaveEdits();
+		g_pageDrawn = false;
+		g_saveRequested = false;
 		if (!a_menuVisible)
-		{
-			CloseSettingsPage();
-			return;
-		}
-		if (!g_drawnThisFrame)
-			DiscardDraft();
-	}
-
-	void CloseSettingsPage() noexcept
-	{
-		DiscardDraft();
-		g_resetView = true;
+			g_resetView = true;
 	}
 
 	bool RegisterSettingsPage() noexcept
