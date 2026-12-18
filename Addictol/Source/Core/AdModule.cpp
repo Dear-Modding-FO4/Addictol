@@ -39,7 +39,7 @@ namespace Addictol
 		const auto* tasks = F4SE::GetTaskInterface();
 		if (!tasks)
 			return;
-		tasks->AddTask([a_name = name, a_reason]()
+		tasks->AddTask([a_name = name, a_reason = skipReason]()
 		{
 			if (auto* log = RE::ConsoleLog::GetSingleton())
 				log->Log("Addictol module '{}' skipped: {}.", a_name, a_reason);
