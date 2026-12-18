@@ -1,6 +1,7 @@
 #include <Modules/AdModuleFacegen.h>
 #include <Core/AdPlugin.h>
 #include <Core/AdUtils.h>
+#include <Core/Settings/AdSettingPersistence.h>
 #include <Shlwapi.h>
 
 // SimpleIni include windows.h
@@ -19,7 +20,6 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
-#include <iterator>
 #include <memory>
 #include <mutex>
 
@@ -45,64 +45,6 @@ namespace Addictol
 	namespace
 	{
 		using FacegenExceptionSet = std::unordered_set<uint32_t>;
-
-		std::atomic_uint64_t g_facegenTemporaryFileSequence{ 0 };
-
-		[[nodiscard]] std::filesystem::path FacegenTemporaryPath(
-			const std::filesystem::path& a_target)
-		{
-			auto name = a_target.filename().wstring();
-			name += L".tmp.";
-			name += std::to_wstring(GetCurrentProcessId());
-			name += L".";
-			name += std::to_wstring(
-				g_facegenTemporaryFileSequence.fetch_add(
-					1,
-					std::memory_order_relaxed));
-			return a_target.parent_path() / name;
-		}
-
-		[[nodiscard]] bool WriteFacegenExceptionsAtomically(
-			const std::filesystem::path& a_target,
-			std::string_view a_contents,
-			std::string& a_error)
-		{
-			std::error_code filesystemError;
-			const auto temporary = FacegenTemporaryPath(a_target);
-			{
-				std::ofstream file{
-					temporary,
-					std::ios::binary | std::ios::trunc
-				};
-				if (!file)
-				{
-					a_error = "Could not create a temporary exceptions file.";
-					return false;
-				}
-				file.write(
-					a_contents.data(),
-					static_cast<std::streamsize>(a_contents.size()));
-				file.flush();
-				if (!file)
-				{
-					file.close();
-					std::filesystem::remove(temporary, filesystemError);
-					a_error = "Could not write the temporary exceptions file.";
-					return false;
-				}
-			}
-
-			if (!MoveFileExW(
-					temporary.c_str(),
-					a_target.c_str(),
-					MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-			{
-				std::filesystem::remove(temporary, filesystemError);
-				a_error = "Could not replace the exceptions file.";
-				return false;
-			}
-			return true;
-		}
 
 		[[nodiscard]] std::string FieldValidationMessage(
 			FacegenExceptionValidationIssue a_issue)
@@ -593,23 +535,22 @@ namespace Addictol
 				validations.push_back(std::move(validation));
 			}
 
-			std::ifstream existingFile{
-				std::filesystem::path{ kFacegenExceptionsPath },
-				std::ios::binary
-			};
-			if (!existingFile)
-				return { false, "Could not read the exceptions INI." };
-			const std::string existingContents{
-				std::istreambuf_iterator<char>{ existingFile },
-				std::istreambuf_iterator<char>{}
-			};
-			if (existingFile.bad())
-				return { false, "Could not read the complete exceptions INI." };
+			const std::filesystem::path path{ kFacegenExceptionsPath };
+			std::string existingContents;
+			{
+				std::ifstream file{ path, std::ios::binary | std::ios::ate };
+				const std::streamoff size = file.tellg();
+				if (size < 0 || size > static_cast<std::streamoff>(SI_MAX_FILE_SIZE))
+					return { false, "Could not read the exceptions INI." };
+				existingContents.resize(static_cast<size_t>(size));
+				if (!file.seekg(0).read(existingContents.data(), size))
+					return { false, "Could not read the complete exceptions INI." };
+			}
 			const auto leadingComments =
 				ExtractFacegenExceptionLeadingComments(existingContents);
 
 			CSimpleIniA ini;
-			if (ini.LoadFile(kFacegenExceptionsPath.data()) != SI_OK)
+			if (ini.LoadData(existingContents.data(), existingContents.size()) != SI_OK)
 				return { false, "Could not read the exceptions INI." };
 			ini.SetSpaces(false);
 			const auto* section = ini.GetSection("FacegenException");
@@ -670,10 +611,7 @@ namespace Addictol
 						lineEnd - (lineStart == std::string::npos ? 0 : lineStart));
 			}
 			std::string writeError;
-			if (!WriteFacegenExceptionsAtomically(
-					std::filesystem::path{ kFacegenExceptionsPath },
-					contents,
-					writeError))
+			if (!WriteAtomically(path, contents, writeError))
 				return { false, std::move(writeError) };
 
 			FacegenExceptionSet formIDs;
@@ -718,13 +656,12 @@ namespace Addictol
 			FacegenExceptionSnapshot snapshot;
 			FacegenExceptionSet formIDs;
 			LoadExceptions(snapshot, formIDs);
-			FacegenExceptionOperationResult result{ true, {} };
 			if (!snapshot.iniFound)
-				result = { false, "Could not read the exceptions INI." };
-			else if (!snapshot.sectionFound)
-				result = { false, "The exceptions INI has no [FacegenException] section." };
+				return { false, "Could not read the exceptions INI." };
+			if (!snapshot.sectionFound)
+				return { false, "The exceptions INI has no [FacegenException] section." };
 			PublishExceptions(std::move(formIDs), std::move(snapshot));
-			return result;
+			return { true, {} };
 		}
 		catch (const std::exception& error)
 		{

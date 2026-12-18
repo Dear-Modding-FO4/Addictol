@@ -519,7 +519,8 @@ namespace Addictol::Menu
 					Translate("$Menu_Facegen_Confirm_ReloadBody", "Replace the current facegen exceptions with the file contents?"),
 					Translate("$Menu_Facegen_Confirm_ReloadAccept", "Reload"), [](std::string_view) -> std::optional<std::string> {
 						const auto result = ReloadFacegenExceptions();
-						RefreshDraft(GetFacegenExceptionSnapshot());
+						if (result.success)
+							RefreshDraft(GetFacegenExceptionSnapshot());
 						Menu::Notify(
 							result.success ? DMUI_STATUS_SEVERITY_SUCCESS : DMUI_STATUS_SEVERITY_ERROR,
 							result.success ? Translate("$Menu_Facegen_Notify_Reloaded", "Facegen exceptions reloaded.") : result.error.c_str());

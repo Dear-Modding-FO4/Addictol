@@ -628,7 +628,7 @@ namespace Addictol
 				filesystemError);
 			if (filesystemError)
 			{
-				a_error = "could not create the settings directory";
+				a_error = "could not create directory: " + a_target.parent_path().string();
 				return false;
 			}
 		}
@@ -641,18 +641,17 @@ namespace Addictol
 			};
 			if (!file)
 			{
-				a_error = "could not create a temporary settings file";
+				a_error = "could not create temporary file for " + a_target.filename().string();
 				return false;
 			}
 			file.write(
 				a_contents.data(),
 				static_cast<std::streamsize>(a_contents.size()));
-			file.flush();
+			file.close();
 			if (!file)
 			{
-				file.close();
 				std::filesystem::remove(temporary, filesystemError);
-				a_error = "could not write the temporary settings file";
+				a_error = "could not write temporary file for " + a_target.filename().string();
 				return false;
 			}
 		}
@@ -663,7 +662,7 @@ namespace Addictol
 			MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH | MOVEFILE_COPY_ALLOWED))
 		{
 			std::filesystem::remove(temporary, filesystemError);
-			a_error = "could not replace the settings file";
+			a_error = "could not replace " + a_target.filename().string();
 			return false;
 		}
 		return true;
