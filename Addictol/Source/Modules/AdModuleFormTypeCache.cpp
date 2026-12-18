@@ -111,11 +111,16 @@ namespace Addictol
 			return a_type;
 		}
 
-		// The shared cache can return another thread's type for this signature.
 		uint32_t HKGetFormTypeFromFormString(uint32_t a_signature)
 		{
 			const auto& cache = t_cache;
-			const auto type = cache.valid && cache.signature == a_signature ? cache.type : Scan(a_signature);
+			return cache.valid && cache.signature == a_signature ? cache.type : Scan(a_signature);
+		}
+
+		// The shared cache can return another thread's type for this signature.
+		uint32_t AuditFormType(uint32_t a_signature)
+		{
+			const auto type = HKGetFormTypeFromFormString(a_signature);
 			// The prologue is RIP-relative, so its relocated copy cannot be called.
 			const auto cached = GameLookup(a_signature, type);
 
@@ -138,9 +143,10 @@ namespace Addictol
 
 	bool ModuleFormTypeCache::DoQuery() const noexcept
 	{
-		if (!bFixesFormTypeCache.GetValue() && !bTelemetryFormTypeAudit.GetValue())
+		if (!bFixesFormTypeCache.GetValue() &&
+			!(bTelemetryEnabled.GetValue() && bTelemetryFormTypeAudit.GetValue()))
 		{
-			Skip("neither bFormTypeCache nor bFormTypeAudit is enabled"sv);
+			Skip("form type fix and audit are inactive"sv);
 			return false;
 		}
 		return true;
@@ -159,15 +165,21 @@ namespace Addictol
 		}
 
 		s_table = layout.table;
-		s_gameKey = reinterpret_cast<std::atomic<uint32_t>*>(layout.key);
-		s_gameValue = reinterpret_cast<std::atomic<uint32_t>*>(layout.value);
-		s_returnTrueAnswer = bFixesFormTypeCache.GetValue();
-		if (!RELEX::DetourJump(function, reinterpret_cast<uintptr_t>(&HKGetFormTypeFromFormString)))
+		const bool telemetry = bTelemetryEnabled.GetValue();
+		if (telemetry)
+		{
+			s_gameKey = reinterpret_cast<std::atomic<uint32_t>*>(layout.key);
+			s_gameValue = reinterpret_cast<std::atomic<uint32_t>*>(layout.value);
+			s_returnTrueAnswer = bFixesFormTypeCache.GetValue();
+		}
+		const auto lookup = telemetry ? &AuditFormType : &HKGetFormTypeFromFormString;
+		if (!RELEX::DetourJump(function, reinterpret_cast<uintptr_t>(lookup)))
 		{
 			Skip("GetFormTypeFromFormString could not be hooked"sv);
 			return false;
 		}
-		m_installed.store(true, std::memory_order_release);
+		if (telemetry)
+			m_installed.store(true, std::memory_order_release);
 		return true;
 	}
 

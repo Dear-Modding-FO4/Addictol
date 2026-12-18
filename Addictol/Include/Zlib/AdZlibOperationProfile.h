@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include <Telemetry/AdOperationProfileTable.h>
 #include <Zlib/AdZlibBackend.h>
 
@@ -66,6 +68,20 @@ namespace Addictol
 	struct NoZlibStreamProfile
 	{
 		inline static constexpr bool enabled = false;
+		static void SetOutcome(ZlibFallbackReason) noexcept {}
+	};
+
+	struct ZlibStreamTelemetry
+	{
+		inline static constexpr bool enabled = false;
+		ZlibOwnedPolicy outcomePolicy{ ZlibOwnedPolicy::Streaming };
+		ZlibFallbackReason fallbackReason{ ZlibFallbackReason::None };
+
+		void SetOutcome(ZlibFallbackReason a_reason) noexcept
+		{
+			outcomePolicy = a_reason == ZlibFallbackReason::None ? ZlibOwnedPolicy::Whole : ZlibOwnedPolicy::Streaming;
+			fallbackReason = a_reason;
+		}
 	};
 
 	struct ZlibProfileSource
@@ -74,9 +90,12 @@ namespace Addictol
 	};
 
 	template<ZlibBackendKind Backend, class Source = ZlibProfileSource>
-	struct OwnedZlibStreamProfile
+	struct OwnedZlibStreamProfile : ZlibStreamTelemetry
 	{
 		inline static constexpr bool enabled = true;
+		std::optional<OperationProfileToken> profileToken;
+		OperationProfileSource* profileSource{};
+		uint64_t profileElapsedQpc{};
 
 		template<class State>
 		static void Begin(State& a_state) noexcept

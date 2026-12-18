@@ -132,7 +132,7 @@ $Setting_PatchesSaveCompression	Swaps the engine's save compression to libdeflat
 $Setting_PatchesAudioSwitch	Allows seamless audio device switching for XAudio 2.7.Automatically switches to a newly selected default audio device.
 $Setting_PatchesHighResLocalMaps	Raises the Local Maps resolution, scales with fLocalMapScaleFactor.Affects the Companion app as well, can increase performance& VRAM cost.
 $Setting_PatchesRefExtended	[Experimental] [AE latest only] Increase from 2^21 to 2^23 available BSPointerHandle's by reducing the internal QRefCount counter from 2^10 to 2^8. For a large LO so you can play for more than 2 hours. Enable only if "OUT OF HANDLE ARRAY ENTRIES." is triggered. Use at your own risk! Mass change of the entire .exe, more than 15 thousand changes.
-$Setting_TelemetryEnabled	Enables low-overhead sampled telemetry.
+$Setting_TelemetryEnabled	Enables telemetry. Turning this off also disables profiling, plugin timing and slow-plugin warnings.
 $Setting_TelemetryOperationProfiling	Enables sampled operation profiling captures on the next launch.
 $Setting_TelemetrySampleMs	Sets the telemetry sampling cadence in milliseconds.
 $Setting_TelemetryFrameRecordMs	Sets the threshold above which individual frames are recorded.
@@ -147,7 +147,7 @@ $Setting_TelemetryImageSampleHz	Sets image CPU samples per second; higher rates 
 $Setting_WarningsImageSpaceAdapter	Warns on bad IMAD definitions which will corrupt your memory and crash your game.
 $Setting_WarningsDuplicateAddonNodeIndex	Warns if you have two AddonNode forms with the same index in your load order, which will cause errors with visual effects.
 $Setting_WarningsReferenceHandleLimit	Warns if you are approaching the reference handle limit or exceed the reference handle limit. Terminate process if out of entries!
-$Setting_WarningsSlowPlugin	Warns when an F4SE plugin takes over a second to load or handle a game event, which delays the main menu.
+$Setting_WarningsSlowPlugin	Warns when an F4SE plugin takes over a second to load or handle a game event (needs [Telemetry] bEnabled).
 $Menu_Category_General	General
 $Menu_Category_Diagnostics	Diagnostics
 $Menu_Common_On	on

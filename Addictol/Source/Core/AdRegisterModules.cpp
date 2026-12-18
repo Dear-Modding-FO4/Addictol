@@ -1,4 +1,5 @@
 ﻿#include <Core/AdPlugin.h>
+#include <Core/Settings/AdSettings.h>
 #include <Core/AdUtils.h>
 #include <Modules/AdModuleThreads.h>
 #include <Modules/AdModuleGreyMovie.h>
@@ -152,8 +153,6 @@ static auto sModuleLODDistance						= std::make_shared<Addictol::ModuleLODDistan
 static auto sModuleInitTints						= std::make_shared<Addictol::ModuleInitTints>();
 static auto sModuleActorIsHostileToActor			= std::make_shared<Addictol::ModuleActorIsHostileToActor>();
 static auto sModuleFacegen							= std::make_shared<Addictol::ModuleFacegen>();
-static auto sModuleFormLoadTiming					= std::make_shared<Addictol::ModuleFormLoadTiming>();
-static auto sModuleSaveLoadTiming					= std::make_shared<Addictol::ModuleSaveLoadTiming>();
 static auto sModulePostLoadUpdate					= std::make_shared<Addictol::ModulePostLoadUpdate>();
 static auto sModulePipBoyInventory					= std::make_shared<Addictol::ModulePipBoyInventory>();
 static auto sModuleHBAOSkipSAO						= std::make_shared<Addictol::ModuleHBAOSkipSAO>();
@@ -176,10 +175,6 @@ static auto sModuleBSPreCulledObjects				= std::make_shared<Addictol::ModuleBSPr
 static auto sModuleTESObjectREFRGetEncounterZone	= std::make_shared<Addictol::ModuleTESObjectREFRGetEncounterZone>();
 static auto sModuleINISettingCollection				= std::make_shared<Addictol::ModuleINISettingCollection>();
 static auto sModulePipBoyLightInv					= std::make_shared<Addictol::ModulePipBoyLightInv>();
-static auto sModulePluginTiming						= MakeProcessLifetimeModule<Addictol::ModulePluginTiming>();
-static auto sModuleSlowPluginWarning				= std::make_shared<Addictol::ModuleSlowPluginWarning>();
-static auto sModuleImageMemory						= MakeProcessLifetimeModule<Addictol::ModuleImageMemory>();
-static auto sModuleImageSampling					= MakeProcessLifetimeModule<Addictol::ModuleImageSampling>();
 static auto sModuleInteriorNavCut					= std::make_shared<Addictol::ModuleInteriorNavCut>();
 static auto sModuleControlSamplers					= std::make_shared<Addictol::ModuleControlSamplers>();
 static auto sModuleMagicEffectApplyEvent			= std::make_shared<Addictol::ModuleMagicEffectApplyEvent>();
@@ -284,8 +279,11 @@ void AdRegisterPreloadModules()
 	modules.Register(sModuleCOMInit);
 	modules.Register(sModuleDpiScaling);
 	modules.Register(sModuleProcessIcon);
-	modules.Register(sModulePluginTiming);
-	modules.Register(sModuleImageMemory);
+	if (Addictol::bTelemetryEnabled.GetValue())
+	{
+		modules.Register(MakeProcessLifetimeModule<Addictol::ModulePluginTiming>());
+		modules.Register(MakeProcessLifetimeModule<Addictol::ModuleImageMemory>());
+	}
 }
 
 void AdRegisterModules()
@@ -302,7 +300,9 @@ void AdRegisterModules()
 	auto& modules = plugin->GetModules();
 
 	// Registers load stage patches
-	modules.Register(sModuleImageSampling);
+	const bool telemetry = Addictol::bTelemetryEnabled.GetValue();
+	if (telemetry)
+		modules.Register(MakeProcessLifetimeModule<Addictol::ModuleImageSampling>());
 	modules.Register(sModuleGreyMovie);
 	modules.Register(sModulePackageAllocateLocation);
 	modules.Register(sModuleLibDeflate);
@@ -313,8 +313,11 @@ void AdRegisterModules()
 	modules.Register(sModuleInitTints);
 	modules.Register(sModuleActorIsHostileToActor);
 	modules.Register(sModuleFacegen);
-	modules.Register(sModuleFormLoadTiming);
-	modules.Register(sModuleSaveLoadTiming);
+	if (telemetry)
+	{
+		modules.Register(std::make_shared<Addictol::ModuleFormLoadTiming>());
+		modules.Register(std::make_shared<Addictol::ModuleSaveLoadTiming>());
+	}
 	modules.Register(sModulePostLoadUpdate);
 	modules.Register(sModulePipBoyInventory);
 	modules.Register(sModuleBGSAIWorldLocationRefRadius);
@@ -428,7 +431,8 @@ void AdRegisterModules()
 	modules.Register(sModuleEncounterZoneReset,				kGameLoaded);
 	modules.Register(sModuleInputSwitch,					kGameLoaded);
 	modules.Register(sModuleLoadScreen,						kGameLoaded);
-	modules.Register(sModuleSlowPluginWarning,				kGameLoaded);
+	if (telemetry)
+		modules.Register(std::make_shared<Addictol::ModuleSlowPluginWarning>(), kGameLoaded);
 	modules.Register(sModuleSaveAddedSoundCategories,		kGameLoaded);
 	modules.Register(sModuleUtilityShader,					kGameLoaded);
 	modules.Register(sModuleReferenceHandleLimitWarning,	kGameLoaded);

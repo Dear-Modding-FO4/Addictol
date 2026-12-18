@@ -18,7 +18,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsWarningsSlowPlugin(
 		"$Setting_WarningsSlowPlugin",
-		"Warns when an F4SE plugin takes over a second to load or handle a game event, which delays the main menu."
+		"Warns when an F4SE plugin takes over a second to load or handle a game event (needs [Telemetry] bEnabled)."
 	);
 
 	BoolSetting bWarningsImageSpaceAdapter{

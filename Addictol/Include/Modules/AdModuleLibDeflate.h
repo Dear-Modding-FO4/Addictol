@@ -57,8 +57,7 @@ namespace Addictol
 		[[nodiscard]] size_t DrainSeries(
 			std::span<SeriesSample> a_out) noexcept override;
 
-		inline static ModuleLibDeflate* s_instance{ nullptr };
-		ZlibIntervalCounters m_interval{};
+		static ZlibIntervalCounters& Counters() noexcept;
 		std::atomic<bool> m_active{ false };
 	};
 }

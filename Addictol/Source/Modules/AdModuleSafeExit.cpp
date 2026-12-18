@@ -22,7 +22,8 @@ namespace Addictol
 			prefs->WriteSettings();
 			prefs->Close();
 		}
-		Telemetry::Hub().Stop();
+		if (Telemetry::ActiveRelaxed())
+			Telemetry::Hub().Stop();
 		REX::W32::TerminateProcess(REX::W32::GetCurrentProcess(), EXIT_SUCCESS);
 	}
 

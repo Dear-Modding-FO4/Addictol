@@ -17,7 +17,7 @@ namespace Addictol
 
 	bool PrepareHeapOperationProfile() noexcept
 	{
-		if (!bTelemetryOperationProfiling.GetValue())
+		if (!bTelemetryEnabled.GetValue() || !bTelemetryOperationProfiling.GetValue())
 			return false;
 		const auto selected = HeapKindName(GetSelectedHeapKind());
 		const auto initialized = InitializeHeapOperationProfile(

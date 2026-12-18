@@ -18,7 +18,7 @@ namespace Addictol::TelemetryDetail
 		outcome.totalQpc = enabled ? a_clock() - before : 0;
 		outcome.consumed = static_cast<uint32_t>(a_stream->total_in - input);
 		outcome.produced = static_cast<uint32_t>(a_stream->total_out - output);
-		if (const auto* state = ZlibOwnedState::Find(a_stream))
+		if (const auto* state = Owned::Metrics(a_stream))
 		{
 			outcome.policy = state->outcomePolicy;
 			outcome.fallbackReasonId = ZlibFallbackReasonRegistryId(state->fallbackReason);

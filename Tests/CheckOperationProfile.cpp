@@ -1,6 +1,7 @@
 #include "../Addictol/Include/Telemetry/AdOperationProfile.h"
 #include "../Addictol/Include/Telemetry/AdTelemetryHub.h"
 #include <Memory/AdProfiledHeap.h>
+#include <Core/Settings/AdSettings.h>
 #include "Harness.h"
 
 #include <array>
@@ -45,6 +46,18 @@ namespace vmm_tests
 {
 	void run_operation_profile_checks(Runner& runner)
 	{
+		runner.test("disabled telemetry installs the original heap even when profiling is requested", [] {
+			const auto telemetry = bTelemetryEnabled.GetValue();
+			const auto profiling = bTelemetryOperationProfiling.GetValue();
+			bTelemetryEnabled.SetValue(false);
+			bTelemetryOperationProfiling.SetValue(true);
+			const bool original = InstallSelectedProfiledHeap<ForwardingHeap, HeapProfileSite::CRT>(
+				[]<class Heap>() { return std::same_as<Heap, ForwardingHeap>; });
+			bTelemetryOperationProfiling.SetValue(profiling);
+			bTelemetryEnabled.SetValue(telemetry);
+			require(original && !HeapOperationProfile(), "profiling started with telemetry off");
+		});
+
 		runner.test("profiled heap preserves forwarding and classifies realloc without size probes", [] {
 			using Heap = ProfiledHeap<ForwardingHeap, HeapProfileSite::CRT>;
 			TelemetryHub hub;

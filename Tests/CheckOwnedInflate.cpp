@@ -39,16 +39,19 @@ namespace
 		int32_t (*resetKeep)(Stream*);
 		int32_t (*header)(Stream*, InflateHeader*);
 		int32_t (*sync)(Stream*);
+		const ZlibStreamTelemetry* (*metrics)(const Stream*);
+		bool telemetry;
 		bool controls;
 	};
 
-	template<class Whole, class Decoder>
+	template<class Whole, class Decoder, class Instrumentation = ZlibStreamTelemetry>
 	constexpr Engine MakeEngine(const char* a_name)
 	{
-		using Owned = OwnedInflate<Whole, Decoder>;
+		using Owned = OwnedInflate<Whole, Decoder, Instrumentation>;
 		return { a_name, [](Stream* a_stream, int32_t a_bits) { return Owned::Init2(a_stream, a_bits); },
 			Owned::Inflate, Owned::Reset, Owned::Reset2, Owned::End, Owned::Copy, Owned::SetDictionary, Owned::IsOwned,
-			Owned::Mark, Owned::ResetKeep, Owned::GetHeader, Owned::Sync, Decoder::capabilities.mark };
+			Owned::Mark, Owned::ResetKeep, Owned::GetHeader, Owned::Sync, Owned::Metrics,
+			!std::same_as<Instrumentation, NoZlibStreamProfile>, Decoder::capabilities.mark };
 	}
 
 	constexpr std::array s_engines{
@@ -56,7 +59,8 @@ namespace
 		MakeEngine<NoWholeInflateDecoder, ZlibNgDecoder>("zlib-ng"),
 		MakeEngine<NoWholeInflateDecoder, IsalDecoder>("isa-l"),
 		MakeEngine<ObservedWholeDecoder, ZlibNgDecoder>("hybrid-zlib-ng"),
-		MakeEngine<ObservedWholeDecoder, IsalDecoder>("hybrid-isa-l")
+		MakeEngine<ObservedWholeDecoder, IsalDecoder>("hybrid-isa-l"),
+		MakeEngine<ObservedWholeDecoder, ZlibNgDecoder, NoZlibStreamProfile>("hybrid-no-telemetry")
 	};
 
 	struct OwnedStream
@@ -162,10 +166,12 @@ namespace
 					{
 						require(outputCount < firstInput, context + " skip fixture does not exceed the output window");
 						require(ObservedWholeDecoder::calls == wholeCalls, context + " whole decoder was not skipped");
-						const auto* state = ZlibOwnedState::Find(&stream);
-						require(state->outcomePolicy == ZlibOwnedPolicy::Streaming &&
-							(state->fallbackReason == ZlibFallbackReason::Capacity || state->fallbackReason == ZlibFallbackReason::NoWhole),
-							context + " wrong window-limited policy");
+						const auto* state = a_engine.metrics(&stream);
+						require((state != nullptr) == a_engine.telemetry, context + " unexpected telemetry state");
+						if (state)
+							require(state->outcomePolicy == ZlibOwnedPolicy::Streaming &&
+								(state->fallbackReason == ZlibFallbackReason::Capacity || state->fallbackReason == ZlibFallbackReason::NoWhole),
+								context + " wrong window-limited policy");
 					}
 				}
 				require(result == referenceResult, context + " return code actual=" + std::to_string(result) + " oracle=" + std::to_string(referenceResult));

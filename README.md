@@ -88,6 +88,9 @@ The Settings page saves changes automatically when you finish editing a control.
 If `AddictolCustom.toml` exists, menu edits go there and override `Addictol.toml` key by key.
 Otherwise, edits go to `Addictol.toml`. Most settings require a restart; immediate settings are marked.
 
+`[Telemetry] bEnabled` is the master switch (off by default). When off, it overrides all other
+telemetry options, including operation profiling, and disables `[Warnings] bSlowPlugin`.
+
 Addictol writes `Addictol.log` to `Documents\My Games\Fallout4\F4SE\`. It records which modules
 loaded, were disabled, or skipped; check it first when something is not working.
 
@@ -103,7 +106,7 @@ Press **End** to open the DearModdingUI menu (rebindable in its settings).
 | **Settings** | All Addictol settings, grouped by area. |
 | **Modules** | Every registration outcome, with search, outcome filters, skip reasons, and the config key for disabled modules. |
 | **Changelog** | Released versions and their notes from the canonical [changelog](CHANGELOG.md). |
-| **Telemetry** | Overview, Memory, Decompression, Stability, and Audio panels when telemetry or operation profiling is enabled. |
+| **Telemetry** | Overview, Memory, Decompression, Stability, and Audio panels when telemetry is enabled. |
 | **Facegen Exceptions** | Facegen exception coverage, configuration state, and resolution failures. |
 | **Log Control** | Session-only record and flush levels with the live output rate. |
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
 - Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
 
 ## 1.9.0

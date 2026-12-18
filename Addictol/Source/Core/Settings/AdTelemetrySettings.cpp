@@ -6,7 +6,7 @@ namespace Addictol
 
 	static dmui::localize::LocalizeString lsTelemetryEnabled(
 		"$Setting_TelemetryEnabled",
-		"Enables low-overhead sampled telemetry."
+		"Enables telemetry. Turning this off also disables profiling, plugin timing and slow-plugin warnings."
 	);
 	static dmui::localize::LocalizeString lsTelemetryOperationProfiling(
 		"$Setting_TelemetryOperationProfiling",

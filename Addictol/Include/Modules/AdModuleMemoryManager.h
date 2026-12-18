@@ -5,7 +5,7 @@
 #include <Telemetry/AdTelemetry.h>
 
 #include <array>
-#include <atomic>
+#include <memory>
 
 namespace Addictol
 {
@@ -29,8 +29,7 @@ namespace Addictol
 		[[nodiscard]] size_t DrainSeries(std::span<SeriesSample> a_out) noexcept override;
 		static void InstallReplacementHeap(uintptr_t a_base) noexcept;
 
-		std::atomic<bool> m_active{ false };
 		// Telemetry worker only: the previous cumulative class counters, for interval deltas.
-		std::array<HeapClassStatistics, kMaxHeapClasses> m_previousClasses{};
+		std::unique_ptr<std::array<HeapClassStatistics, kMaxHeapClasses>> m_previousClasses;
 	};
 }

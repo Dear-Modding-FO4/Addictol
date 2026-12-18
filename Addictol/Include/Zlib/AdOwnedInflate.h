@@ -4,7 +4,6 @@
 #include <Zlib/Decoders/AdInflateStreamMirror.h>
 #include <cstring>
 #include <new>
-#include <optional>
 
 namespace Addictol
 {
@@ -16,12 +15,7 @@ namespace Addictol
 		const void* implementation{};
 		int32_t windowBits{};
 		ZlibOwnedPolicy policy{ ZlibOwnedPolicy::Undecided };
-		ZlibOwnedPolicy outcomePolicy{ ZlibOwnedPolicy::Streaming };
-		ZlibFallbackReason fallbackReason{ ZlibFallbackReason::None };
 		InflateStreamMirror mirror;
-		std::optional<OperationProfileToken> profileToken;
-		OperationProfileSource* profileSource{};
-		uint64_t profileElapsedQpc{};
 
 		static bool IsTagged(const ZlibInflate::Stream* a_stream) noexcept
 		{
@@ -46,7 +40,7 @@ namespace Addictol
 	{
 	private:
 		inline static const uint8_t s_identity{};
-		struct State : ZlibOwnedState
+		struct State : ZlibOwnedState, Profile
 		{
 			typename Streaming::State decoder{};
 			bool decoderLive{};
@@ -73,8 +67,7 @@ namespace Addictol
 				a_state.profileElapsedQpc = 0;
 			}
 			a_state.policy = ZlibOwnedPolicy::Undecided;
-			a_state.outcomePolicy = ZlibOwnedPolicy::Streaming;
-			a_state.fallbackReason = WholeInflateDecoder<Whole> ? ZlibFallbackReason::Request : ZlibFallbackReason::NoWhole;
+			a_state.SetOutcome(WholeInflateDecoder<Whole> ? ZlibFallbackReason::Request : ZlibFallbackReason::NoWhole);
 			a_state.mirror.Reset(a_state.windowBits);
 			a_stream.total_in = a_stream.total_out = 0;
 			a_stream.msg = nullptr;
@@ -85,24 +78,23 @@ namespace Addictol
 		static void ChoosePolicy(State& a_state, ZlibInflate::Stream& a_stream, int32_t a_flush) noexcept
 		{
 			a_state.policy = ZlibOwnedPolicy::Streaming;
-			a_state.fallbackReason = ZlibFallbackReason::NoWhole;
 			if constexpr (WholeInflateDecoder<Whole>)
 			{
 				const auto input = std::span{ a_stream.next_in, a_stream.avail_in };
-				a_state.fallbackReason = ZlibFallbackReason::Format;
+				a_state.SetOutcome(ZlibFallbackReason::Format);
 				if (a_state.windowBits < 0 || a_state.windowBits > 15 || !ZlibInflate::HasZlibHeader(input) ||
 					(a_state.windowBits && (input[0] >> 4) + 8 > a_state.windowBits))
 					return;
-				a_state.fallbackReason = ZlibFallbackReason::Request;
+				a_state.SetOutcome(ZlibFallbackReason::Request);
 				if (a_flush > 4 || !a_stream.avail_out)
 					return;
-				a_state.fallbackReason = ZlibFallbackReason::Capacity;
+				a_state.SetOutcome(ZlibFallbackReason::Capacity);
 				if (a_stream.avail_out < a_stream.avail_in)
 					return;
 				const auto result = Whole::Decode(input, { a_stream.next_out, a_stream.avail_out });
 				if (result.status == ZlibDecodeStatus::Success)
 				{
-					a_state.fallbackReason = ZlibFallbackReason::Decode;
+					a_state.SetOutcome(ZlibFallbackReason::Decode);
 					if (result.consumed < 6 || result.consumed > input.size() || result.produced > a_stream.avail_out)
 						return;
 					const auto* trailer = input.data() + result.consumed - 4;
@@ -117,13 +109,12 @@ namespace Addictol
 					a_stream.msg = nullptr;
 					a_stream.data_type = 64;
 					a_state.policy = ZlibOwnedPolicy::Done;
-					a_state.outcomePolicy = ZlibOwnedPolicy::Whole;
-					a_state.fallbackReason = ZlibFallbackReason::None;
+					a_state.SetOutcome(ZlibFallbackReason::None);
 					return;
 				}
 				// Failed whole attempts leave only unreported output bytes, which streaming may overwrite.
-				a_state.fallbackReason = result.codecResult == UINT32_MAX ? ZlibFallbackReason::Allocation :
-					result.status == ZlibDecodeStatus::InsufficientSpace ? ZlibFallbackReason::Capacity : ZlibFallbackReason::Decode;
+				a_state.SetOutcome(result.codecResult == UINT32_MAX ? ZlibFallbackReason::Allocation :
+					result.status == ZlibDecodeStatus::InsufficientSpace ? ZlibFallbackReason::Capacity : ZlibFallbackReason::Decode);
 			}
 		}
 
@@ -132,8 +123,7 @@ namespace Addictol
 			if (a_state.policy == ZlibOwnedPolicy::Undecided)
 			{
 				a_state.policy = ZlibOwnedPolicy::Streaming;
-				a_state.outcomePolicy = ZlibOwnedPolicy::Streaming;
-				a_state.fallbackReason = ZlibFallbackReason::Request;
+				a_state.SetOutcome(ZlibFallbackReason::Request);
 			}
 			return a_state.policy == ZlibOwnedPolicy::Streaming;
 		}
@@ -162,6 +152,13 @@ namespace Addictol
 		}
 
 	public:
+		static const ZlibStreamTelemetry* Metrics(const ZlibInflate::Stream* a_stream) noexcept
+		{
+			if constexpr (std::derived_from<Profile, ZlibStreamTelemetry>)
+				return Find(a_stream);
+			return nullptr;
+		}
+
 		static bool IsOwned(const ZlibInflate::Stream* a_stream) noexcept { return Find(a_stream) != nullptr; }
 
 		static int32_t Init(ZlibInflate::Stream* a_stream, const char* a_version = "1", int32_t a_size = sizeof(ZlibInflate::Stream)) noexcept
@@ -255,7 +252,7 @@ namespace Addictol
 				{
 					ResetView(*state, *a_stream);
 					state->policy = ZlibOwnedPolicy::Streaming;
-					state->fallbackReason = ZlibFallbackReason::Request;
+					state->SetOutcome(ZlibFallbackReason::Request);
 				}
 				return result;
 			}
@@ -294,8 +291,8 @@ namespace Addictol
 				destination->implementation = &s_identity;
 				destination->windowBits = source->windowBits;
 				destination->policy = source->policy;
-				destination->outcomePolicy = source->outcomePolicy;
-				destination->fallbackReason = source->fallbackReason;
+				if constexpr (std::derived_from<Profile, ZlibStreamTelemetry>)
+					destination->SetOutcome(source->fallbackReason);
 				destination->mirror = source->mirror;
 				*a_destination = *a_source;
 				a_destination->state = static_cast<ZlibOwnedState*>(destination);

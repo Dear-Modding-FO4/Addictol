@@ -1,7 +1,7 @@
 #include <Core/AdAssert.h>
 #include <Core/AdUtils.h>
 #include <Core/AdModuleManager.h>
-#include <Core/Settings/AdSetting.h>
+#include <Core/Settings/AdSettings.h>
 #include <Telemetry/AdTelemetryHub.h>
 
 #include <algorithm>
@@ -156,8 +156,11 @@ namespace Addictol
 			status.settingKey = setting->Key();
 		}
 		m_registrations.push_back(std::move(status));
-		if (const auto source = std::dynamic_pointer_cast<MetricSource>(a_mod))
-			(void)Telemetry::Hub().Register(source);
+		if (bTelemetryEnabled.GetValue())
+		{
+			if (const auto source = std::dynamic_pointer_cast<MetricSource>(a_mod))
+				(void)Telemetry::Hub().Register(source);
+		}
 		return true;
 	}
 

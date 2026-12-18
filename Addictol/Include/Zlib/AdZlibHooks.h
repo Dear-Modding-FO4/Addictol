@@ -19,11 +19,10 @@ namespace Addictol::ZlibHooks
 	{
 		return reinterpret_cast<int32_t(*)(Args...)>(targets[static_cast<size_t>(Entry)].original)(a_args...);
 	}
-	template<class Backend, bool Profile>
+	template<class Backend, class Instrumentation>
 	struct Selected
 	{
-		using Owned = OwnedInflate<typename Backend::Whole, typename Backend::Streaming,
-			std::conditional_t<Profile, OwnedZlibStreamProfile<Backend::kind>, NoZlibStreamProfile>>;
+		using Owned = OwnedInflate<typename Backend::Whole, typename Backend::Streaming, Instrumentation>;
 		using Stream = ZlibInflate::Stream;
 
 		template<ZlibEntry Entry, auto Function, class... Args>
@@ -37,6 +36,8 @@ namespace Addictol::ZlibHooks
 		static int32_t Init2(Stream* a_stream, int32_t a_bits, const char* a_version, int32_t a_size) noexcept { return Owned::Init2(a_stream, a_bits, a_version, a_size); }
 		static int32_t Inflate(Stream* a_stream, int32_t a_flush) noexcept
 		{
+			if constexpr (std::same_as<Instrumentation, NoZlibStreamProfile>)
+				return Call<ZlibEntry::Inflate, Owned::Inflate>(a_stream, a_flush);
 			return RouteZlibStream<Owned>(a_stream, [&] { return Original<ZlibEntry::Inflate>(a_stream, a_flush); }, [&] {
 				return TelemetryDetail::ServeTelemetryZlib<Owned>(a_stream, a_flush,
 					[] { return ReadQpc(); }, [] { return GetCurrentThreadId(); },

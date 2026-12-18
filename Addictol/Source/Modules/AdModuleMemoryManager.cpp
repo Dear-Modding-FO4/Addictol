@@ -632,10 +632,12 @@ namespace Addictol
 		}
 		else
 		{
-			if (bTelemetryEnabled.GetValue() || bTelemetryOperationProfiling.GetValue())
+			if (bTelemetryEnabled.GetValue())
+			{
+				m_previousClasses = std::make_unique<std::array<HeapClassStatistics, kMaxHeapClasses>>();
 				VisitSelectedHeap([]<class Heap>() { Heap::GetSingleton()->EnableClassStatistics(); });
+			}
 			InstallReplacementHeap(base);
-			m_active.store(true, std::memory_order_relaxed);
 		}
 
 		/////////////////////////////////////////////////////////////////////
@@ -698,7 +700,7 @@ namespace Addictol
 	void ModuleMemoryManager::Drain(std::span<MetricValue> a_out) noexcept
 	{
 		HeapStatistics stats{};
-		if (m_active.load(std::memory_order_relaxed))
+		if (m_previousClasses)
 			stats = VisitSelectedHeap([]<class Heap>() { return Heap::GetSingleton()->Statistics(); });
 		AllocatorPoolTelemetry::Populate(a_out, stats);
 	}
@@ -710,11 +712,11 @@ namespace Addictol
 
 	size_t ModuleMemoryManager::DrainSeries(std::span<SeriesSample> a_out) noexcept
 	{
-		if (!m_active.load(std::memory_order_relaxed))
+		if (!m_previousClasses)
 			return 0;
 		std::array<HeapClassStatistics, kMaxHeapClasses> current{};
 		const auto count = VisitSelectedHeap([&]<class Heap>() { return Heap::GetSingleton()->ClassStatistics(current); });
-		return AllocatorPoolTelemetry::PopulateSeries(a_out, std::span(current).first(count), m_previousClasses);
+		return AllocatorPoolTelemetry::PopulateSeries(a_out, std::span(current).first(count), *m_previousClasses);
 	}
 
 	bool ModuleMemoryManager::HasProcessDefender() noexcept

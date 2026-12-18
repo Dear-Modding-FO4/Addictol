@@ -37,7 +37,11 @@ namespace Addictol
 			bool hasData{ false };
 		};
 
-		TelemetryMenuCache s_cache;
+		TelemetryMenuCache& MenuCache()
+		{
+			static TelemetryMenuCache cache;
+			return cache;
+		}
 
 		[[nodiscard]] size_t FindColumn(
 			std::span<const MetricDescriptor> a_columns,
@@ -53,6 +57,7 @@ namespace Addictol
 
 		void RefreshCache() noexcept
 		{
+			auto& s_cache = MenuCache();
 			const auto frequency = Addictol::GetQpcFrequency();
 			const auto now = Addictol::ReadQpc();
 			if (!ShouldRefreshPanel(
@@ -105,6 +110,7 @@ namespace Addictol
 			size_t a_index,
 			std::string_view a_key) noexcept
 		{
+			const auto& s_cache = MenuCache();
 			if (!IsCumulativeTelemetryMetric(a_key) ||
 				!s_cache.previous.sequence ||
 				s_cache.previous.sequence + 1 != s_cache.current.sequence ||
@@ -131,6 +137,7 @@ namespace Addictol
 			std::string_view a_label,
 			std::span<const MetricDescriptor> a_columns) noexcept
 		{
+			const auto& s_cache = MenuCache();
 			const auto& descriptor = a_columns[a_index];
 			const auto value = a_index < s_cache.current.values.size() ?
 				s_cache.current.values[a_index] : MetricValue{};
@@ -166,6 +173,7 @@ namespace Addictol
 
 		void DrawFpsRow(std::span<const MetricDescriptor> a_columns) noexcept
 		{
+			const auto& s_cache = MenuCache();
 			const auto index = FindColumn(a_columns, "frame.count"sv);
 			const auto valid = index < a_columns.size() &&
 				index < s_cache.current.values.size() &&
@@ -258,6 +266,7 @@ namespace Addictol
 
 		void DrawFrameHistory() noexcept
 		{
+			const auto& s_cache = MenuCache();
 			ReportPresentationResult(dmui::DrawStyledText(
 				Menu::Client(),
 				Translate("$Menu_Telemetry_FrameHistoryHeader", "Frame time history"),
@@ -283,6 +292,7 @@ namespace Addictol
 
 		void DrawFrameRecords() noexcept
 		{
+			const auto& s_cache = MenuCache();
 			ReportPresentationResult(dmui::DrawStyledText(
 				Menu::Client(),
 				Translate("$Menu_Telemetry_FrameRecordsHeader", "Recent frame records"),
@@ -335,6 +345,7 @@ namespace Addictol
 
 		void DrawSeries() noexcept
 		{
+			const auto& s_cache = MenuCache();
 			dmui::ui::PanelScope panel{
 				"TelemetrySeriesPanel", { 0.0f, 260.0f }, dmui::ui::PanelFlags::kScrollable };
 			if (!panel)
@@ -412,6 +423,7 @@ namespace Addictol
 
 		void DrawOverviewStatus() noexcept
 		{
+			const auto& s_cache = MenuCache();
 			if (s_cache.stats.operationProfilingEnabled)
 			{
 				const auto captureState = [&]() noexcept -> const char* {
@@ -495,6 +507,7 @@ namespace Addictol
 	{
 		const auto& panel = *static_cast<const TelemetryPanelDefinition*>(a_context);
 		RefreshCache();
+		const auto& s_cache = MenuCache();
 
 		// КАКОЙ В ЭТОМ СМЫСЛ? ВЕРОЯТНО ДРЕВНИЙ КОД
 		// 

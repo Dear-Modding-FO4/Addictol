@@ -82,11 +82,12 @@ namespace Addictol
 
 	void Telemetry::Initialize(const ModuleManager& a_modules) noexcept
 	{
+		if (!bTelemetryEnabled.GetValue())
+			return;
+
 		static std::once_flag once;
 		std::call_once(once, [&a_modules] {
 			auto& hub = Hub();
-			const auto telemetryEnabled = bTelemetryEnabled.GetValue();
-			const auto profilingEnabled = bTelemetryOperationProfiling.GetValue();
 			s_moduleManager = &a_modules;
 			auto frameSource = std::make_shared<FrameMetricSource>(
 				hub, Addictol::GetQpcFrequency(),
@@ -118,36 +119,31 @@ namespace Addictol
 			}
 
 			auto panelsRegistered = true;
-			if (telemetryEnabled || profilingEnabled)
+			for (const auto& panel : kTelemetryPanels)
 			{
-				for (const auto& panel : kTelemetryPanels)
-				{
-					const auto registered = Menu::RegisterPanel({
-						panel.page,
-						&DrawMenuTelemetryPanel,
-						nullptr,
-						const_cast<TelemetryPanelDefinition*>(&panel)
-						});
-					panelsRegistered = registered && panelsRegistered;
-				}
+				const auto registered = Menu::RegisterPanel({
+					panel.page,
+					&DrawMenuTelemetryPanel,
+					nullptr,
+					const_cast<TelemetryPanelDefinition*>(&panel)
+					});
+				panelsRegistered = registered && panelsRegistered;
 			}
 			if (!panelsRegistered)
 				REX::ERROR("Telemetry: one or more menu panels could not be registered."sv);
-			if (!telemetryEnabled && !profilingEnabled)
-				return;
 
 			TelemetryStartOptions options{};
 			options.cadenceMs =
 				(std::max)(uTelemetrySampleMs.GetValue(), 1u);
-			options.ordinaryTelemetryEnabled = telemetryEnabled;
-			if (telemetryEnabled && bTelemetryCsv.GetValue())
+			options.ordinaryTelemetryEnabled = true;
+			if (bTelemetryCsv.GetValue())
 			{
 				options.csvPath =
 					AdGetRuntimeDirectory() + "Data\\F4SE\\Plugins\\AddictolTelemetry.csv";
 				options.seriesCsvPath =
 					AdGetRuntimeDirectory() + "Data\\F4SE\\Plugins\\AddictolSeries.csv";
 			}
-			if (profilingEnabled)
+			if (bTelemetryOperationProfiling.GetValue())
 			{
 				options.captureRoot =
 					AdGetRuntimeDirectory() +
@@ -162,8 +158,7 @@ namespace Addictol
 
 	bool Telemetry::ConnectDearModdingUI(dmui::Client& a_client) noexcept
 	{
-		if (!bTelemetryEnabled.GetValue() &&
-			!bTelemetryOperationProfiling.GetValue())
+		if (!bTelemetryEnabled.GetValue())
 			return true;
 		const auto observer = a_client.AddFrameObserver([] {
 			ObserveFrame();

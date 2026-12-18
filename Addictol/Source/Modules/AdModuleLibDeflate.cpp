@@ -10,7 +10,7 @@ namespace Addictol
 		ResolveZlibBackendSelection(bPatchesLibDeflate.GetValue() ? sAdditionalZlibBackend.GetValue() : "stock");
 	}
 
-	ModuleLibDeflate::ModuleLibDeflate() : Module("LibDeflate", &bPatchesLibDeflate) { s_instance = this; }
+	ModuleLibDeflate::ModuleLibDeflate() : Module("LibDeflate", &bPatchesLibDeflate) {}
 	const REX::TOML::Bool<>* ModuleLibDeflate::GetOption() const noexcept { return &bPatchesLibDeflate; }
 
 	bool ModuleLibDeflate::DoInstall(F4SE::MessagingInterface::Message* a_msg) noexcept
@@ -46,17 +46,21 @@ namespace Addictol
 			ZlibHooks::targets[index].expected = { entry.prologue.begin(), entry.prologue.size() };
 		}
 		const auto rejected = InstallValidatedZlib(image, [&] {
-			const bool profiling = bTelemetryOperationProfiling.GetValue() &&
+			const bool telemetry = bTelemetryEnabled.GetValue();
+			const bool requested = telemetry && bTelemetryOperationProfiling.GetValue();
+			const bool profiling = requested &&
 				InitializeZlibOperationProfile(Telemetry::Hub(), GetSelectedZlibBackendKind());
-			if (bTelemetryOperationProfiling.GetValue() && !profiling)
+			if (requested && !profiling)
 				REX::WARN("Owned zlib: operation profiling registration failed; hooks remain uninstrumented.");
 			VisitSelectedZlibBackend([&]<class Backend> {
 				if constexpr (Backend::kind != ZlibBackendKind::Stock)
 				{
-					(void)InstallSelectedOperationProfileConsumer(profiling, []<bool Profile> {
-						ZlibHooks::Selected<Backend, Profile>::Select();
-						return true;
-					});
+					if (profiling)
+						ZlibHooks::Selected<Backend, OwnedZlibStreamProfile<Backend::kind>>::Select();
+					else if (telemetry)
+						ZlibHooks::Selected<Backend, ZlibStreamTelemetry>::Select();
+					else
+						ZlibHooks::Selected<Backend, NoZlibStreamProfile>::Select();
 				}
 			});
 			const auto result = RELEX::DetourBatch(ZlibHooks::targets);
@@ -66,7 +70,8 @@ namespace Addictol
 		});
 		if (rejected)
 			return fail(*rejected);
-		m_active.store(true, std::memory_order_relaxed);
+		if (bTelemetryEnabled.GetValue())
+			m_active.store(true, std::memory_order_relaxed);
 		REX::INFO("Owned zlib: all 15 entries installed transactionally; backend {}.", ZlibBackendKindName(GetSelectedZlibBackendKind()));
 		return true;
 	}
@@ -74,11 +79,17 @@ namespace Addictol
 	std::span<const MetricDescriptor> ModuleLibDeflate::Schema() const noexcept { return ZlibIntervalCounters::Schema(); }
 	size_t ModuleLibDeflate::SeriesCapacity() const noexcept { return kSeriesCapacity; }
 
+	ZlibIntervalCounters& ModuleLibDeflate::Counters() noexcept
+	{
+		static ZlibIntervalCounters counters{};
+		return counters;
+	}
+
 	void ModuleLibDeflate::Record(const ZlibInflateOutcome& a_outcome, bool a_enabled, int32_t a_flush,
 		uint32_t a_thread, uint64_t a_input, uint64_t a_output) noexcept
 	{
-		if (!a_enabled || !s_instance) return;
-		Telemetry::ObserveZlibCall(s_instance->m_interval, a_enabled,
+		if (!a_enabled) return;
+		Telemetry::ObserveZlibCall(Counters(), a_enabled,
 			static_cast<ZlibFallbackReason>(a_outcome.fallbackReasonId),
 			a_outcome.policy == ZlibOwnedPolicy::Whole, a_flush, a_thread, a_input, a_output, a_outcome.totalQpc);
 	}
@@ -86,16 +97,16 @@ namespace Addictol
 	void ModuleLibDeflate::Drain(std::span<MetricValue> a_out) noexcept
 	{
 		if (a_out.size() != Schema().size()) return;
-		const auto packed = m_interval.Drain();
-		// Counters only record with ordinary telemetry; profiling-only captures must not report them as zero.
+		auto& interval = Counters();
+		const auto packed = interval.Drain();
 		const auto active = m_active.load(std::memory_order_relaxed) && Telemetry::EnabledRelaxed();
 		a_out[0] = { static_cast<double>(static_cast<uint32_t>(packed)), active };
 		a_out[1] = { static_cast<double>(packed >> 32), active };
-		a_out[2] = { static_cast<double>(m_interval.DrainBytesOut()), active };
-		a_out[3] = { static_cast<double>(m_interval.DrainBytesIn()), active };
-		a_out[4] = { static_cast<double>(m_interval.DrainFallbackBytesOut()), active };
+		a_out[2] = { static_cast<double>(interval.DrainBytesOut()), active };
+		a_out[3] = { static_cast<double>(interval.DrainBytesIn()), active };
+		a_out[4] = { static_cast<double>(interval.DrainFallbackBytesOut()), active };
 		for (size_t index = 0; index < ZlibIntervalCounters::kFallbackReasonCount; ++index)
-			a_out[index + 5] = { static_cast<double>(m_interval.DrainFallbackReason(index)), active };
+			a_out[index + 5] = { static_cast<double>(interval.DrainFallbackReason(index)), active };
 	}
 
 	size_t ModuleLibDeflate::DrainSeries(std::span<SeriesSample> a_out) noexcept
@@ -108,13 +119,14 @@ namespace Addictol
 				if (!AppendSeriesSample(a_out, offset, { a_series, a_labels[index], a_histogram[index].calls, a_histogram[index].ticks, a_histogram[index].bytes }))
 					break;
 		};
-		append("zlib.served.whole", kSizeBucketLabels, m_interval.servedWholeOutput.Drain());
-		append("zlib.served.streaming", kSizeBucketLabels, m_interval.servedStreamingOutput.Drain());
-		append("zlib.input.whole", kSizeBucketLabels, m_interval.servedWholeInput.Drain());
-		append("zlib.input.streaming", kSizeBucketLabels, m_interval.servedStreamingInput.Drain());
-		append("zlib.streaming.thread", kThreadBucketLabels, m_interval.fallbackThread.Drain());
-		append("zlib.served.thread", kThreadBucketLabels, m_interval.servedThread.Drain());
-		append("zlib.flush", kFlushBucketLabels, m_interval.flush.Drain());
+		auto& interval = Counters();
+		append("zlib.served.whole", kSizeBucketLabels, interval.servedWholeOutput.Drain());
+		append("zlib.served.streaming", kSizeBucketLabels, interval.servedStreamingOutput.Drain());
+		append("zlib.input.whole", kSizeBucketLabels, interval.servedWholeInput.Drain());
+		append("zlib.input.streaming", kSizeBucketLabels, interval.servedStreamingInput.Drain());
+		append("zlib.streaming.thread", kThreadBucketLabels, interval.fallbackThread.Drain());
+		append("zlib.served.thread", kThreadBucketLabels, interval.servedThread.Drain());
+		append("zlib.flush", kFlushBucketLabels, interval.flush.Drain());
 		return offset;
 	}
 }

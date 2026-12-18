@@ -60,6 +60,11 @@ namespace Addictol
 		// Guards the live graph against telemetry readers during swap and shutdown.
 		static std::mutex s_graphLock;
 
+		static std::unique_lock<std::mutex> LockForTelemetry()
+		{
+			return bTelemetryEnabled.GetValue() ? std::unique_lock{ s_graphLock } : std::unique_lock<std::mutex>{};
+		}
+
 		static std::mutex s_endpointLock;
 		static std::wstring s_boundEndpoint;
 
@@ -327,7 +332,7 @@ namespace Addictol
 		{
 			auto* const graph = std::exchange(s_pendingGraph, nullptr);
 			{
-				const std::lock_guard lock{ s_graphLock };
+				const auto lock = LockForTelemetry();
 				auto* const old = *GraphSlot();
 
 				// Cached sounds keep source voices on the old engine.
@@ -439,7 +444,7 @@ namespace Addictol
 		static void HKAudioShutdown(RE::BSXAudio2Audio* a_audio) noexcept
 		{
 			{
-				const std::lock_guard lock{ s_graphLock };
+				const auto lock = LockForTelemetry();
 				s_shutdown.store(true, std::memory_order_release);
 			}
 
