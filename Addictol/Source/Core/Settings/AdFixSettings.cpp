@@ -312,14 +312,6 @@ namespace Addictol
 		"$Setting_FixesNeverFadesSpotlight",
 		"Fixes shadow-casting spotlights marked Never Fades being culled instead of skipping the distance check."
 	);
-	static dmui::localize::LocalizeString lsFixesLightOrder(
-		"$Setting_FixesLightOrder",
-		"Fixes previs discarding object light lists, which left glass and other objects lit only by the sun."
-	);
-	static dmui::localize::LocalizeString lsFixesLightPriority(
-		"$Setting_FixesLightPriority",
-		"Fixes objects lit by more than four lights receiving the four weakest instead of the four strongest."
-	);
 	static dmui::localize::LocalizeString lsFixesRadioSilence(
 		"$Setting_FixesRadioSilence",
 		"[EXPERIMENTAL] Fixes an issue where Radio Signals can go silent after some time."
@@ -1056,24 +1048,6 @@ namespace Addictol
 		SettingDisplayCategory::kVisuals,
 		false,
 		std::addressof(lsFixesNeverFadesSpotlight),
-		SettingApplyTiming::kNextLaunch
-	};
-
-	BoolSetting bFixesLightOrder{
-		"Fixes"sv,
-		"bLightOrder"sv,
-		SettingDisplayCategory::kVisuals,
-		true,
-		std::addressof(lsFixesLightOrder),
-		SettingApplyTiming::kNextLaunch
-	};
-
-	BoolSetting bFixesLightPriority{
-		"Fixes"sv,
-		"bLightPriority"sv,
-		SettingDisplayCategory::kVisuals,
-		true,
-		std::addressof(lsFixesLightPriority),
 		SettingApplyTiming::kNextLaunch
 	};
 

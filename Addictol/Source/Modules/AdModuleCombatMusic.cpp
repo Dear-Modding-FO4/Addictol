@@ -24,31 +24,29 @@ namespace Addictol
 
 		static std::atomic<bool> fixQueued { false };
 
-		void FixCombatMusic() noexcept
-		{
-			if (fixQueued.exchange(true))
-				return;
-			
-				std::jthread([]() {
-					std::this_thread::sleep_for(std::chrono::seconds(5));
-
-					F4SE::GetTaskInterface()->AddTask([]() {
-						for (const std::string_view& command : commands)
-							ExecuteCommand(command, nullptr, true);
-
-						fixQueued = false;
-					});
-				}).detach();
-		}
-
 		bool NeedToFixCombatMusic() noexcept
 		{
 			auto* player = RE::PlayerCharacter::GetSingleton();
+			return player && !player->IsInCombat();
+		}
 
-			if (!player)
-				return false;
+		void FixCombatMusic() noexcept
+		{
+			if (!NeedToFixCombatMusic() || fixQueued.exchange(true))
+				return;
 
-			return !player->IsInCombat();
+			std::jthread([]() {
+				std::this_thread::sleep_for(std::chrono::seconds(5));
+
+				F4SE::GetTaskInterface()->AddTask([]() {
+					if (NeedToFixCombatMusic())
+					{
+						for (const std::string_view& command : commands)
+							ExecuteCommand(command, nullptr, true);
+					}
+					fixQueued = false;
+				});
+			}).detach();
 		}
 
 		class DeathEventHandler : public RE::BSTEventSink<RE::TESDeathEvent>
@@ -71,8 +69,7 @@ namespace Addictol
 				if (a_event.actorKiller.get() != RE::PlayerCharacter::GetSingleton())
 					return RE::BSEventNotifyControl::kContinue;
 
-				if (NeedToFixCombatMusic())
-					FixCombatMusic();
+				FixCombatMusic();
 
 				return RE::BSEventNotifyControl::kContinue;
 			}
@@ -101,10 +98,7 @@ namespace Addictol
 	bool ModuleCombatMusic::DoListener([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
 		if (a_msg && a_msg->type == F4SE::MessagingInterface::kPostLoadGame)
-		{
-			if (combatMusicDetail::NeedToFixCombatMusic())
-				combatMusicDetail::FixCombatMusic();
-		}
+			combatMusicDetail::FixCombatMusic();
 
 		return true;
 	}

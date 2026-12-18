@@ -93,8 +93,6 @@ $Setting_FixesLeveledItemHealth	Fixes TESObjectREFR::InitLeveledItems writing le
 $Setting_FixesArmorPenetration	Fixes an issue where Armor Penetration does not get reset when unequipping or changing Weapons.
 $Setting_FixesLocalMapRotation	Fixes an issue where Player Map Markers in rotated cells are not placed where you expect them to be.
 $Setting_FixesNeverFadesSpotlight	Fixes shadow-casting spotlights marked Never Fades being culled instead of skipping the distance check.
-$Setting_FixesLightOrder	Fixes previs discarding object light lists, which left glass and other objects lit only by the sun.
-$Setting_FixesLightPriority	Fixes objects lit by more than four lights receiving the four weakest instead of the four strongest.
 $Setting_FixesRadioSilence	[EXPERIMENTAL] Fixes an issue where Radio Signals can go silent after some time.
 $Setting_FixesQuestLogBloat	Prevents repeatable quest stages from appending duplicate quest log nodes and deduplicates bloated quest logs on save load.
 $Setting_FixesCustomScale	Fixes ADS issues that occur when the player scale is changed.
