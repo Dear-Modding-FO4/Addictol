@@ -57,14 +57,33 @@ namespace Addictol
 				zone->SetDetachTime(now);
 		}
 
-		[[nodiscard]] bool IsPlayerTransfer(uintptr_t a_site, uintptr_t a_target) noexcept
+		[[nodiscard]] bool IsPlayerTransfer(uintptr_t a_site, uintptr_t a_target, uintptr_t a_player) noexcept
 		{
 			return RELEX::IsCallTo(a_site, a_target) &&
 				RELEX::Validate(a_site - 20, { 0xF0, 0xFF, 0x05 }) &&
 				RELEX::Validate(a_site - 13, { 0x48, 0x8B, 0x15 }) &&
+				RELEX::ResolveRip(a_site - 10) == a_player &&
 				RELEX::Validate(a_site - 6, { 0x45, 0x33, 0xC0, 0x48, 0x8B, 0xC8 }) &&
 				RELEX::Validate(a_site + 5, { 0xF0, 0xFF, 0x0D }) &&
 				RELEX::ResolveRip(a_site - 17) == RELEX::ResolveRip(a_site + 8);
+		}
+
+		// NG and AE share function IDs, but not necessarily instruction offsets.
+		[[nodiscard]] uintptr_t FindPlayerTransfer(uintptr_t a_begin, uintptr_t a_end,
+			uintptr_t a_target, uintptr_t a_player) noexcept
+		{
+			if (a_end <= a_begin || a_end - a_begin > 0x1000)
+				return 0;
+			uintptr_t match = 0;
+			for (auto site = a_begin + 20; site + 12 <= a_end; ++site)
+			{
+				if (!IsPlayerTransfer(site, a_target, a_player))
+					continue;
+				if (match)
+					return 0;
+				match = site;
+			}
+			return match;
 		}
 	}
 
@@ -76,26 +95,30 @@ namespace Addictol
 	{
 		using namespace encounterZoneResetDetail;
 		const auto version = REX::FModule::GetExecutingModule().GetFileVersion();
-		const bool ae = version == F4SE::RUNTIME_1_11_240;
-		if (!ae && version != F4SE::RUNTIME_1_10_163)
+		const bool og = version == F4SE::RUNTIME_1_10_163;
+		if (!og && version != F4SE::RUNTIME_1_10_984 && version != F4SE::RUNTIME_1_11_240)
 		{
 			Skip("exterior player transfers not verified for this runtime"sv);
 			return false;
 		}
 
-		// AE also inlines the JobListEnd crossing path in Main::OnIdle.
 		const auto target = REL::ID{ 128520, 2200618 }.address();
-		const auto crossing = REL::ID{ 826184, 2228948 }.address() + 0x113;
-		const auto idle = ae ? RE::ID::Main::OnIdle.address() + 0x2A5 : 0;
+		const auto player = REL::ID{ 303410, 2698073 }.address();
+		const auto update = REL::ID{ 826184, 2228948 }.address();
+		const auto crossing = og ? update + 0x113 :
+			FindPlayerTransfer(update, REL::ID{ 2228949 }.address(), target, player);
+		// OG calls the shared update; newer builds also inline it in Main::OnIdle.
+		const auto idle = og ? 0 :
+			FindPlayerTransfer(RE::ID::Main::OnIdle.address(), REL::ID{ 2228918 }.address(), target, player);
 		if (!RELEX::Validate(target, { 0x44, 0x88, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10 }) ||
-			!IsPlayerTransfer(crossing, target) || (ae && !IsPlayerTransfer(idle, target)))
+			!crossing || (og ? !IsPlayerTransfer(crossing, target, player) : !idle))
 		{
 			Skip("exterior player transfer changed or already patched"sv);
 			return false;
 		}
 
 		auto& trampoline = REL::GetTrampoline();
-		const size_t callCount = ae ? 2 : 1;
+		const size_t callCount = og ? 1 : 2;
 		if (trampoline.free_size() < callCount * sizeof(REL::ASM::JMP14))
 		{
 			Skip("insufficient trampoline space for exterior player transfers"sv);
@@ -103,7 +126,7 @@ namespace Addictol
 		}
 		s_transfer = reinterpret_cast<Transfer>(target);
 		trampoline.write_call<5>(crossing, TransferPlayer);
-		if (ae)
+		if (idle)
 			trampoline.write_call<5>(idle, TransferPlayer);
 		return true;
 	}

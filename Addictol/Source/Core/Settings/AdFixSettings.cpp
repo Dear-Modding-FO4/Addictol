@@ -90,7 +90,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesEncounterZoneReset(
 		"$Setting_FixesEncounterZoneReset",
-		"Prevents premature resets when leaving an exterior encounter zone on foot (1.10.163 and 1.11.240 only)."
+		"Prevents premature resets when leaving an exterior encounter zone on foot."
 	);
 	static dmui::localize::LocalizeString lsFixesLeveledListCrash(
 		"$Setting_FixesLeveledListCrash",
@@ -551,7 +551,7 @@ namespace Addictol
 		"Fixes"sv,
 		"bEncounterZoneReset"sv,
 		SettingDisplayCategory::kGameplay,
-		false,
+		true,
 		std::addressof(lsFixesEncounterZoneReset),
 		SettingApplyTiming::kNextLaunch
 	};
