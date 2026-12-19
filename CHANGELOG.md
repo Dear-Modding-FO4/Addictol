@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Encounter Zone Reset now applies only when leaving exterior zones on foot and is off by default (1.10.163 and 1.11.240 only).
 - Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
 - Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
 

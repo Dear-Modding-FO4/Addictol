@@ -36,7 +36,7 @@ $Setting_FixesPipBoyLightInv	Fixes a crash when you have the PipBoy light on and
 $Setting_FixesInteriorNavCut	Fixes the engine bug that causes Workshop Navmesh cuts to persist throughout all interior cells.
 $Setting_FixesMagicEffectApplyEvent	Fixes a crash when Magic Effect Apply events are dispatched on null references.
 $Setting_FixesMagicEffectConditions	Fixes a floating-point precision bug where magic-effect conditions eventually stop being re-evaluated during long sessions.
-$Setting_FixesEncounterZoneReset	Fixes encounter zones resetting immediately once you leave them on foot.
+$Setting_FixesEncounterZoneReset	Prevents premature resets when leaving an exterior encounter zone on foot (1.10.163 and 1.11.240 only).
 $Setting_FixesLeveledListCrash	Prevents an issue where leveled lists can have over 255 entries, which will cause them to crash the game when they are resolved.
 $Setting_FixesBakaMaxPapyrusOps	Fixes Script Page Allocation and the Toggle Scripts Command, adjusts the maximum papyrus operations per frame via nMaxPapyrusOpsPerFrame.
 $Setting_FixesPapyrusGCBug	Fixes a critical bug in garbage collection that causes premature loop termination, preventing incremental GC starvation and "Long Save Bug".
