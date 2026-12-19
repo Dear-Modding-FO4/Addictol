@@ -67,24 +67,6 @@ namespace Addictol
 				RELEX::Validate(a_site + 5, { 0xF0, 0xFF, 0x0D }) &&
 				RELEX::ResolveRip(a_site - 17) == RELEX::ResolveRip(a_site + 8);
 		}
-
-		// NG and AE share function IDs, but not necessarily instruction offsets.
-		[[nodiscard]] uintptr_t FindPlayerTransfer(uintptr_t a_begin, uintptr_t a_end,
-			uintptr_t a_target, uintptr_t a_player) noexcept
-		{
-			if (a_end <= a_begin || a_end - a_begin > 0x1000)
-				return 0;
-			uintptr_t match = 0;
-			for (auto site = a_begin + 20; site + 12 <= a_end; ++site)
-			{
-				if (!IsPlayerTransfer(site, a_target, a_player))
-					continue;
-				if (match)
-					return 0;
-				match = site;
-			}
-			return match;
-		}
 	}
 
 	ModuleEncounterZoneReset::ModuleEncounterZoneReset() :
@@ -104,14 +86,11 @@ namespace Addictol
 
 		const auto target = REL::ID{ 128520, 2200618 }.address();
 		const auto player = REL::ID{ 303410, 2698073 }.address();
-		const auto update = REL::ID{ 826184, 2228948 }.address();
-		const auto crossing = og ? update + 0x113 :
-			FindPlayerTransfer(update, REL::ID{ 2228949 }.address(), target, player);
+		const auto crossing = REL::Relocation<uintptr_t>{ REL::ID{ 826184, 2228948 }, REL::Offset{ 0x113 } }.address();
 		// OG calls the shared update; newer builds also inline it in Main::OnIdle.
-		const auto idle = og ? 0 :
-			FindPlayerTransfer(RE::ID::Main::OnIdle.address(), REL::ID{ 2228918 }.address(), target, player);
+		const auto idle = og ? 0 : REL::Relocation<uintptr_t>{ RE::ID::Main::OnIdle, REL::Offset{ 0x2A5 } }.address();
 		if (!RELEX::Validate(target, { 0x44, 0x88, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10 }) ||
-			!crossing || (og ? !IsPlayerTransfer(crossing, target, player) : !idle))
+			!IsPlayerTransfer(crossing, target, player) || (idle && !IsPlayerTransfer(idle, target, player)))
 		{
 			Skip("exterior player transfer changed or already patched"sv);
 			return false;
