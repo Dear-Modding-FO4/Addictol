@@ -89,8 +89,8 @@ namespace Addictol
 		const auto crossing = REL::Relocation<uintptr_t>{ REL::ID{ 826184, 2228948 }, REL::Offset{ 0x113 } }.address();
 		// OG calls the shared update; newer builds also inline it in Main::OnIdle.
 		const auto idle = og ? 0 : REL::Relocation<uintptr_t>{ RE::ID::Main::OnIdle, REL::Offset{ 0x2A5 } }.address();
-		if (!RELEX::Validate(target, { 0x44, 0x88, 0x44, 0x24, 0x18, 0x48, 0x89, 0x54, 0x24, 0x10 }) ||
-			!IsPlayerTransfer(crossing, target, player) || (idle && !IsPlayerTransfer(idle, target, player)))
+		if (!IsPlayerTransfer(crossing, target, player) ||
+			(idle && !IsPlayerTransfer(idle, target, player)))
 		{
 			Skip("exterior player transfer changed or already patched"sv);
 			return false;
