@@ -1,7 +1,8 @@
-#include <Modules/AdModuleLibDeflate.h>
+﻿#include <Modules/AdModuleLibDeflate.h>
 #include <Core/AdUtils.h>
 #include <Zlib/AdZlibBackendRegistry.h>
 #include <Zlib/AdZlibHooks.h>
+#include <F4SE/Version.h>
 
 namespace Addictol
 {
@@ -30,9 +31,10 @@ namespace Addictol
 			ResolveZlibBackendSelection("stock");
 			return false;
 		};
+
 		const auto version = REX::FModule::GetExecutingModule().GetFileVersion();
-		if (version != REL::Version{ 1, 10, 163, 0 } && version != REL::Version{ 1, 10, 984, 0 } &&
-			version != REL::Version{ 1, 11, 240, 0 })
+		if ((version != F4SE::RUNTIME_1_10_163) && (version != F4SE::RUNTIME_1_10_984) &&
+			(version != F4SE::RUNTIME_1_11_240))
 			return fail("unsupported runtime");
 		const auto anchor = RE::ID::inflate.address();
 		const auto image = std::span{ reinterpret_cast<const uint8_t*>(anchor), ZLIB_INSTALL_IMAGE_SIZE };
