@@ -2,6 +2,7 @@
 #include <Core/AdUtils.h>
 
 #include <RE/B/BGSEncounterZone.h>
+#include <RE/B/BGSLocation.h>
 #include <RE/B/BGSSaveLoadGame.h>
 #include <RE/C/Calendar.h>
 #include <RE/M/Main.h>
@@ -15,6 +16,44 @@ namespace Addictol
 	{
 		using Transfer = void (*)(RE::TESObjectCELL*, RE::TESObjectREFR*, bool);
 		static Transfer s_transfer{};
+
+		using ZoneShouldReset = bool (*)(RE::BGSEncounterZone*);
+		static ZoneShouldReset s_zoneShouldReset{};
+
+		using ZoneShouldResetCell = bool (*)(RE::BGSEncounterZone*, RE::TESObjectCELL*);
+		static ZoneShouldResetCell s_zoneShouldResetCell{};
+
+		// The engine only asks about the cell if the zone agrees first.
+		bool DeferToCell(RE::BGSEncounterZone*)
+		{
+			return true;
+		}
+
+		[[nodiscard]] bool HasExpired(RE::TESObjectCELL* a_cell)
+		{
+			using GetDetachTime = uint32_t (*)(RE::TESObjectCELL*);
+			using CheckShouldReset = bool (*)(uint32_t, uint32_t, bool);
+			static REL::Relocation<GetDetachTime> getDetachTime{ REL::ID{ 551379, 2200239 } };
+			static REL::Relocation<CheckShouldReset> checkShouldReset{ REL::ID{ 1049959, 2200355 } };
+
+			const auto* calendar = RE::Calendar::GetSingleton();
+			if (!calendar || !calendar->gameDaysPassed)
+				return false;
+
+			const auto* location = a_cell->GetLocation();
+			return checkShouldReset(static_cast<uint32_t>(calendar->GetHoursPassed()),
+				getDetachTime(a_cell), location && location->cleared);
+		}
+
+		bool ShouldResetCell(RE::BGSEncounterZone* a_zone, RE::TESObjectCELL* a_cell)
+		{
+			if (s_zoneShouldReset(a_zone) && s_zoneShouldResetCell(a_zone, a_cell))
+				return true;
+
+			// Visits elsewhere in the zone must not hold back an unvisited interior.
+			return a_cell->IsInterior() && !a_zone->NeverResets() && !a_zone->IsWorkshop() &&
+				HasExpired(a_cell);
+		}
 
 		[[nodiscard]] bool IsRepositioning(const RE::PlayerCharacter& a_player) noexcept
 		{
@@ -96,13 +135,30 @@ namespace Addictol
 			return false;
 		}
 
-		auto& trampoline = REL::GetTrampoline();
-		const size_t callCount = og ? 1 : 2;
-		if (trampoline.free_size() < callCount * sizeof(REL::ASM::JMP14))
+		const auto zoneCheck = REL::Relocation<uintptr_t>{ REL::ID{ 1080467, 2200352 }, REL::Offset{ 0x117, 0x175 } }.address();
+		const auto cellCheck = zoneCheck + 0xF;
+		const auto zoneShouldReset = REL::ID{ 1435586, 2199474 }.address();
+		const auto zoneShouldResetCell = REL::ID{ 1449601, 2199470 }.address();
+		// test al, al; jz past the cell check
+		if (!RELEX::IsCallTo(zoneCheck, zoneShouldReset) || !RELEX::IsCallTo(cellCheck, zoneShouldResetCell) ||
+			!RELEX::Validate(zoneCheck + 5, { 0x84, 0xC0, 0x74, 0x12 }))
 		{
-			Skip("insufficient trampoline space for exterior player transfers"sv);
+			Skip("cell reset decision changed or already patched"sv);
 			return false;
 		}
+
+		auto& trampoline = REL::GetTrampoline();
+		const size_t callCount = og ? 3 : 4;
+		if (trampoline.free_size() < callCount * sizeof(REL::ASM::JMP14))
+		{
+			Skip("insufficient trampoline space for encounter zone hooks"sv);
+			return false;
+		}
+		s_zoneShouldReset = reinterpret_cast<ZoneShouldReset>(zoneShouldReset);
+		s_zoneShouldResetCell = reinterpret_cast<ZoneShouldResetCell>(zoneShouldResetCell);
+		trampoline.write_call<5>(cellCheck, ShouldResetCell);
+		trampoline.write_call<5>(zoneCheck, DeferToCell);
+
 		s_transfer = reinterpret_cast<Transfer>(target);
 		trampoline.write_call<5>(crossing, TransferPlayer);
 		if (idle)
