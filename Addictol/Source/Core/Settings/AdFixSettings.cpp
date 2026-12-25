@@ -90,7 +90,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesEncounterZoneReset(
 		"$Setting_FixesEncounterZoneReset",
-		"Fixes encounter zones resetting immediately once you leave them on foot."
+		"Prevents premature resets when leaving an exterior encounter zone on foot."
 	);
 	static dmui::localize::LocalizeString lsFixesLeveledListCrash(
 		"$Setting_FixesLeveledListCrash",

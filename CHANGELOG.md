@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Encounter Zone Reset now applies only when leaving exterior zones on foot, so unloading nearby cells no longer restarts the timer.
+- Encounter Zone Reset: Fixed interiors such as Super Duper Mart respawning enemies but not loot, locks or traps; an interior now resets once it has been left alone for the full respawn time, even if you passed by outside.
 - Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
 - Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
 
