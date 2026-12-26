@@ -1,44 +1,16 @@
 #include <Modules/AdModuleWaterJetpackFix.h>
 #include <Core/AdUtils.h>
 
-#include <RE/A/ActiveEffect.h>
 #include <RE/B/bhkCharacterController.h>
+#include <RE/B/bhkCharacterStateChangeEvent.h>
 #include <RE/B/bhkPhysicsSystem.h>
 #include <RE/B/BSTEvent.h>
+#include <RE/J/JetpackEffect.h>
 #include <RE/M/MiddleHighProcessData.h>
 #include <RE/P/PlayerCharacter.h>
 #include <RE/RTTI.h>
 
 #define AD_NOMESSAGE_WATERJETPACK 1
-
-namespace RE
-{
-	class bhkCharacterStateChangeEvent
-	{
-	public:
-		hknpCharacterState::hknpCharacterStateType previousState;	// 00
-		hknpCharacterState::hknpCharacterStateType currentState;	// 04
-	};
-	static_assert(sizeof(bhkCharacterStateChangeEvent) == 0x8);
-
-	class JetpackEffect : public ActiveEffect
-	{
-	public:
-		static constexpr auto RTTI{ RE::RTTI::JetpackEffect };
-		static constexpr auto VTABLE{ RE::VTABLE::JetpackEffect };
-
-		void JetpackStop()
-		{
-			using func_t = decltype(&JetpackEffect::JetpackStop);
-			static REL::Relocation<func_t> func{ RE::ID::JetpackEffect::JetpackStop };
-			return func(this);
-		}
-
-		std::byte	unk098[0x3C];	// 098
-		float		jetpackTime;	// 0D4
-		bool		jetpackActive;	// 0D8
-	};
-}
 
 namespace Addictol
 {
