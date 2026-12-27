@@ -6,6 +6,7 @@
 - Encounter Zone Reset: Fixed interiors such as Super Duper Mart respawning enemies but not loot, locks or traps; an interior now resets once it has been left alone for the full respawn time, even if you passed by outside.
 - Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
 - Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
+- Added the optional Weapon Light Fix for Fallout 4 1.11.240 to keep weapon lights attached after throwing a grenade or placing a mine.
 
 ## 1.9.0
 

@@ -62,6 +62,7 @@
 #include <Modules/AdModuleAnimSignedCrash.h>
 #include <Modules/AdModuleBethesdaNetCrash.h>
 #include <Modules/AdModuleMuzzleFlashLight.h>
+#include <Modules/AdModuleWeaponLightFix.h>
 #include <Modules/AdModuleHighResBloom.h>
 #include <Modules/AdModulePowerGridScrap.h>
 #include <Modules/AdModuleDpiScaling.h>
@@ -199,6 +200,7 @@ static auto sModuleActorCauseSaveBloat				= std::make_shared<Addictol::ModuleAct
 static auto sModuleAnimSignedCrash					= std::make_shared<Addictol::ModuleAnimSignedCrash>();
 static auto sModuleBethesdaNetCrash					= std::make_shared<Addictol::ModuleBethesdaNetCrash>();
 static auto sModuleMuzzleFlashLight					= std::make_shared<Addictol::ModuleMuzzleFlashLight>();
+static auto sModuleWeaponLightFix					= std::make_shared<Addictol::ModuleWeaponLightFix>();
 static auto sModuleHighResBloom						= std::make_shared<Addictol::ModuleHighResBloom>();
 static auto sModulePowerGridScrap					= std::make_shared<Addictol::ModulePowerGridScrap>();
 static auto sModuleDpiScaling						= std::make_shared<Addictol::ModuleDpiScaling>();
@@ -358,6 +360,7 @@ void AdRegisterModules()
 	modules.Register(sModuleAnimSignedCrash);
 	modules.Register(sModuleBethesdaNetCrash);
 	modules.Register(sModuleMuzzleFlashLight);
+	modules.Register(sModuleWeaponLightFix);
 	modules.Register(sModuleHighResBloom);
 	modules.Register(sModulePowerGridScrap);
 	modules.Register(sModuleViewmodelShading);
