@@ -27,6 +27,28 @@ namespace Addictol
 			a_clear(a_player);
 		}
 
+		// Actor::UseAmmo writes the remaining count to the gun's iWeaponCharge in both views.
+		// A throwable has its own inventory count. Zero would play the gun's empty effect.
+		struct WeaponChargePatch : RELEX::Stub
+		{
+			WeaponChargePatch(uintptr_t a_site, uintptr_t a_player)
+			{
+				Xbyak::Label original;
+				cmp(ebx, 2);  // BGSEquipIndex of the throwable
+				jne(original);
+				mov(rax, a_player);
+				cmp(r15, ptr[rax]);
+				jne(original);
+
+				// Both biped references are already held. Resume before the ammo and cleanup logic.
+				JumpTo(a_site + 0x49);
+
+				L(original);
+				mov(rax, ptr[rsp + 0x60]);
+				JumpTo(a_site + 5);
+			}
+		};
+
 		struct WeaponLightCall : RELEX::Stub
 		{
 			explicit WeaponLightCall(uintptr_t a_clear)
@@ -75,6 +97,28 @@ namespace Addictol
 			Skip("weapon light clear changed or already patched"sv);
 			return false;
 		}
+
+		// AE Actor::UseAmmo saves the equip index in EBX and the actor in R15.
+		const auto useAmmo = REL::ID{ 2231061 }.address();
+		const auto setGraphVar = REL::ID{ 2194367 }.address();
+		const auto player = REL::ID{ 4798212 }.address();
+		const auto charge = useAmmo + 0x25C;
+		if (!RELEX::Validate(useAmmo + 0x28, { 0x41, 0x8B, 0xD8, 0x4C, 0x89, 0x74, 0x24, 0x50, 0x48, 0x8B, 0xF2, 0x4C, 0x8B, 0xF9 }) ||
+			!RELEX::Validate(charge, { 0x48, 0x8B, 0x44, 0x24, 0x60, 0x48, 0x85, 0xC0, 0x74, 0x21, 0x45, 0x8B, 0xCC,
+				0x4C, 0x8D, 0x05, 0x70, 0xE4, 0x41, 0x02, 0xBA, 0x29, 0x00, 0x00, 0x00, 0x48, 0x8B, 0xC8 }) ||
+			!RELEX::IsCallTo(charge + 0x1C, setGraphVar) ||
+			!RELEX::Validate(charge + 0x21, { 0x48, 0x8B, 0x44, 0x24, 0x60, 0x48, 0x8B, 0x4C, 0x24, 0x68,
+				0x48, 0x85, 0xC9, 0x74, 0x19, 0x48, 0x3B, 0xC8, 0x74, 0x14, 0x45, 0x8B, 0xCC, 0x4C, 0x8D, 0x05,
+				0x45, 0xE4, 0x41, 0x02, 0xBA, 0x29, 0x00, 0x00, 0x00 }) ||
+			!RELEX::IsCallTo(charge + 0x44, setGraphVar) ||
+			!RELEX::Validate(charge + 0x49, { 0x45, 0x84, 0xF6, 0x74, 0x0E }))
+		{
+			Skip("weapon charge update changed or already patched"sv);
+			return false;
+		}
+
+		if (!RELEX::XbyakJump<WeaponChargePatch>(charge, charge, player))
+			return false;
 
 		return RELEX::XbyakCall<WeaponLightCall>(site, clear) != 0;
 	}
