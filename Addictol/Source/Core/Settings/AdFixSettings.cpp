@@ -152,6 +152,10 @@ namespace Addictol
 		"$Setting_FixesMuzzleFlashLight",
 		"Fixes a bug where the muzzle-flash light keeps illuminating the scene after the flash ends."
 	);
+	static dmui::localize::LocalizeString lsFixesWeaponLightFix(
+		"$Setting_FixesWeaponLightFix",
+		"Fixes weapons with a dynamic lighting effect ( Laser Musket, Minigun ) losing the effect after using a throwable."
+	);
 	static dmui::localize::LocalizeString lsFixesPowerGridScrap(
 		"$Setting_FixesPowerGridScrap",
 		"Fixes a CTD when scrapping or wiring after a settlement mod has been removed, by cleaning up orphan power-grid entries left behind by deleted references."
@@ -688,6 +692,16 @@ namespace Addictol
 		SettingDisplayCategory::kVisuals,
 		true,
 		std::addressof(lsFixesMuzzleFlashLight),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	// Fixes weapons with a dynamic lighting effect ( Laser Musket, Minigun ) losing the effect after using a throwable.
+	BoolSetting bFixesWeaponLightFix{
+		"Fixes"sv,
+		"bWeaponLightFix"sv,
+		SettingDisplayCategory::kVisuals,
+		false,
+		std::addressof(lsFixesWeaponLightFix),
 		SettingApplyTiming::kNextLaunch
 	};
 
