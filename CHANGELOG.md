@@ -25,7 +25,7 @@
 - Added the "Resurrect Invisible" module, fixing characters staying invisible after being resurrected if they had been disintegrated or turned to ash. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
 - Added the "Slow Time Overlap" module, fixing slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
 - Added the "Stale Fire Node" module, fixing crashes when an actor's weapon model is rebuilt, for example after a resurrection, and the game keeps using the muzzle node of the deleted model.
-- Added the optional Weapon Light Fix for Fallout 4 1.11.240 to keep weapon lights attached after throwing a grenade or placing a mine.
+- Added the optional Weapon Light Fix to keep weapon lights attached after throwing a grenade or placing a mine.
 
 ## 1.9.0
 

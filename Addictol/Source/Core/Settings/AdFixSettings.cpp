@@ -150,7 +150,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesWeaponLightFix(
 		"$Setting_FixesWeaponLightFix",
-		"Fixes weapons with a dynamic lighting effect ( Laser Musket, Minigun ) losing the effect after using a throwable."
+		"Keeps weapon lights such as the Laser Musket's glow attached after throwing a grenade or placing a mine."
 	);
 	static dmui::localize::LocalizeString lsFixesPowerGridScrap(
 		"$Setting_FixesPowerGridScrap",
@@ -738,7 +738,7 @@ namespace Addictol
 		SettingApplyTiming::kNextLaunch
 	};
 
-	// Fixes weapons with a dynamic lighting effect ( Laser Musket, Minigun ) losing the effect after using a throwable.
+	// Keeps weapon lights such as the Laser Musket's glow attached after throwing a grenade or placing a mine.
 	BoolSetting bFixesWeaponLightFix{
 		"Fixes"sv,
 		"bWeaponLightFix"sv,
