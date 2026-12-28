@@ -40,10 +40,7 @@ namespace Addictol
 
 		// cmp [rax+14h], ecx; jz +19h; mov rdx, r14; mov rcx, r13; call
 		if (!RELEX::Validate(site, { 0x39, 0x48, 0x14, 0x74, 0x19, 0x49, 0x8B, 0xD6, 0x49, 0x8B, 0xCD, 0xE8 }))
-		{
-			Skip("created-reference base compare bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("the created-reference base compare"sv);
 
 		BaseGuard guard{ site + 5, site + 5 + 0x19 };
 		guard.ready();

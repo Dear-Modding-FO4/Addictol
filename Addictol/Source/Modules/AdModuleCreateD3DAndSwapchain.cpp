@@ -79,10 +79,7 @@ namespace Addictol
 		const bool patchFallback = !RELEX::IsRuntimeAE();
 		const auto freeModes = patchFallback ? REL::Relocation<uintptr_t>{ RE::ID::ScrapHeap::Deallocate }.address() : 0;
 		if (patchFallback && (!RELEX::IsCallTo(fallback, freeModes) || !RELEX::Validate(fallback + 5, { 0x33, 0xF6, 0xEB, 0x33, 0x48, 0x8B, 0x49, 0x58 })))
-		{
-			Skip("the windowed fallback does not match; unsupported runtime or another plugin patched it"sv);
-			return false;
-		}
+			return SkipMismatch("the windowed fallback"sv);
 
 		REL::WriteSafeFill(target, REL::INT3, size);
 		if (RELEX::XbyakJump<Patch>(target, target + size, reinterpret_cast<uintptr_t>(&GetDisplayModeList)) == 0)

@@ -66,10 +66,7 @@ namespace Addictol
 		for (const auto& pass : passes)
 		{
 			if (!LoopIntact(func, pass))
-			{
-				Skip("navmesh flood bytes do not match; unsupported runtime or another plugin patched it"sv);
-				return false;
-			}
+				return SkipMismatch("the navmesh flood"sv);
 		}
 
 		for (const auto& pass : passes)

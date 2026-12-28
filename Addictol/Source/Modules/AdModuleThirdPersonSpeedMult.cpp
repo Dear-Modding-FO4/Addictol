@@ -199,10 +199,7 @@ namespace Addictol
 			0x48, 0x83, 0xEC, 0x20, 0x8B, 0x81, 0x34, 0x01, 0x00, 0x00
 		};
 		if (!RELEX::Validate(setSneaking, RELEX::GetWildcardSignature(setSneaking, s_setSneakingExpected)))
-		{
-			Skip("Actor::SetSneaking bytes do not match; unsupported runtime or another plugin owns the entry"sv);
-			return false;
-		}
+			return SkipMismatch("Actor::SetSneaking"sv);
 
 		const auto moveMode = REL::Relocation<uintptr_t>{ RE::ID::ActorState::DoSetMoveMode }.address();
 		static constexpr std::initializer_list<uint8_t> s_moveModeExpected{
@@ -211,10 +208,7 @@ namespace Addictol
 			0x09, 0x41, 0x08, 0xB0, 0x01, 0xC3
 		};
 		if (!RELEX::Validate(moveMode, s_moveModeExpected))
-		{
-			Skip("ActorState::DoSetMoveMode bytes do not match; unsupported runtime or another plugin owns the entry"sv);
-			return false;
-		}
+			return SkipMismatch("ActorState::DoSetMoveMode"sv);
 
 		const auto clipUpdate = REL::Relocation<uintptr_t>{ RE::ID::hkbClipGenerator::update }.address();
 		static constexpr std::initializer_list<uint8_t> s_clipUpdateExpected{
@@ -222,10 +216,7 @@ namespace Addictol
 			0x48, 0x81, 0xEC, 0xB0, 0x00, 0x00, 0x00
 		};
 		if (!RELEX::Validate(clipUpdate, s_clipUpdateExpected))
-		{
-			Skip("hkbClipGenerator::update bytes do not match; unsupported runtime or another plugin owns the entry"sv);
-			return false;
-		}
+			return SkipMismatch("hkbClipGenerator::update"sv);
 
 		thirdPersonSpeedMultDetail::ClipGeneratorUpdate::func = RELEX::DetourClassJump(clipUpdate, &thirdPersonSpeedMultDetail::ClipGeneratorUpdate::thunk);
 		if (!thirdPersonSpeedMultDetail::ClipGeneratorUpdate::func.address())

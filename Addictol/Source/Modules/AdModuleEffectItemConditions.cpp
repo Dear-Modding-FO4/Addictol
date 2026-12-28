@@ -41,10 +41,7 @@ namespace Addictol
 		const auto listBranch = REL::Relocation<uintptr_t>{ RE::ID::MagicItem::LoadEffectItemList, 0x8A }.address();
 		const auto listStore = RELEX::Validate(listBranch - 6, kCastFailBranch) ? BranchTarget(listBranch) - 7 : 0;
 		if (!listStore || !IsCurrentStore(listStore, current))
-		{
-			Skip("LoadEffectItemList cast branch bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("the LoadEffectItemList cast branch"sv);
 
 		// OG's Load calls LoadEffectItemList; NG/AE inline a copy that jumps to the target.
 		uintptr_t loadBranch{ 0 };
@@ -56,10 +53,7 @@ namespace Addictol
 			if (!RELEX::Validate(loadBranch - 6, kCastFailBranch) || !IsCurrentStore(loadStore, current) ||
 				!RELEX::Validate(loadStore + 7, { 0xEB }) ||
 				loadStore + 9 + *reinterpret_cast<const int8_t*>(loadStore + 8) != BranchTarget(loadBranch))
-			{
-				Skip("MagicItem::Load cast branch bytes do not match; unsupported runtime or another plugin owns the site"sv);
-				return false;
-			}
+				return SkipMismatch("the MagicItem::Load cast branch"sv);
 		}
 
 		Retarget(listBranch, listStore);

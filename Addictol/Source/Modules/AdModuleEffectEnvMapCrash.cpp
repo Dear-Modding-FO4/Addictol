@@ -59,10 +59,7 @@ namespace Addictol
 		}
 
 		if (!valid)
-		{
-			Skip("env-map min-LOD site bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("the env-map min-LOD site"sv);
 
 		NullGuard guard{ RELEX::IsRuntimeOG(), site + 5, site + skipOffset };
 		guard.ready();

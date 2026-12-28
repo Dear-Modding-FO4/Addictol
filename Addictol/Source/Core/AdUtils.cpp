@@ -234,6 +234,11 @@ namespace RELEX
 		return false;
 	}
 
+	bool ValidateAll(std::initializer_list<ExpectedBytes> a_sites) noexcept
+	{
+		return std::ranges::all_of(a_sites, [](const ExpectedBytes& a_site) { return Validate(a_site.target, a_site.bytes); });
+	}
+
 	uintptr_t TryDetourJump(uintptr_t a_target, uintptr_t a_function,
 		const std::initializer_list<uint8_t>& a_expected) noexcept
 	{

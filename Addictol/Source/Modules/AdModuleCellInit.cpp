@@ -48,6 +48,10 @@ namespace Addictol
 	{
 		REL::Relocation Target{ RE::ID::TESObjectCELL::GetLocation, REL::Offset(0x3E) };
 
+		if (!RELEX::Validate(Target.address() - 4, { 0x48, 0x8B, 0x4B, 0x48 }) ||  // mov rcx, [rbx+48h]
+			!RELEX::IsCallTo(Target.address(), RE::ID::ExtraDataList::GetLocation.address()))
+			return SkipMismatch("the cell location lookup"sv);
+
 		cellInitDetail::Patch p{ reinterpret_cast<std::uintptr_t>(cellInitDetail::GetLocation) };
 		p.ready();
 

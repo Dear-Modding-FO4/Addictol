@@ -50,6 +50,12 @@ namespace Addictol
 		g_accumulatorGlobal = reinterpret_cast<RE::BSShaderAccumulator**>(REL::ID{ 1430301, 2712932 }.address());
 
 		const auto target = RE::ID::DrawWorld::Move1stPersonToOrigin.address();
+		const bool matches = RELEX::Validate(target,
+			{ 0x48, 0x89, 0x5C, 0x24, 0x10, 0x57, 0x48, 0x81, 0xEC, 0x90, 0x00, 0x00, 0x00, 0x80, 0x3D },
+			{ 0x40, 0x53, 0x48, 0x81, 0xEC, 0x90, 0x00, 0x00, 0x00, 0x80, 0x3D });
+		if (!matches)
+			return SkipMismatch("the first person origin move"sv);
+
 		*reinterpret_cast<uintptr_t*>(&OriginalMove1stPersonToOrigin) =
 			RELEX::DetourJump(target, reinterpret_cast<uintptr_t>(&HookMove1stPersonToOrigin));
 		return OriginalMove1stPersonToOrigin != nullptr;

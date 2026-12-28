@@ -211,6 +211,35 @@ namespace Addictol
 		inline static std::int32_t MaxOpsPerFrame{ 100 };
 	};
 
+	namespace maxPapyrusOpsDetail
+	{
+		[[nodiscard]] static bool SitesMatch() noexcept
+		{
+			const auto isCall = [](const REL::VariantID& a_function, const REL::Offset& a_offset, const REL::VariantID& a_callee) {
+				return RELEX::IsCallTo(REL::Relocation{ a_function, a_offset }.address(), a_callee.address());
+			};
+			namespace GameVM = RE::ID::GameScript::GameVM;
+
+			const auto ops = REL::Relocation{ RE::ID::BSScript_Internal_CodeTasklet::Process, REL::Offset{ 0x4F0, 0xA64 } }.address();
+			if (!isCall(RE::ID::BGSSaveLoadManager::EndSaveGame, REL::Offset{ 0x5A, 0x30 }, GameVM::EndSaveLoad) ||
+				!isCall(RE::ID::BGSSaveLoadManager::EndLoadGame, REL::Offset{ 0x5CF, 0x69E, 0x6A3 }, GameVM::EndSaveLoad) ||
+				!isCall(RE::ID::Main::PerformGameReset, REL::Offset{ 0x32F, 0x30B, 0x310 }, GameVM::EndSaveLoad) ||
+				!isCall(GameVM::DumpPersistenceInformationToLog, REL::Offset{ 0x370 }, GameVM::Freeze))
+				return false;
+
+			if (RELEX::IsRuntimeOG())
+				return isCall(GameVM::ReloadScripts, REL::Offset{ 0x478 }, GameVM::EndSaveLoad) &&
+					RELEX::Validate(ops, { 0x41, 0xFF, 0xC6, 0x41, 0x83, 0xFE, 0x64, 0x0F, 0x82 });  // inc r14d; cmp r14d, 100; jb
+
+			return isCall(GameVM::ReloadScripts, REL::Offset{ 0x797 }, RE::ID::BSSpinLock::lock) &&
+				isCall(GameVM::DumpRunningStacksToLog, REL::Offset{ 0x119 }, GameVM::Freeze) &&
+				isCall(GameVM::HandleOverflows, REL::Offset{ 0x382 }, GameVM::Freeze) &&
+				RELEX::ValidateAll({
+					{ GameVM::ReloadScripts.address() + 0x79C, { 0x41, 0xC6, 0x86 } },  // mov byte ptr [r14+frozen], 0
+					{ ops, { 0x41, 0xFF, 0xC4, 0x41, 0xB8, 0x70, 0x15, 0x00, 0x00, 0x41, 0x83, 0xFC, 0x64, 0x0F, 0x82 } } });  // inc r12d; cmp r12d, 100; jb
+		}
+	}
+
 	ModuleMaxPapyrusOps::ModuleMaxPapyrusOps() :
 		Module("MaxPapyrusOps", &bFixesBakaMaxPapyrusOps)
 	{}
@@ -230,6 +259,9 @@ namespace Addictol
 	{
 		if (a_msg && a_msg->type == F4SE::MessagingInterface::kPostLoad)
 		{
+			if (!maxPapyrusOpsDetail::SitesMatch())
+				return SkipMismatch("the script engine"sv);
+
 			// FixScriptPageAllocation
 			hkGetLargestAvailablePage::Install();
 

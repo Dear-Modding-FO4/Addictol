@@ -132,10 +132,6 @@ namespace Addictol
 		"$Setting_FixesActorCauseSaveBloat",
 		"Removes unused ActorCause data from projectiles when a cell is unloaded to reduce save size."
 	);
-	static dmui::localize::LocalizeString lsFixesAnimSignedCrash(
-		"$Setting_FixesAnimSignedCrash",
-		"Fixes a CTD when loading animations with high-bit-set 16-bit event IDs."
-	);
 	static dmui::localize::LocalizeString lsFixesBethesdaNetCrash(
 		"$Setting_FixesBethesdaNetCrash",
 		"Fixes a startup CTD on non-English Windows installs caused by Bethesda.net response headers containing non-ASCII characters."
@@ -210,11 +206,11 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesWarnToLeaveCrash(
 		"$Setting_FixesWarnToLeaveCrash",
-		"Fixes a crash when a home owner warns the player to leave and starts to pursue them."
+		"Fixes a crash when a home owner warns the player to leave and starts to pursue them, or when a character walks up and waits to talk."
 	);
 	static dmui::localize::LocalizeString lsFixesSkinnedDecalCrash(
 		"$Setting_FixesSkinnedDecalCrash",
-		"Fixes crashes and memory corruption when several projectiles hit the same character in one frame."
+		"Fixes crashes and memory corruption when several projectiles hit the same character in one frame, or while the game cleans up old decals."
 	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
@@ -647,15 +643,6 @@ namespace Addictol
 		SettingDisplayCategory::kPerformance,
 		true,
 		std::addressof(lsFixesActorCauseSaveBloat),
-		SettingApplyTiming::kNextLaunch
-	};
-
-	BoolSetting bFixesAnimSignedCrash{
-		"Fixes"sv,
-		"bAnimSignedCrash"sv,
-		SettingDisplayCategory::kStability,
-		true,
-		std::addressof(lsFixesAnimSignedCrash),
 		SettingApplyTiming::kNextLaunch
 	};
 

@@ -72,6 +72,12 @@ namespace Addictol
 		OriginalRenderScene = reinterpret_cast<TRenderScene>(renderSceneTarget);
 
 		const auto renderEffectTarget = RE::ID::ImageSpaceManager::RenderEffect.address();
+		const bool matches = RELEX::Validate(renderEffectTarget,
+			{ 0x48, 0x89, 0x5C, 0x24, 0x08, 0x57, 0x48, 0x83, 0xEC, 0x30, 0x44, 0x8B, 0x15 },
+			{ 0x4C, 0x8B, 0xDC, 0x49, 0x89, 0x5B, 0x08, 0x49, 0x89, 0x6B, 0x10, 0x49, 0x89, 0x73, 0x18 });
+		if (!matches)
+			return SkipMismatch("the image space effect renderer"sv);
+
 		*reinterpret_cast<std::uintptr_t*>(&OriginalRenderEffect) =
 			RELEX::DetourJump(renderEffectTarget, reinterpret_cast<std::uintptr_t>(&HookRenderEffect));
 		return OriginalRenderEffect != nullptr;

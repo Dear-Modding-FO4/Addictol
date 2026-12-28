@@ -29,7 +29,10 @@ namespace Addictol
 
 	bool ModuleTintRaceCrash::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
-		auto target = REL::Relocation{ REL::ID{ 1411152, 2207485 }, REL::Offset{ 0xB50, 0xA37 } }.address();
+		auto target = REL::Relocation{ RE::ID::TESNPC::LoadGame, REL::Offset{ 0xB50, 0xA37 } }.address();
+		if (!RELEX::Validate(target, { 0x48, 0x8B, 0x9E, 0xB8, 0x01, 0x00, 0x00, 0x48, 0x8B, 0xCE, 0xE8 }))  // mov rbx, [rsi+1B8h]; mov rcx, rsi; call
+			return SkipMismatch("the NPC save loading"sv);
+
 		RELEX::XbyakJump<tintRaceCrashDetail::LoadGamePatch>(target, target);
 
 		return true;

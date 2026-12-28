@@ -46,6 +46,12 @@ namespace Addictol
 		});
 	}
 
+	bool Module::SkipMismatch(std::string_view a_site) const noexcept
+	{
+		Skip(std::format("unexpected game code in {}; unsupported runtime or another plugin patched it", a_site));
+		return false;
+	}
+
 	void Module::ClearSkip() const noexcept
 	{
 		skipped = false;

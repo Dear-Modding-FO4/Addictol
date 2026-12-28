@@ -75,15 +75,23 @@ namespace Addictol
 		*(uintptr_t*)&ExtraDataList__CopyExtraList_orig = RE::ID::ExtraDataList::CopyList.address();
 		*(uintptr_t*)&ExtraDataList__SetCount_orig = RE::ID::ExtraDataList::SetCount.address();
 
+		const auto drop = REL::Relocation{ RE::ID::TESObjectREFR::RemoveItem, REL::Offset{ 0x3BB, 0x541 } }.get();
+		const auto add = REL::Relocation{ RE::ID::TESObjectREFR::AddInventoryItem, REL::Offset{ 0x43E, 0x531 } }.get();
+		const bool addMatches = RELEX::Validate(add,
+			{ 0x44, 0x0F, 0xB7, 0x44, 0x24, 0x74 },   // movzx r8d, word ptr [rsp+74h]
+			{ 0x44, 0x0F, 0xB7, 0x44, 0x24, 0x70 });  // movzx r8d, word ptr [rsp+70h]
+		if (!addMatches || !RELEX::IsCallTo(drop, RE::ID::TESObjectREFR::DropItemIntoWorld.address()))
+			return SkipMismatch("the inventory functions"sv);
+
 		// Drop many items fix
-		RELEX::DetourCall(REL::Relocation{ RE::ID::TESObjectREFR::RemoveItem, REL::Offset{ 0x3BB, 0x541 } }.get(),
+		RELEX::DetourCall(drop,
 			(uintptr_t)&detail::HookDropItemIntoWorld);
 
 		// Many items fix to container
 		if (!RELEX::IsRuntimeOG())
-			RELEX::WriteSafe(REL::Relocation{ RE::ID::TESObjectREFR::AddInventoryItem, REL::Offset{ 0x531 } }.get(), { 0x44, 0x8B, 0x44, 0x24, 0x70, 0x90 });
+			RELEX::WriteSafe(add, { 0x44, 0x8B, 0x44, 0x24, 0x70, 0x90 });
 		else
-			RELEX::WriteSafe(REL::Relocation{ RE::ID::TESObjectREFR::AddInventoryItem, REL::Offset{ 0x43E } }.get(), { 0x44, 0x8B, 0x44, 0x24, 0x74, 0x90 });
+			RELEX::WriteSafe(add, { 0x44, 0x8B, 0x44, 0x24, 0x74, 0x90 });
 
 		return true;
 	}

@@ -106,8 +106,15 @@ namespace Addictol
 
 	bool ModuleCheckInternetAccess::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
+		const auto target = RE::ID::bnet::HttpConnection::Connect.address();
+		const bool matches = RELEX::Validate(target,
+			{ 0x48, 0x89, 0x5C, 0x24, 0x10, 0x57, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x83, 0x79, 0x08, 0x00 },
+			{ 0x40, 0x56, 0x57, 0x48, 0x83, 0xEC, 0x38, 0x48, 0x83, 0x79, 0x08, 0x00 });
+		if (!matches)
+			return SkipMismatch("the Bethesda.net connect function"sv);
+
 		*(uintptr_t*)(&detail::bnet::HttpConnection::ConnectOrig) =
-			RELEX::DetourJump(REL::ID{ 1085707, 2311051 }.address(), (uintptr_t)&detail::bnet::HttpConnection::Connect);
+			RELEX::DetourJump(target, (uintptr_t)&detail::bnet::HttpConnection::Connect);
 
 		return true;
 	}

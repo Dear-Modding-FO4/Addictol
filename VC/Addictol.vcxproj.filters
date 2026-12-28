@@ -162,9 +162,6 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleAIProcess3DUpdateFlag.cpp">
       <Filter>Source\Modules\A</Filter>
     </ClCompile>
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleAnimSignedCrash.cpp">
-      <Filter>Source\Modules\A</Filter>
-    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleArchiveLimits.cpp">
       <Filter>Source\Modules\A</Filter>
     </ClCompile>
@@ -673,9 +670,6 @@
       <Filter>Include\Modules\A</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleAIProcess3DUpdateFlag.h">
-      <Filter>Include\Modules\A</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleAnimSignedCrash.h">
       <Filter>Include\Modules\A</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleArchiveLimits.h">

@@ -29,6 +29,9 @@ namespace Addictol
 	bool ModuleMuzzleFlashLight::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
 		const auto target = RE::ID::MuzzleFlash::UpdateLight.address();
+		if (!RELEX::Validate(target, { 0x40, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x48, 0x8B, 0x41, 0x20 }))
+			return SkipMismatch("the muzzle flash light update"sv);
+
 		*reinterpret_cast<uintptr_t*>(&OriginalUpdateLight) =
 			RELEX::DetourJump(target, reinterpret_cast<uintptr_t>(&HookUpdateLight));
 		return OriginalUpdateLight != nullptr;

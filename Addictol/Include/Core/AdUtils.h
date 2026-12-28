@@ -157,6 +157,22 @@ namespace RELEX
 		return Validate(a_target.address(), a_expected);
 	}
 
+	// For a site whose bytes differ between OG and NG/AE.
+	[[nodiscard]] __forceinline bool Validate(uintptr_t a_target, const std::initializer_list<uint8_t>& a_expectedOG,
+		const std::initializer_list<uint8_t>& a_expectedNext) noexcept
+	{
+		return Validate(a_target, IsRuntimeOG() ? a_expectedOG : a_expectedNext);
+	}
+
+	struct ExpectedBytes
+	{
+		uintptr_t target;
+		std::initializer_list<uint8_t> bytes;
+	};
+
+	// For patches that write several sites and must apply all or none.
+	[[nodiscard]] bool ValidateAll(std::initializer_list<ExpectedBytes> a_sites) noexcept;
+
 	uintptr_t TryDetourJump(uintptr_t a_target, uintptr_t a_function,
 		const std::initializer_list<uint8_t>& a_expected) noexcept;
 	uintptr_t TryDetourCall(uintptr_t a_target, uintptr_t a_function,

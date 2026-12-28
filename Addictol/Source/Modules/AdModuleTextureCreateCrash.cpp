@@ -83,19 +83,13 @@ namespace Addictol
 		for (const auto site : sites)
 		{
 			if (!RELEX::IsCallTo(site, RegisterD3DTexture.address()))
-			{
-				Skip("a RegisterD3DTexture call site moved; unsupported runtime or another plugin patched it"sv);
-				return false;
-			}
+				return SkipMismatch("a RegisterD3DTexture call site"sv);
 		}
 
 		// mov r14, [rbx]; cmp dword ptr [r14+34h], 1; jbe +0xEA
 		const auto swap = DeferredCopySwap.address();
 		if (!RELEX::Validate(swap, { 0x4C, 0x8B, 0x33, 0x41, 0x83, 0x7E, 0x34, 0x01, 0x0F, 0x86, 0xEA, 0x00, 0x00, 0x00 }))
-		{
-			Skip("the deferred texture copy swap does not match; unsupported runtime or another plugin patched it"sv);
-			return false;
-		}
+			return SkipMismatch("the deferred texture copy swap"sv);
 
 		if (RELEX::XbyakJump<SwapGuard>(swap, swap + 0xE, swap + 0xE + 0xEA) == 0)
 		{

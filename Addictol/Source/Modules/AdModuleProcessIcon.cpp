@@ -29,7 +29,15 @@ namespace Addictol
 
 	bool ModuleProcessIcon::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
-		RELEX::DetourCall(REL::Relocation(REL::ID{ 193854, 2276814 }, REL::Offset{ 0x92, 0x194 }).address(),
+		// call [RegisterClassA]
+		const auto site = REL::Relocation(REL::ID{ 193854, 2276814 }, REL::Offset{ 0x92, 0x194 }).address();
+		const bool matches = RELEX::Validate(site, { 0xFF, 0x15 }) && RELEX::Validate(site + 6,
+			{ 0x40, 0x38, 0x2D },
+			{ 0x44, 0x8B, 0x35 });
+		if (!matches)
+			return SkipMismatch("the window setup"sv);
+
+		RELEX::DetourCall(site,
 			reinterpret_cast<uintptr_t>(&BSGraphics__InitWindows__RegisterClassA));
 
 		return true;

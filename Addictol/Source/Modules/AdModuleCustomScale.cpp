@@ -21,7 +21,7 @@ namespace Addictol
 			float GetScale(RE::TESObjectREFR* a_reference) noexcept
 			{
 				using func_t = decltype(&Utils::GetScale);
-				static REL::Relocation<func_t> func{ REL::ID{ 911188, 2200892 } };
+				static REL::Relocation<func_t> func{ RE::ID::TESObjectREFR::GetScale };
 				return func(a_reference);
 			}
 
@@ -428,15 +428,32 @@ namespace Addictol
 
 	bool ModuleCustomScale::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
+		const auto geometryOffset = REL::Relocation{ RE::ID::FirstPersonState::GetGeometryOffset, REL::Offset{ 0x86, 0x84 } }.get();
+		const auto translation = RELEX::IsRuntimeOG() ? 0 : REL::Relocation{ RE::ID::FirstPersonState::GetTranslation, REL::Offset{ 0xB1 } }.get();
+		const auto furnitureAnimation = REL::Relocation{ REL::ID{ 458731, 2232660 }, REL::Offset{ 0x1B6, 0x129 } }.get();
+		const auto chairBedPosition = REL::Relocation{ RE::ID::Actor::InitializeChairBedQuickPosition, REL::Offset{ 0x147, 0x121 } }.get();
+
+		const std::initializer_list<uint8_t> zoomData{ 0x48, 0x8B, 0x81, 0x90, 0x00, 0x00, 0x00, 0xEB, 0x07 };  // mov rax, [rcx+90h]; jmp
+		const bool matches = RELEX::Validate(geometryOffset, zoomData) && (RELEX::IsRuntimeOG() ?
+			RELEX::ValidateAll({
+				{ furnitureAnimation, { 0xF3, 0x0F, 0x11, 0x45, 0x98, 0xF3, 0x0F, 0x10, 0x47, 0x04 } },
+				{ chairBedPosition, { 0xF3, 0x41, 0x0F, 0x10, 0x06, 0xF3, 0x41, 0x0F, 0x10, 0x56, 0x18 } } }) :
+			RELEX::ValidateAll({
+				{ translation, zoomData },
+				{ furnitureAnimation, { 0xF3, 0x0F, 0x11, 0x4D, 0x34, 0xF3, 0x0F, 0x10, 0x4F, 0x04 } },
+				{ chairBedPosition, { 0xF3, 0x41, 0x0F, 0x10, 0x06, 0x48, 0x8D, 0x4C, 0x24, 0x60 } } }));
+		if (!matches)
+			return SkipMismatch("the first person or furniture positioning"sv);
+
 		// Zoom Patch
 		{
-			auto target = REL::Relocation{ REL::ID{ 1344794, 2248270 }, REL::Offset{ 0x86, 0x84 } }.get();
+			auto target = geometryOffset;
 			RELEX::XbyakJump<customScaleDetail::ZoomData::GetGeometryOffsetPatch>(target, target, (uintptr_t)&customScaleDetail::ZoomData::GetZoomData);
 
 			// NG / AE Inline
 			if (!RELEX::IsRuntimeOG())
 			{
-				target = REL::Relocation{ REL::ID{ 2248262 }, REL::Offset{ 0xB1 } }.get();
+				target = translation;
 				RELEX::XbyakJump<customScaleDetail::ZoomData::GetTranslationPatch>(target, target, (uintptr_t)&customScaleDetail::ZoomData::GetZoomData);
 			}
 		}
@@ -452,11 +469,11 @@ namespace Addictol
 		if (bAdditionalUseCustomFurniturePosition.GetValue())
 		{
 			// PlayFurnitureAnimation Patch
-			auto target = REL::Relocation{ REL::ID{ 458731, 2232660 }, REL::Offset{ 0x1B6, 0x129 } }.get();
+			auto target = furnitureAnimation;
 			RELEX::XbyakJump<customScaleDetail::FurniturePositions::PlayFurnitureAnimationPatch>(target, target, (uintptr_t)&customScaleDetail::FurniturePositions::GetModifiedFurniturePosition);
 
 			// InitializeChairBedQuickPosition Patch
-			target = REL::Relocation{ REL::ID{ 916591, 2229727 }, REL::Offset{ 0x147, 0x121 } }.get();
+			target = chairBedPosition;
 			RELEX::XbyakJump<customScaleDetail::FurniturePositions::InitializeChairBedQuickPositionPatch>(target, target, (uintptr_t)&customScaleDetail::FurniturePositions::GetModifiedFurniturePosition);
 		}
 

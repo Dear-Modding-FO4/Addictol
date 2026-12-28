@@ -6,27 +6,22 @@ namespace Addictol
 {
 	namespace warnToLeaveCrashDetail
 	{
-		using SetParamByUID_t = uintptr_t(void*, uint32_t, uint8_t);
+		using SetIndexMode_t = void(void*, void*);
+		using PresizeAndNull_t = void(void*, uint32_t);
 
-		inline constexpr uint32_t kUntilWithinLocation = 2;
-		inline constexpr uint8_t kNoData = 0xFF;
+		inline constexpr size_t kParamsOffset = 0x08;
+		inline constexpr size_t kGetParamCount = 0x88;  // vfunc
 
-		static SetParamByUID_t* s_setParamByUID = nullptr;
+		static SetIndexMode_t* s_setIndexMode = nullptr;
+		static PresizeAndNull_t* s_presizeAndNull = nullptr;
 
-		// The warn-to-leave tree's Pursue maps parameters 0, 1 and 3 but never 2 (UntilWithinLocation):
-		//
-		//     SetParamByUID(params, 0, 0)    ; Target
-		//     SetParamByUID(params, 1, 1)    ; WhileWithinLocation
-		//     SetParamByUID(params, 3, 2)    ; WarnToLeave, grows the array to 4 uninitialized slots
-		//
-		// Slot 2 keeps leftover heap bytes. When they read as uid 2, the package's Bool, AllocateLocation
-		// steps back 8 bytes to a location interface the Bool does not have and calls through garbage.
-		// No data is what any leftover uid of 3 or more already gives: Pursue runs without an until place.
-		static uintptr_t HKSetParamByUID(void* a_params, uint32_t a_index, uint8_t a_uid) noexcept
+		// Two builders skip the presize, so unmapped parameters read stray memory.
+		static void HKSetIndexMode(void* a_params, void* a_packageData) noexcept
 		{
-			const auto result = s_setParamByUID(a_params, a_index, a_uid);
-			s_setParamByUID(a_params, kUntilWithinLocation, kNoData);
-			return result;
+			s_setIndexMode(a_params, a_packageData);
+
+			const auto* const procedure = static_cast<std::byte*>(a_params) - kParamsOffset;
+			s_presizeAndNull(a_params, RELEX::ThisVirtualCall<uint32_t>(kGetParamCount, procedure));
 		}
 	}
 
@@ -38,21 +33,21 @@ namespace Addictol
 	{
 		using namespace warnToLeaveCrashDetail;
 
-		// The builder's last mapping, SetParamByUID(params, 3, 2); every caller goes through it.
-		const auto site = REL::Relocation<uintptr_t>{ RE::ID::TESCustomPackageData::BuildWarnToLeaveProcedureTree,
-			REL::Offset{ 0x13B, 0xA7 } }.address();
-		const auto setParamByUID = REL::Relocation<uintptr_t>{ RE::ID::BGSProcedureBase::ParameterArray::SetParamByUID }.address();
+		// SetIndexMode is the last call before the mapping starts.
+		const auto pursue = REL::Relocation<uintptr_t>{ RE::ID::TESCustomPackageData::BuildWarnToLeaveProcedureTree,
+			REL::Offset{ 0x10B, 0x77 } }.address();
+		const auto travel = REL::Relocation<uintptr_t>{ RE::ID::TESCustomPackageData::BuildWaitForDialogueProcedureTree,
+			REL::Offset{ 0x2B5, 0x112 } }.address();
+		const auto setIndexMode = RE::ID::BGSProcedureBase::ParameterArray::SetIndexMode.address();
 
-		// mov edx, 3 right before the call, and mov r8b, 2 ahead of it (OG orders the lea rcx differently)
-		const auto uidAt = RELEX::IsRuntimeOG() ? site - 8 : site - 12;
-		if (!RELEX::IsCallTo(site, setParamByUID) || !RELEX::Validate(site - 5, { 0xBA, 0x03, 0x00, 0x00, 0x00 }) ||
-			!RELEX::Validate(uidAt, { 0x41, 0xB0, 0x02 }))
-		{
-			Skip("the warn-to-leave tree builder does not match; unsupported runtime or another plugin patched it"sv);
-			return false;
-		}
+		if (!RELEX::IsCallTo(pursue, setIndexMode) || !RELEX::Validate(pursue - 4, { 0x48, 0x8D, 0x4F, 0x08 }) ||  // lea rcx, [rdi+8]
+			!RELEX::IsCallTo(travel, setIndexMode) || !RELEX::Validate(travel - 4, { 0x49, 0x8D, 0x4E, 0x08 }))    // lea rcx, [r14+8]
+			return SkipMismatch("the package tree builders"sv);
 
-		s_setParamByUID = reinterpret_cast<SetParamByUID_t*>(RELEX::DetourCall(site, reinterpret_cast<uintptr_t>(&HKSetParamByUID)));
-		return s_setParamByUID != nullptr;
+		s_setIndexMode = reinterpret_cast<SetIndexMode_t*>(setIndexMode);
+		s_presizeAndNull = reinterpret_cast<PresizeAndNull_t*>(RE::ID::BGSProcedureBase::ParameterArray::PresizeAndNull.address());
+
+		const auto hook = reinterpret_cast<uintptr_t>(&HKSetIndexMode);
+		return RELEX::DetourCall(pursue, hook) && RELEX::DetourCall(travel, hook);
 	}
 }

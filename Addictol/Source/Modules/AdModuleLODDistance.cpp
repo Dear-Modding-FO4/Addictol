@@ -47,17 +47,11 @@ namespace Addictol
 
 		// mov eax, 0FFFFFFFFh; mov [rcx+1F8h], rax
 		if (!RELEX::Validate(arm, { 0xB8, 0xFF, 0xFF, 0xFF, 0xFF, 0x48, 0x89, 0x81, 0xF8, 0x01, 0x00, 0x00 }))
-		{
-			Skip("IncQueuedDistantRefCount bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("IncQueuedDistantRefCount"sv);
 
 		// mov [rdx+1F8h], rcx
 		if (!RELEX::Validate(store, { 0x48, 0x89, 0x8A, 0xF8, 0x01, 0x00, 0x00 }))
-		{
-			Skip("DecQueuedDistantRefCount bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("DecQueuedDistantRefCount"sv);
 
 		auto& trampoline = REL::GetTrampoline();
 		trampoline.write_call<5>(arm, ArmFadeIn);

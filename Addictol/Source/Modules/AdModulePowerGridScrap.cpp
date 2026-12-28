@@ -115,6 +115,9 @@ namespace Addictol
 	bool ModulePowerGridScrap::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
 		const auto target = REL::Relocation(RE::ID::TESObjectREFR::SetWantsDelete).address();
+		if (!RELEX::Validate(target, { 0x48, 0x89, 0x5C, 0x24, 0x08, 0x57, 0x48, 0x83, 0xEC, 0x20, 0x0F, 0xB6, 0xDA }))
+			return SkipMismatch("the reference delete function"sv);
+
 		OriginalSetWantsDelete = reinterpret_cast<TSetWantsDelete>(
 			RELEX::DetourJump(target, reinterpret_cast<uintptr_t>(&Hook_SetWantsDelete)));
 

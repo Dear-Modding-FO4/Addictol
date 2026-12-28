@@ -38,6 +38,11 @@ namespace Addictol
 		REL::Relocation resume{ target.address() + 0x7 };
 		REL::Relocation returnAddr{ base + REL::Offset { 0xDA7, 0xD87 }.offset() };
 
+		if (!RELEX::ValidateAll({
+			{ target.address(), { 0x48, 0x8B, 0x8B, 0x40, 0x0C, 0x00, 0x00 } },  // mov rcx, [rbx+0C40h]
+			{ returnAddr.address(), { 0x48, 0x8B, 0x45, 0x80 } } }))             // mov rax, [rbp-80h]
+			return SkipMismatch("the player position update"sv);
+
 		const auto instructionBytes = resume.address() - target.address();
 		for (std::size_t i = 0; i < instructionBytes; i++)
 		{

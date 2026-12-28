@@ -70,10 +70,7 @@ namespace Addictol
 		const auto target = ReadArraySlice.address();
 		if (!RELEX::Validate(target, { 0x48, 0x8B, 0x52, 0x38, 0x48, 0x85, 0xD2, 0x74, 0x0C, 0x48, 0x8D, 0x0D }) ||
 			!RELEX::IsJumpTo(target + 0x10, ReadStreamingTextureDataToArraySlice.address()))
-		{
-			Skip("the array slice read does not match; unsupported runtime or another plugin patched it"sv);
-			return false;
-		}
+			return SkipMismatch("the array slice read"sv);
 
 		if (RELEX::DetourJump(target, reinterpret_cast<uintptr_t>(&HKReadStreamingTextureDataToArraySlice)) == 0)
 		{

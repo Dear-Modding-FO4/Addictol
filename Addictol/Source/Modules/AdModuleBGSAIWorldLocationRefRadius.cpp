@@ -35,6 +35,13 @@ namespace Addictol
 		const auto returnAddr = base + REL::Offset{ 0x104, 0xF8 }.offset();
 		const std::size_t size = 0x5;
 
+		// movss [rbx+10h], xmm7/xmm0; mov rax, [rsi]
+		const bool matches = RELEX::Validate(target,
+			{ 0xF3, 0x0F, 0x11, 0x7B, 0x10, 0x48, 0x8B, 0x06 },
+			{ 0xF3, 0x0F, 0x11, 0x43, 0x10, 0x48, 0x8B, 0x06 });
+		if (!matches)
+			return SkipMismatch("the location radius constructor"sv);
+
 		REL::WriteSafeFill(target, REL::NOP, size);
 		RELEX::XbyakJump<bgsAIWorldLocationRefRadiusDetail::Patch>(target, target + size, returnAddr);
 

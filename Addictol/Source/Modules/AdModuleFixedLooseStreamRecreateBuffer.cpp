@@ -62,7 +62,19 @@ namespace Addictol
 		// forcing small sequential reads (such as NIF/DDS header parsing) through the heavyweight global 
 		// page-cache path every single time.
 
-		auto target = REL::ID{ 912872, 2269636 };
+		auto target = RE::ID::BSResource::LooseFileStream::DoOpen;
+		const auto skipBuffer = REL::Relocation(target, REL::Offset{ 0x8C, 0x9B, 0x9D }).address();
+		const auto afterStreamer = REL::Relocation(target, REL::Offset{ 0xA0, 0xB3, 0xB5 }).address();
+
+		const bool matches = RELEX::IsRuntimeOG() ?
+			RELEX::ValidateAll({
+				{ skipBuffer, { 0x74, 0x22 } },
+				{ afterStreamer, { 0xEB, 0x0E, 0xF6, 0x46, 0x0C, 0x02 } } }) :
+			RELEX::ValidateAll({
+				{ skipBuffer, { 0x0F, 0x84, 0x3D, 0x01, 0x00, 0x00 } },
+				{ afterStreamer, { 0xE9, 0x26, 0x01, 0x00, 0x00 } } });
+		if (!matches)
+			return SkipMismatch("the loose file open"sv);
 
 		if (RELEX::IsRuntimeOG())
 		{

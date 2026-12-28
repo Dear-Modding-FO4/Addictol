@@ -12,7 +12,7 @@ namespace Addictol
 	{
 		[[nodiscard]] static std::uint64_t GetTimer() noexcept
 		{
-			static REL::Relocation<std::uint64_t(*)()> func{ REL::ID{ 1300983, 2267999 } };
+			static REL::Relocation<std::uint64_t(*)()> func{ RE::ID::BSPrecisionTimer::GetTimer };
 			return func();
 		}
 
@@ -69,13 +69,26 @@ namespace Addictol
 			return didGC;
 		}
 
-		static void Install() noexcept
+		static bool Install() noexcept
 		{
+			// NG/AE inline ProcessCleanup<Array> into its caller.
+			const auto cleanupStructs = REL::Relocation(REL::ID{ 1466234, 2315349 }).address();
+			const auto cleanupArrays = REL::Relocation(REL::ID{ 1068525, 2315239 }).address();
+
+			const std::initializer_list<uint8_t> prologue{ 0x48, 0x89, 0x5C, 0x24, 0x18, 0x48, 0x89, 0x6C, 0x24, 0x20, 0x56, 0x41, 0x54, 0x41, 0x55 };
+			const bool arraysMatch = RELEX::IsRuntimeOG() ?
+				RELEX::Validate(cleanupArrays, prologue) :
+				RELEX::ValidateAll({
+					{ cleanupArrays + 0x97, { 0x48, 0x89, 0x84, 0x24, 0xA0, 0x00, 0x00, 0x00, 0xF3, 0x48, 0x0F, 0x2C, 0xC0 } },
+					{ cleanupArrays + 0x1CA, { 0x8B, 0xBC, 0x24, 0xA8, 0x00, 0x00, 0x00, 0x49, 0x8D, 0x9E, 0x80, 0xBE, 0x00, 0x00 } } });
+			if (!arraysMatch || !RELEX::Validate(cleanupStructs, prologue))
+				return false;
+
 			if (RELEX::IsRuntimeOG())
-				RELEX::DetourJump(REL::Relocation(REL::ID{ 1068525 }).address(), (uintptr_t)&ProcessCleanup<RE::BSScript::Array>);
+				RELEX::DetourJump(cleanupArrays, (uintptr_t)&ProcessCleanup<RE::BSScript::Array>);
 			else
 			{
-				auto off = REL::Relocation(REL::ID{ 2315239 }).address();
+				auto off = cleanupArrays;
 
 				// lea rdx, qword ptr ds : [r12 - 0x10]
 				// lea r8, qword ptr ds : [r12 - 0x18]
@@ -90,7 +103,7 @@ namespace Addictol
 				RELEX::DetourCall(off, (uintptr_t)&ProcessCleanup<RE::BSScript::Array>);
 			}
 
-			RELEX::DetourJump(REL::Relocation(REL::ID{ 1466234, 2315349 }).address(), (uintptr_t)&ProcessCleanup<RE::BSScript::Struct>);
+			return RELEX::DetourJump(cleanupStructs, (uintptr_t)&ProcessCleanup<RE::BSScript::Struct>) != 0;
 		}
 	}
 
@@ -111,8 +124,8 @@ namespace Addictol
 
 	bool ModulePapyrusGC::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
-		if (a_msg && a_msg->type == F4SE::MessagingInterface::kPostLoad)
-			papyrusGCDetail::Install();
+		if (a_msg && a_msg->type == F4SE::MessagingInterface::kPostLoad && !papyrusGCDetail::Install())
+			return SkipMismatch("the script garbage collector"sv);
 
 		return true;
 	}

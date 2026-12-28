@@ -47,6 +47,8 @@ namespace Addictol
 		// Declare a deliberate no-op: return false from DoQuery/DoInstall right after, and the
 		// manager reports it as skipped rather than a failure.
 		void Skip(std::string_view a_reason) const noexcept;
+		// Skips because the game code at a_site is not what the module patches; always false.
+		[[nodiscard]] bool SkipMismatch(std::string_view a_site) const noexcept;
 		void ClearSkip() const noexcept;
 		[[nodiscard]] bool WasSkipped() const noexcept { return skipped; }
 		[[nodiscard]] std::string_view GetSkipReason() const noexcept { return skipReason; }

@@ -113,6 +113,16 @@ namespace Addictol
 		const auto allocSite = RE::ID::BSSmallBlockAllocatorUtil::UserPoolBase::BaseAllocate.address();
 		const auto deallocSite = RE::ID::BSSmallBlockAllocatorUtil::UserPoolBase::BaseDeallocate.address();
 
+		const bool matches = RELEX::IsRuntimeOG() ?
+			RELEX::ValidateAll({
+				{ allocSite, { 0x48, 0x8D, 0x51, 0x08, 0x48, 0x8B, 0x49, 0x28, 0x41, 0xB0, 0x01, 0xE9 } },
+				{ deallocSite, { 0x4C, 0x8B, 0xC2, 0x48, 0x8B, 0xD1, 0x48, 0x8B, 0x49, 0x28, 0xE9 } } }) :
+			RELEX::ValidateAll({
+				{ allocSite, { 0x48, 0x8D, 0x51, 0x08, 0x41, 0xB0, 0x01, 0x48, 0x8B, 0x49, 0x28, 0xE9 } },
+				{ deallocSite, { 0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x48, 0x89, 0x7C, 0x24, 0x20 } } });
+		if (!matches)
+			return SkipMismatch("the small block pools"sv);
+
 		// Visper ships here because it works perfectly; the selected heap routes this traffic through VMM instead so the allocator profiler can see it.
 		const auto install = [allocSite, deallocSite]<typename Heap>() {
 			return InstallSelectedProfiledHeap<Heap, HeapProfileSite::SmallBlock>([allocSite, deallocSite]<class Selected>() {

@@ -66,7 +66,6 @@ namespace Addictol
 	extern BoolSetting bFixesCombatMusic;
 	extern BoolSetting bFixesWorkbenchSound;
 	extern BoolSetting bFixesActorCauseSaveBloat;
-	extern BoolSetting bFixesAnimSignedCrash;
 	extern BoolSetting bFixesBethesdaNetCrash;
 	extern BoolSetting bFixesUtilityShader;
 	extern BoolSetting bFixesPipBoyCursorConstraints;

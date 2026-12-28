@@ -47,6 +47,13 @@ namespace Addictol
 
 		auto& trampoline = REL::GetTrampoline();
 
+		if (!RELEX::ValidateAll({
+			{ Target.address() + 0xD, { 0x48, 0x8B, 0x89, 0x00, 0x01, 0x00, 0x00 } },     // mov rcx, [rcx+100h]
+			{ Target.address() + 0x91, { 0x48, 0x8B, 0x8F, 0x00, 0x01, 0x00, 0x00 } } }) ||  // mov rcx, [rdi+100h]
+			!RELEX::IsCallTo(Target.address() + 0x14, RE::ID::ExtraDataList::GetEncounterZone.address()) ||
+			!RELEX::IsCallTo(Target.address() + 0x98, RE::ID::ExtraDataList::GetLocation.address()))
+			return SkipMismatch("the encounter zone lookup"sv);
+
 		RELEX::WriteSafe(Target.address() + 0xE, { 0x8D }); // mov -> lea
 		tesObjectREFRGetEncounterZoneDetail::GetEncounterZone<RE::BGSEncounterZone>::func = trampoline.write_call<5>(Target.address() + 0x14, tesObjectREFRGetEncounterZoneDetail::GetEncounterZone<RE::BGSEncounterZone>::thunk);
 

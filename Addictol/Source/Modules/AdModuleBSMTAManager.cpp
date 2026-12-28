@@ -121,10 +121,18 @@ namespace Addictol
 		auto& trampoline = REL::GetTrampoline();
 
 		const auto target = RE::ID::BSMTAManager::RegisterObjects;
+		const auto submit = REL::Relocation(RE::ID::BSMTAManager::EndAccumulation, REL::Offset{ 0x8E, 0x9F }).address();
+
+		const bool registerMatches = RELEX::Validate(target.address(),
+			{ 0x48, 0x89, 0x5C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x41, 0x56, 0x48, 0x83, 0xEC, 0x20 },
+			{ 0x40, 0x53, 0x41, 0x54, 0x41, 0x55, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x28 });
+		if (!registerMatches || !RELEX::IsCallTo(submit, RE::ID::BSJobs::JobList::Submit.address()))
+			return SkipMismatch("the object registration"sv);
+
 		REL::WriteSafeFill(target.address(), REL::INT3, REL::Offset{ 0xC5, 0x14A }.offset());
 		RELEX::DetourJump(target.address(), reinterpret_cast<std::uintptr_t>(bsMTAManagerDetail::RegisterObjects));
 
-		bsMTAManagerDetail::Submit::func = trampoline.write_call<5>(REL::Relocation(RE::ID::BSMTAManager::EndAccumulation, REL::Offset{ 0x8E, 0x9F }).address(), bsMTAManagerDetail::Submit::thunk);
+		bsMTAManagerDetail::Submit::func = trampoline.write_call<5>(submit, bsMTAManagerDetail::Submit::thunk);
 
 		return true;
 	}

@@ -16,7 +16,14 @@ namespace Addictol
 			// NG/AE
 
 			// Removing all checks that block the load for tints by 0x0 plugin and the IsChargenPresent flag.
-			auto Target = REL::ID(2207355).address();
+			auto Target = RE::ID::TESNPC::Load.address();
+			const auto freeTints = RE::ID::TESNPC::FreeTintingData.address() + 0xF3;
+			if (!RELEX::ValidateAll({
+				{ Target + 0x654, { 0x41, 0x8B, 0x47, 0x70, 0xC1, 0xE8, 0x02, 0xA8, 0x01, 0x75, 0x2A } },
+				{ Target + 0x89B, { 0x41, 0x8B, 0x47, 0x70, 0xC1, 0xE8, 0x02, 0xA8, 0x01, 0x75, 0x2A } },
+				{ freeTints, { 0x8B, 0x4E, 0x70, 0xC1, 0xE9, 0x02, 0xF6, 0xC1, 0x01 } } }))
+				return SkipMismatch("the tint loading"sv);
+
 			RELEX::WriteSafeNop(Target + 0x654, 0x35);
 			RELEX::WriteSafeNop(Target + 0x89B, 0x35);
 
@@ -28,14 +35,21 @@ namespace Addictol
 			//	RELEX::WriteSafeNop(REL::ID(2192358).address() + 0x47, 0x3B);
 
 			// Skipping the entire section, can't delete the pointer, otherwise will go back to where started.
-			RELEX::WriteSafe(RE::ID::TESNPC::FreeTintingData.address() + 0xF3, { 0xE9, 0x7D, 0x00, 0x00, 0x00, 0x90 });
+			RELEX::WriteSafe(freeTints, { 0xE9, 0x7D, 0x00, 0x00, 0x00, 0x90 });
 		}
 		else
 		{
 			// OG
 
 			// Removing all checks that block the load for tints by 0x0 plugin and the IsChargenPresent flag.
-			auto Target = REL::ID(588473).address();		
+			auto Target = RE::ID::TESNPC::Load.address();		
+			const auto freeTints = RE::ID::TESNPC::FreeTintingData.address() + 0xF9;
+			if (!RELEX::ValidateAll({
+				{ Target + 0x63D, { 0x41, 0x8B, 0x47, 0x70, 0xC1, 0xE8, 0x02, 0xA8, 0x01, 0x75, 0x2A } },
+				{ Target + 0x850, { 0x41, 0x8B, 0x47, 0x70, 0xC1, 0xE8, 0x02, 0xA8, 0x01, 0x75, 0x2A } },
+				{ freeTints, { 0x8B, 0x4F, 0x70, 0xC1, 0xE9, 0x02, 0xF6, 0xC1, 0x01 } } }))
+				return SkipMismatch("the tint loading"sv);
+
 			RELEX::WriteSafeNop(Target + 0x63D, 0x35);
 			RELEX::WriteSafeNop(Target + 0x850, 0x35);
 
@@ -45,7 +59,7 @@ namespace Addictol
 			//RELEX::WriteSafeNop(REL::ID(1444263).address() + 0x54, 0x19);
 
 			// Skipping the entire section, can't delete the pointer, otherwise will go back to where started.
-			RELEX::WriteSafe(RE::ID::TESNPC::FreeTintingData.address() + 0xF9, { 0xE9, 0x9C, 0x00, 0x00, 0x00, 0x90 });
+			RELEX::WriteSafe(freeTints, { 0xE9, 0x9C, 0x00, 0x00, 0x00, 0x90 });
 		}
 
 		return true;

@@ -58,10 +58,7 @@ namespace Addictol
 				RELEX::Validate(site, { 0x8B, 0x50, 0x14, 0x48, 0x8D, 0x4D, 0xF7 }) :	// mov edx, [rax+14h]; lea rcx, [rbp-9]
 				RELEX::Validate(site, { 0x8B, 0x50, 0x14 });							// mov edx, [rax+14h]
 			if (!vanilla || !RELEX::IsCallTo(site + callOffset, setNumericID))
-			{
-				Skip("a SaveInitialData location read does not match; unsupported runtime or another plugin patched it"sv);
-				return false;
-			}
+				return SkipMismatch("a SaveInitialData location read"sv);
 		}
 
 		for (const auto site : sites)

@@ -66,10 +66,7 @@ namespace Addictol
 			RELEX::TryDetourJump(target, hook, { 0x44, 0x88, 0x4C, 0x24, 0x20, 0x66, 0x44, 0x89, 0x44, 0x24, 0x18 }) :
 			RELEX::TryDetourJump(target, hook, { 0x48, 0x89, 0x5C, 0x24, 0x10, 0x44, 0x88, 0x4C, 0x24, 0x20 });
 		if (!original)
-		{
-			Skip("AddLeveledObject prologue does not match; unsupported runtime or another plugin owns it"sv);
-			return false;
-		}
+			return SkipMismatch("the AddLeveledObject prologue"sv);
 		s_originalAddLeveledObject = reinterpret_cast<AddLeveledObjectFn>(original);
 
 		return true;

@@ -425,19 +425,13 @@ float4 PSMain(Interpolants a_in) : SV_Target
 				RELEX::Validate(join, { 0x89, 0x35 }) && RELEX::Validate(join + 6, { 0x84, 0xC0, 0x74, 0x9F });  // mov [flag], esi; test al, al; jz
 
 		if (!admissionValid)
-		{
-			Skip("AssignUsedTexture bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("AssignUsedTexture"sv);
 
 		const auto createTarget = REL::Relocation<uintptr_t>{ RE::ID::BSGraphics::Renderer::CreateTextureArrayEmpty }.address();
 		const auto addTarget = REL::Relocation<uintptr_t>{ RE::ID::BSGraphics::Renderer::AddTextureToArray }.address();
 		if (!RELEX::IsCallTo(createCall, createTarget) || !RELEX::IsCallTo(addCall, addTarget) ||
 			!RELEX::Validate(arrayTest, { 0x48, 0x83, 0x3D }) || !RELEX::Validate(arrayTest + 7, { 0x00 }))  // cmp [array], 0
-		{
-			Skip("CopyPendingTexturesToArray bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("CopyPendingTexturesToArray"sv);
 
 		// Too late once a cube has already chosen the array's format for this session.
 		const auto arraySlot = arrayTest + 8 + static_cast<intptr_t>(*reinterpret_cast<const int32_t*>(arrayTest + 3));

@@ -66,10 +66,7 @@ namespace Addictol
 		const auto original = RELEX::TryDetourJump(s_release, reinterpret_cast<uintptr_t>(&HKRelease),
 			{ 0x40, 0x56, 0x48, 0x83, 0xEC, 0x40, 0x48, 0x83, 0x39, 0x00, 0x48, 0x8B, 0xF1 });
 		if (!original)
-		{
-			Skip("BSStringPool Entry Release prologue does not match; unsupported runtime or another plugin owns it"sv);
-			return false;
-		}
+			return SkipMismatch("the BSStringPool Entry Release prologue"sv);
 		s_originalRelease = reinterpret_cast<ReleaseFn>(original);
 
 		return true;

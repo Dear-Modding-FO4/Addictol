@@ -58,7 +58,11 @@ namespace Addictol
 		if (a_msg) return false;
 		// called .221: rva+E3B5D0 - begin, rva+E4BD60 - after (moving bullet)
 		detail::Projectile::_Move = (decltype(detail::Projectile::Move)*)REL::Relocation{ RE::ID::Projectile::Move }.get();
-		return RELEX::DetourCall(REL::Relocation{ RE::ID::MissileProjectile::UpdateImpl, REL::Offset{ 0x975, 0xCD9 } }.address(),
+		const auto site = REL::Relocation{ RE::ID::MissileProjectile::UpdateImpl, REL::Offset{ 0x975, 0xCD9 } }.address();
+		if (!RELEX::IsCallTo(site, reinterpret_cast<uintptr_t>(detail::Projectile::_Move)))
+			return SkipMismatch("the missile update"sv);
+
+		return RELEX::DetourCall(site,
 			reinterpret_cast<uintptr_t>(&detail::Projectile::Move)) != 0;
 	}
 }

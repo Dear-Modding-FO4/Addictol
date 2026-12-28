@@ -110,6 +110,10 @@ bool ModuleUnalignedLoad::DoInstall([[maybe_unused]] F4SE::MessagingInterface::M
 {
 	const auto target = REL::Relocation<uintptr_t>{ REL::ID{ 44611, 2277131 }, REL::Offset{ 0x174, 0x192 } }.address();
 
+	// mov r8d, 8
+	if (!RELEX::Validate(target - 2, { 0x41, 0xB8, 0x08, 0x00, 0x00, 0x00 }))
+		return SkipMismatch("the vertex buffer writes"sv);
+
 	if (RELEX::IsRuntimeOG())
 	{
 		// CreateCommandBuffer (not needed in NG/AE)
@@ -190,7 +194,8 @@ check from `DoQuery()`.
 ## Patching safely
 
 **Disable yourself, do not crash.** If a patch cannot apply safely, return `false` from `DoQuery()`
-and log why with `Skip`. Terminate the process only when quitting is the feature or the user chose it.
+and log why with `Skip`, or `SkipMismatch` for wrong bytes. Terminate the process only when quitting
+is the feature or the user chose it.
 
 **Verify before you write.** Check expected bytes with `RELEX::Validate`, or hook through
 `TryDetourJump` / `TryDetourCall`, which only patch on a match. Older modules that skip this are

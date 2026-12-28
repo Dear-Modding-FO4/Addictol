@@ -549,6 +549,81 @@ namespace Addictol
 		}
 
 		std::atomic_bool extendedMode{ true };
+
+		enum class HandleSite : uint8_t
+		{
+			kActiveBit,
+			kIndexBit,
+			kMaxCount
+		};
+
+		// Functions with an inlined CreateHandle; an offset of 0 is unused.
+		struct HandleFunction
+		{
+			REL::VariantID id;
+			std::array<uint16_t, 3> activeBits;
+			std::array<uint16_t, 4> indexBits;
+			uint16_t maxCount;
+		};
+
+		constexpr std::array s_handleFunctions{
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle, { 0x2A, 0x6D, 0x137 }, { 0x3A, 0x7C, 0x133 }, 0xC5 },
+			HandleFunction{ RE::ID::ProcessLists::NullOutActorInCrimeList, { 0x1C8, 0x210, 0x2B5 }, { 0x10B, 0x1DA, 0x21F, 0x2B1 }, 0x26F },
+			HandleFunction{ REL::VariantID{ 0, 2232227 }, { 0x2B, 0x71, 0x113 }, { 0x3C, 0x80, 0x10F }, 0xCF },
+			HandleFunction{ REL::VariantID{ 0, 2232134 }, { 0x194, 0x1D7, 0x278 }, { 0x1A3, 0x1E6, 0x274, 0x375 }, 0x233 },
+			HandleFunction{ RE::ID::Main::CreatePlayerCharacter, { 0xFA, 0x13B, 0x1D6 }, { 0x101, 0x142, 0x1D2 }, 0x194 },
+			HandleFunction{ RE::ID::TESObjectREFR::CreateReference, { 0xC2, 0x102, 0x199 }, { 0xD0, 0x110, 0x195 }, 0x158 },
+			HandleFunction{ RE::ID::ExtraDataList::RemovePlayerCrimeListExtra, { 0xDC, 0x124, 0x1C9 }, { 0xEE, 0x133, 0x1C5 }, 0x183 },
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Actor, { 0x4C, 0x8E, 0x130 }, { 0x5B, 0x9D, 0x12C }, 0xEC },
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Hazard, { 0x4C, 0x8E, 0x130 }, { 0x5B, 0x9D, 0x12C }, 0xEC },
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Projectile, { 0x4C, 0x8E, 0x130 }, { 0x5B, 0x9D, 0x12C }, 0xEC },
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Explosion, { 0x4C, 0x8E, 0x130 }, { 0x5B, 0x9D, 0x12C }, 0xEC },
+			HandleFunction{ RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::GetHandle, { 0x4C, 0x8E, 0x130 }, { 0x5B, 0x9D, 0x12C }, 0xEC },
+			HandleFunction{ RE::ID::CombatAIFormulas::CalcModifiedOffensiveMult, { 0x9E }, { 0xB5 }, 0 },
+			HandleFunction{ RE::ID::CombatAIFormulas::CalcGroupOffensiveMult, { 0x8C }, { 0xA3 }, 0 },
+		};
+
+		// Stops at the first site for which a_visit returns false.
+		template <class Visit>
+		static bool VisitHandleSites(Visit&& a_visit) noexcept
+		{
+			for (const auto& function : s_handleFunctions)
+			{
+				const auto base = function.id.address();
+				const auto visit = [&](uint16_t a_offset, HandleSite a_kind) { return !a_offset || a_visit(base + a_offset, a_kind); };
+
+				if (!std::ranges::all_of(function.activeBits, [&](uint16_t a_offset) { return visit(a_offset, HandleSite::kActiveBit); }) ||
+					!std::ranges::all_of(function.indexBits, [&](uint16_t a_offset) { return visit(a_offset, HandleSite::kIndexBit); }) ||
+					!visit(function.maxCount, HandleSite::kMaxCount))
+					return false;
+			}
+
+			return true;
+		}
+
+		[[nodiscard]] static bool SitesMatch() noexcept
+		{
+			const auto startUp = RE::ID::Main::StartUp.address();
+			const auto init = startUp + 0x6D1;
+
+			return RELEX::IsCallTo(init, RE::ID::MemoryManager::Allocate.address()) &&
+				RELEX::IsCallTo(startUp + 0x2031, RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::KillSDM.address()) &&
+				RELEX::ValidateAll({
+					{ init + 0x5, { 0x48, 0x85, 0xC0, 0x74, 0x24 } },   // test rax, rax; jz
+					{ init + 0x88, { 0x4C, 0x39, 0x25 } },              // first instruction after the removed table setup
+					{ init + 0xA1, { 0xFF, 0xFF, 0x1F, 0x00 } } }) &&   // last handle index
+				VisitHandleSites([](uintptr_t a_site, HandleSite a_kind) {
+					switch (a_kind)
+					{
+					case HandleSite::kActiveBit:
+						return RELEX::Validate(a_site, { 0x0A });
+					case HandleSite::kIndexBit:
+						return RELEX::Validate(a_site, { 0x0B });
+					default:
+						return RELEX::Validate(a_site, { 0x00, 0x00, 0x20, 0x00 });
+					}
+				});
+		}
 	}
 
 	ModuleRefExtended::ModuleRefExtended() :
@@ -563,7 +638,10 @@ namespace Addictol
 
 	bool ModuleRefExtended::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
-		auto winMain = REL::Relocation(REL::ID(2228907));
+		if (!RefExtendedExtendedDetail::SitesMatch())
+			return SkipMismatch("the reference handle code"sv);
+
+		auto winMain = REL::Relocation(RE::ID::Main::StartUp);
 		auto handleTable = REL::Relocation(REL::ID(4796008));
 		auto createHandle = REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle);
 
@@ -713,94 +791,26 @@ namespace Addictol
 				&RefExtendedExtendedDetail::BSHandleRefObject_Extremly::REF_COUNT_MASK, 4);
 
 			// Fix CreateHandle's
+			using RefExtendedExtendedDetail::HandleSite;
+			using RefExtendedExtendedDetail::VisitHandleSites;
 			auto shift1 = static_cast<uint8_t>(RefExtendedExtendedDetail::BSHandleRefObject_Extremly::ACTIVE_BIT_INDEX);
 			auto shift2 = static_cast<uint8_t>(RefExtendedExtendedDetail::BSHandleRefObject_Extremly::HANDLE_BIT_INDEX);
 
-			auto addr = RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle.address();
-			memcpy((void*)(addr + 0x2A), &shift1, 1);
-			memcpy((void*)(addr + 0x3A), &shift2, 1);							 
-			memcpy((void*)(addr + 0x6D), &shift1, 1);
-			memcpy((void*)(addr + 0x7C), &shift2, 1);
-			memcpy((void*)(addr + 0xC5), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x133), &shift2, 1);
-			memcpy((void*)(addr + 0x137), &shift1, 1);
-
-			addr = REL::ID(2234041).address();
-			memcpy((void*)(addr + 0x10B), &shift2, 1);
-			memcpy((void*)(addr + 0x1C8), &shift1, 1);
-			memcpy((void*)(addr + 0x1DA), &shift2, 1);
-			memcpy((void*)(addr + 0x210), &shift1, 1);
-			memcpy((void*)(addr + 0x21F), &shift2, 1);
-			memcpy((void*)(addr + 0x26F), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x2B1), &shift2, 1);
-			memcpy((void*)(addr + 0x2B5), &shift1, 1);
-
-			addr = REL::ID(2232227).address();
-			memcpy((void*)(addr + 0x2B), &shift1, 1);
-			memcpy((void*)(addr + 0x3C), &shift2, 1);
-			memcpy((void*)(addr + 0x71), &shift1, 1);
-			memcpy((void*)(addr + 0x80), &shift2, 1);
-			memcpy((void*)(addr + 0xCF), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x10F), &shift2, 1);
-			memcpy((void*)(addr + 0x113), &shift1, 1);
-
-			addr = REL::ID(2232134).address();
-			memcpy((void*)(addr + 0x194), &shift1, 1);
-			memcpy((void*)(addr + 0x1A3), &shift2, 1);
-			memcpy((void*)(addr + 0x1D7), &shift1, 1);
-			memcpy((void*)(addr + 0x1E6), &shift2, 1);
-			memcpy((void*)(addr + 0x233), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x274), &shift2, 1);
-			memcpy((void*)(addr + 0x278), &shift1, 1);
-			memcpy((void*)(addr + 0x375), &shift2, 1);
-
-			addr = REL::ID(2229084).address();
-			memcpy((void*)(addr + 0xFA), &shift1, 1);
-			memcpy((void*)(addr + 0x101), &shift2, 1);
-			memcpy((void*)(addr + 0x13B), &shift1, 1);
-			memcpy((void*)(addr + 0x142), &shift2, 1);
-			memcpy((void*)(addr + 0x194), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x1D2), &shift2, 1);
-			memcpy((void*)(addr + 0x1D6), &shift1, 1);
-
-			addr = REL::ID(2200771).address();
-			memcpy((void*)(addr + 0xC2), &shift1, 1);
-			memcpy((void*)(addr + 0xD0), &shift2, 1);
-			memcpy((void*)(addr + 0x102), &shift1, 1);
-			memcpy((void*)(addr + 0x110), &shift2, 1);
-			memcpy((void*)(addr + 0x158), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x195), &shift2, 1);
-			memcpy((void*)(addr + 0x199), &shift1, 1);
-
-			addr = REL::ID(2190460).address();
-			memcpy((void*)(addr + 0xDC), &shift1, 1);
-			memcpy((void*)(addr + 0xEE), &shift2, 1);
-			memcpy((void*)(addr + 0x124), &shift1, 1);
-			memcpy((void*)(addr + 0x133), &shift2, 1);
-			memcpy((void*)(addr + 0x183), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-			memcpy((void*)(addr + 0x1C5), &shift2, 1);
-			memcpy((void*)(addr + 0x1C9), &shift1, 1);
-
-			auto others = { 2188675, 2226228, 2228633, 2236714, 2188676 };
-			for (auto other : others)
-			{
-				addr = REL::ID(other).address();
-				memcpy((void*)(addr + 0x4C), &shift1, 1);
-				memcpy((void*)(addr + 0x5B), &shift2, 1);
-				memcpy((void*)(addr + 0x8E), &shift1, 1);
-				memcpy((void*)(addr + 0x9D), &shift2, 1);
-				memcpy((void*)(addr + 0xEC), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
-				memcpy((void*)(addr + 0x12C), &shift2, 1);
-				memcpy((void*)(addr + 0x130), &shift1, 1);
-			}
-
-			addr = REL::ID(2248131).address();
-			memcpy((void*)(addr + 0x9E), &shift1, 1);
-			memcpy((void*)(addr + 0xB5), &shift2, 1);
-
-			addr = REL::ID(2248134).address();
-			memcpy((void*)(addr + 0x8C), &shift1, 1);
-			memcpy((void*)(addr + 0xA3), &shift2, 1);
+			VisitHandleSites([&](uintptr_t a_site, HandleSite a_kind) {
+				switch (a_kind)
+				{
+				case HandleSite::kActiveBit:
+					memcpy(reinterpret_cast<void*>(a_site), &shift1, 1);
+					break;
+				case HandleSite::kIndexBit:
+					memcpy(reinterpret_cast<void*>(a_site), &shift2, 1);
+					break;
+				case HandleSite::kMaxCount:
+					memcpy(reinterpret_cast<void*>(a_site), &RefExtendedExtendedDetail::BSUntypedPointerHandle_Extended::MAX_HANDLE_COUNT, 4);
+					break;
+				}
+				return true;
+			});
 
 			total += __InstallPatchByPatternMask("FF ? F7 ? FF 03 00 00", 0, -1, 4,
 				&RefExtendedExtendedDetail::BSHandleRefObject_Extremly::REF_COUNT_MASK, 4);

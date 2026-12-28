@@ -11,6 +11,16 @@ namespace Addictol
 	{
 		const auto target = REL::Relocation{ RE::ID::BSGraphics::Utility::ApplySkinningToGeometry, REL::Offset{ 0x174, 0x192 } }.address();
 
+		const auto commandBuffer = RE::ID::BSUtilityShader::CreateCommandBuffer.address();
+		const bool matches = RELEX::Validate(target - 2, { 0x41, 0xB8, 0x08, 0x00, 0x00, 0x00 }) &&  // mov r8d, 8
+			(!RELEX::IsRuntimeOG() || RELEX::ValidateAll({
+				{ commandBuffer + 0x320, { 0x0F, 0x29, 0x94, 0xBD } },
+				{ commandBuffer + 0x339, { 0x0F, 0x29, 0x8C, 0xBD } },
+				{ commandBuffer + 0x341, { 0x44, 0x0F, 0x29, 0x8C, 0xBD } },
+				{ commandBuffer + 0x353, { 0x0F, 0x29, 0x84, 0xBD } } }));
+		if (!matches)
+			return SkipMismatch("the vertex buffer writes"sv);
+
 		if (RELEX::IsRuntimeOG())
 		{
 			// CreateCommandBuffer (not needed in NG/AE)

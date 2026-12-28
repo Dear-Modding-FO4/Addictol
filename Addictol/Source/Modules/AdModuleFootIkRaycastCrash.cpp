@@ -86,10 +86,7 @@ namespace Addictol
 		                              RELEX::Validate(growSite - 4, { 0x41, 0x8D, 0x53, 0x32 });
 
 		if (!initMatches || !growMatches || !RELEX::IsCallTo(initSite, resize) || !RELEX::IsCallTo(growSite, resize))
-		{
-			Skip("the foot IK raycast table resize calls do not match; unsupported runtime or another plugin patched them"sv);
-			return false;
-		}
+			return SkipMismatch("the foot IK raycast table resize calls"sv);
 
 		s_initResize = reinterpret_cast<Resize_t*>(RELEX::DetourCall(initSite, reinterpret_cast<uintptr_t>(&HKInitResize)));
 		s_growResize = reinterpret_cast<Resize_t*>(RELEX::DetourCall(growSite, reinterpret_cast<uintptr_t>(&HKGrowResize)));

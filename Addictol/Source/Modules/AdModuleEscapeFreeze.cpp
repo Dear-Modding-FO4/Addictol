@@ -113,10 +113,7 @@ namespace Addictol
 		const auto target = REL::Relocation<uintptr_t>{ RE::ID::BGSEntryPointPerkEntry::CheckConditionFilters }.address();
 		// mov [rsp+20h], r9; mov [rsp+8], rcx
 		if (!RELEX::Validate(target, { 0x4C, 0x89, 0x4C, 0x24, 0x20, 0x48, 0x89, 0x4C, 0x24, 0x08 }))
-		{
-			Skip("BGSEntryPointPerkEntry::CheckConditionFilters bytes do not match; unsupported runtime or another plugin owns the entry"sv);
-			return false;
-		}
+			return SkipMismatch("BGSEntryPointPerkEntry::CheckConditionFilters"sv);
 
 		CheckConditionFilters::func = RELEX::DetourClassJump(target, &CheckConditionFilters::thunk);
 		if (!CheckConditionFilters::func.address())

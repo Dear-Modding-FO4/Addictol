@@ -556,7 +556,7 @@ namespace Addictol
 					}
 				};
 				
-				auto target = REL::Relocation(REL::ID(2269319), 0x296).address();
+				auto target = REL::Relocation(RE::ID::BSResource::SDirectory2::ReplicateDirTo, 0x296).address();
 				RELEX::XbyakJump<ReplicateDirToPatch_NG_AE>(target, target, (uintptr_t)&InsertReplicatedGeneralID);
 			}
 			else
@@ -591,7 +591,7 @@ namespace Addictol
 					}
 				};
 
-				auto target = REL::Relocation(REL::ID(338420), 0x2FD).address();
+				auto target = REL::Relocation(RE::ID::BSResource::SDirectory2::ReplicateDirTo, 0x2FD).address();
 				RELEX::XbyakJump<ReplicateDirToPatch_OG>(target, target, (uintptr_t)&InsertReplicatedGeneralID);
 			}
 		}
@@ -615,7 +615,7 @@ namespace Addictol
 				}
 			};
 
-			RELEX::XbyakJump<BSScaleformImageLoader>(REL::Relocation{ REL::ID{ 119731, 2287494 }, REL::Offset{ 0xBC, 0x6B }}.address(),
+			RELEX::XbyakJump<BSScaleformImageLoader>(REL::Relocation{ RE::ID::BSScaleformExternalTexture::SetTexture, REL::Offset{ 0xBC, 0x6B }}.address(),
 				REL::ID{ 142311, 2295283 }.address());
 		}
 	}
@@ -628,7 +628,7 @@ namespace Addictol
 		{
 			if (!RELEX::IsRuntimeOG())
 			{
-				auto id1 = REL::ID(2275558);
+				auto id1 = RE::ID::BSTextureStreamer::Manager::ProcessEvent;
 
 				if (s_ArchiveArchitecture == ArchiveMode::kOldArchitecture)
 				{
@@ -682,7 +682,7 @@ namespace Addictol
 			else
 			{
 				// movzx r9d, r12b -> mov r9d, r12d; nop;
-				RELEX::WriteSafe(REL::Relocation{ REL::ID(1388147), REL::Offset{ 0x406 } }.get(),
+				RELEX::WriteSafe(REL::Relocation{ RE::ID::BSTextureStreamer::Manager::ProcessEvent, REL::Offset{ 0x406 } }.get(),
 					{ 0x45, 0x8B, 0xCC, 0x90 });
 
 				struct AddDataFilePatch_OG : RELEX::Stub
@@ -868,7 +868,7 @@ namespace Addictol
 						}
 					};
 
-					auto target = REL::Relocation{ REL::ID(2275558), REL::Offset{ 0x2AB } }.get();
+					auto target = REL::Relocation{ RE::ID::BSTextureStreamer::Manager::ProcessEvent, REL::Offset{ 0x2AB } }.get();
 					RELEX::XbyakJump<ProcessEventPatch_AE>(target, target, (uintptr_t)&PushTexturesArchiveIndex);
 				}
 				else if
@@ -898,7 +898,7 @@ namespace Addictol
 						}
 					};
 					
-					auto target = REL::Relocation{ REL::ID(2275558), REL::Offset{ 0x2BB } }.get();
+					auto target = REL::Relocation{ RE::ID::BSTextureStreamer::Manager::ProcessEvent, REL::Offset{ 0x2BB } }.get();
 					RELEX::XbyakJump<ProcessEventPatch_NG>(target, target, (uintptr_t)&PushTexturesArchiveIndex);
 				}
 				else
@@ -927,7 +927,7 @@ namespace Addictol
 					};
 
 
-					auto target = REL::Relocation{ REL::ID(1388147), REL::Offset{ 0x255 } }.get();
+					auto target = REL::Relocation{ RE::ID::BSTextureStreamer::Manager::ProcessEvent, REL::Offset{ 0x255 } }.get();
 					RELEX::XbyakJump<ProcessEventPatch_OG>(target, target, (uintptr_t)&PushTexturesArchiveIndex);
 				}
 				////////////////////////////////////////////////
@@ -1054,7 +1054,7 @@ namespace Addictol
 						}
 					};
 
-					auto target = REL::Relocation{ REL::ID(1296411), REL::Offset{ 0x62 } }.get();
+					auto target = REL::Relocation{ RE::ID::BSTextureStreamer::Manager::DecompressStreamedLoad, REL::Offset{ 0x62 } }.get();
 					RELEX::XbyakJump<DecompressStreamedLoadPatch_OG>(target, target,
 						(s_ArchiveArchitecture == ArchiveMode::kOldArchitecture) ?
 						(uintptr_t)&FindArchiveIndexByTextureRequest :
@@ -1263,6 +1263,86 @@ namespace Addictol
 		}
 	}
 
+	namespace archiveLimitsDetail
+	{
+		[[nodiscard]] static bool SitesMatch() noexcept
+		{
+			namespace Index = RE::ID::BSResource::Archive2::Index;
+			namespace Directory = RE::ID::BSResource::SDirectory2;
+			namespace Streamer = RE::ID::BSTextureStreamer::Manager;
+
+			const auto addDataFile = Index::AddDataFile.address();
+			const auto addDataFromReader = Index::AddDataFromReader.address();
+			const auto retrieve = Directory::Retrieve_Stream.address();
+			const auto retrieveAsync = Directory::Retrieve_AsyncStream.address();
+			const auto replicate = Directory::ReplicateDirTo.address();
+			const auto processEvent = Streamer::ProcessEvent.address();
+			const auto startStreaming = Streamer::StartStreamingChunks.address();
+			const auto threadProc = Streamer::ThreadProc.address();
+			const auto loadChunks = Streamer::LoadChunks.address();
+			const auto createTexture = RE::ID::BSGraphics::Renderer::CreateStreamingTexture.address();
+			const auto createDDS = RE::ID::BSGraphics::CreateStreamingDDSTexture.address();
+			const auto setTexture = REL::Relocation{ RE::ID::BSScaleformExternalTexture::SetTexture, REL::Offset{ 0xBC, 0x6B } }.address();
+
+			if (!RELEX::IsJumpTo(setTexture, REL::ID{ 142311, 2295283 }.address()) ||
+				!RELEX::ValidateAll({
+					{ addDataFile, { 0x48, 0x89, 0x5C, 0x24, 0x10, 0x48, 0x89, 0x6C, 0x24, 0x18, 0x56, 0x57, 0x41, 0x56 } },
+					{ createTexture + 0x8B, { 0x48, 0x8B, 0x4C, 0x24, 0x30, 0x0F, 0xB6, 0x51, 0x3C, 0x66, 0x89, 0x50 } } }))
+				return false;
+
+			if (RELEX::IsRuntimeOG())
+				return RELEX::ValidateAll({
+					{ addDataFromReader + 0x207, { 0x40, 0x88, 0x7C, 0x24, 0x4C } },
+					{ retrieve + 0xB5, { 0x0F, 0xB6, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+					{ retrieve + 0xD6, { 0x48, 0x8B, 0x54, 0xC1, 0x30 } },
+					{ retrieve + 0x13F, { 0x0F, 0xB6, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+					{ retrieveAsync + 0x8C, { 0x0F, 0xB6, 0x86, 0x54, 0x01, 0x00, 0x00 } },
+					{ retrieveAsync + 0xB5, { 0x48, 0x8B, 0x94, 0xC1, 0x30, 0x08, 0x00, 0x00 } },
+					{ replicate + 0x2FD, { 0x89, 0x5F, 0x08, 0x89, 0x5D, 0xB8 } },
+					{ processEvent + 0x255, { 0x44, 0x88, 0x64, 0x24, 0x5C } },
+					{ processEvent + 0x406, { 0x45, 0x0F, 0xB6, 0xCC } },
+					{ REL::ID(1004193).address() + 0x27, { 0x8B, 0x46, 0x08, 0x48, 0x8D, 0x14, 0x7F, 0x89, 0x44, 0x93, 0x40 } },
+					{ startStreaming + 0x3D, { 0x41, 0x0F, 0xB6, 0x56, 0x0C } },
+					{ Streamer::DecompressStreamedLoad.address() + 0x62, { 0x41, 0x0F, 0xB6, 0x4F, 0x0C } },
+					{ createDDS + 0xA5, { 0x66, 0x41, 0x89, 0x46, 0x12 } },
+					{ threadProc + 0x48F, { 0x41, 0x0F, 0xB6, 0x4E, 0x0C } },
+					{ loadChunks + 0x27, { 0x0F, 0xB6, 0x5A, 0x0C, 0x0F, 0xB6, 0x7A, 0x0D } } });
+
+			if (!RELEX::ValidateAll({
+				{ retrieve + 0xC8, { 0x48, 0x8B, 0x54, 0xC1, 0x30 } },
+				{ retrieveAsync + 0xAD, { 0x48, 0x8B, 0x94, 0xC1, 0x30 } },
+				{ replicate + 0x296, { 0x89, 0x5F, 0x08, 0x89, 0x0F } },
+				{ processEvent + 0x3B2, { 0x8B, 0x46, 0x28, 0x4B, 0x8D, 0x0C, 0x7F, 0x48, 0x8D, 0x14, 0x8D } },
+				{ createDDS + 0x95, { 0x66, 0x41, 0x89, 0x46, 0x12 } } }))
+				return false;
+
+			if (s_ArchiveArchitecture == ArchiveMode::k1kAvailableArchitecture)
+				return RELEX::ValidateAll({
+					{ addDataFromReader + 0x14F, { 0x66, 0x44, 0x89, 0x64, 0x24, 0x4C } },
+					{ retrieve + 0xB5, { 0x0F, 0xB7, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+					{ retrieve + 0x12F, { 0x0F, 0xB7, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+					{ retrieveAsync + 0x8C, { 0x0F, 0xB7, 0x87, 0x54, 0x01, 0x00, 0x00 } },
+					{ processEvent + 0x2AB, { 0x66, 0x44, 0x89, 0x6C, 0x24, 0x6C } },
+					{ startStreaming + 0x3D, { 0x45, 0x0F, 0xB7, 0x46, 0x0C } },
+					{ threadProc + 0x9AD, { 0x45, 0x0F, 0xB7, 0x45, 0x0C } },
+					{ threadProc + 0x10CB, { 0x45, 0x0F, 0xB7, 0x45, 0x0C } },
+					{ loadChunks + 0x32, { 0x0F, 0xB7, 0x5A, 0x0C, 0x0F, 0xB6, 0x7A, 0x0E } } });
+
+			// Older AE loads the async archive index from rdi, NG from rsi.
+			return RELEX::ValidateAll({
+				{ addDataFromReader + 0xF5, { 0x44, 0x88, 0x64, 0x24, 0x3C } },
+				{ retrieve + 0xB5, { 0x0F, 0xB6, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+				{ retrieve + 0x12F, { 0x0F, 0xB6, 0x85, 0x54, 0x01, 0x00, 0x00 } },
+				{ retrieveAsync + 0x8C, { 0x0F, 0xB6, RELEX::IsRuntimeNG() ? uint8_t{ 0x86 } : uint8_t{ 0x87 }, 0x54, 0x01, 0x00, 0x00 } },
+				{ processEvent + 0x2BB, { 0x44, 0x88, 0x6C, 0x24, 0x3C } },
+				{ processEvent + 0x33A, { 0x45, 0x0F, 0xB6, 0xFD } },
+				{ startStreaming + 0x3D, { 0x45, 0x0F, 0xB6, 0x46, 0x0C } },
+				{ threadProc + 0x9AD, { 0x45, 0x0F, 0xB6, 0x45, 0x0C } },
+				{ threadProc + 0x10CB, { 0x45, 0x0F, 0xB6, 0x45, 0x0C } },
+				{ loadChunks + 0x32, { 0x0F, 0xB6, 0x5A, 0x0C, 0x0F, 0xB6, 0x7A, 0x0D } } });
+		}
+	}
+
 	ModuleArchiveLimits::ModuleArchiveLimits() :
 		Module("Archive Limits", &bPatchesArchiveLimits)
 	{
@@ -1273,6 +1353,9 @@ namespace Addictol
 	{
 		if (REX::FModule::GetExecutingModule().GetFileVersion() >= F4SE::RUNTIME_1_11_240)
 			s_ArchiveArchitecture = ArchiveMode::k1kAvailableArchitecture;
+
+		if (!archiveLimitsDetail::SitesMatch())
+			return SkipMismatch("the archive code"sv);
 
 		Archive2::Hook_Init();
 		SDirectory2::Hook_Init();

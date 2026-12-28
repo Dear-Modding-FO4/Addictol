@@ -103,7 +103,6 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleViewmodelShading.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleActorCauseSaveBloat.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleActorIsHostileToActor.cpp" />
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleAnimSignedCrash.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleBethesdaNetCrash.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleArchiveLimits.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleArchiveStreamClose.cpp" />
@@ -293,7 +292,6 @@
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleViewmodelShading.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleActorCauseSaveBloat.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleActorIsHostileToActor.h" />
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleAnimSignedCrash.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleBethesdaNetCrash.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleArchiveLimits.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleArchiveStreamClose.h" />

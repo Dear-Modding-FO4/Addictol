@@ -6,6 +6,11 @@
 - Encounter Zone Reset: Fixed interiors such as Super Duper Mart respawning enemies but not loot, locks or traps; an interior now resets once it has been left alone for the full respawn time, even if you passed by outside.
 - Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
 - Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
+- Warn To Leave Crash now also covers characters who walk up and wait to talk to you.
+- Skinned Decal Crash now also covers decal cleanup running while new hits land.
+- Removed the "Anim Signed Crash" module; the game already rejects the event IDs it guarded against.
+- Reference Handle Limit Warning: running out of handles returns an empty handle again instead of a leftover one.
+- Over 30 older modules now check the game code before patching and log why they skip when it does not match.
 - Added the optional Weapon Light Fix for Fallout 4 1.11.240 to keep weapon lights attached after throwing a grenade or placing a mine.
 
 ## 1.9.0

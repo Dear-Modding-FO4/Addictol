@@ -28,7 +28,12 @@ namespace Addictol
 
 	bool ModuleProfile::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
-		RELEX::DetourCall(REL::Relocation{ RE::ID::Main::StartUp, REL::Offset{ 0x3BE, 0x4A7, 0x538 } }.get(), 
+		// The replaced call goes to a stub that only returns false: xor al, al; ret
+		const auto site = REL::Relocation{ RE::ID::Main::StartUp, REL::Offset{ 0x3BE, 0x4A7, 0x538 } }.get();
+		if (!RELEX::Validate(site, { 0xE8 }) || !RELEX::Validate(RELEX::ResolveRip(site + 1), { 0x32, 0xC0, 0xC3 }))
+			return SkipMismatch("the startup"sv);
+
+		RELEX::DetourCall(site, 
 			(uintptr_t)&hk_nullsub_C30008);
 
 		return true;

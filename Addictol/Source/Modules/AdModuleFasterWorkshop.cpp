@@ -371,6 +371,19 @@ namespace Addictol
 			REL::Relocation HookCheckForValidChildrenTarget{ RE::ID::Workshop::WorkshopMenuNode::BuildChildNodes, REL::Offset{ 0x51, 0x4F } };
 			REL::Relocation HookIconLoadLagTarget{ RE::ID::WorkshopMenu::ProcessMessage, REL::Offset{ 0x3A5, 0x39F, 0x3A0 } };
 
+			const auto childrenSite = HookCheckForValidChildrenTarget.address();
+			const auto iconSite = HookIconLoadLagTarget.address();
+			const bool matches = RELEX::IsCallTo(childrenSite, RE::ID::Workshop::WorkshopMenuNode::CheckForValidChildren.address()) &&
+				(RELEX::IsRuntimeOG() ?
+					RELEX::ValidateAll({
+						{ fasterWorkshopDetail::LeafNodeTargetOG(), { 0x48, 0x3B, 0xDF, 0x74, 0x1E, 0x48, 0x8B, 0x13, 0x48, 0x85, 0xD2 } },
+						{ iconSite, { 0x41, 0xB4, 0x01 } } }) :  // mov r12b, 1
+					RELEX::ValidateAll({
+						{ RE::ID::Workshop::WorkshopMenuNode::AddRecipesForFilter.address(), { 0x4C, 0x8B, 0xDC, 0x41, 0x57, 0x48, 0x83, 0xEC, 0x60 } },
+						{ iconSite, { 0xB3, 0x01 } } }));  // mov bl, 1
+			if (!matches)
+				return SkipMismatch("the workshop menu"sv);
+
 			// Workshop Lag Fix
 			RELEX::DetourCall(HookCheckForValidChildrenTarget.address(), (uintptr_t)&fasterWorkshopDetail::CachedCheckForValidChildren);
 

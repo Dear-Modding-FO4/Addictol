@@ -79,10 +79,7 @@ namespace Addictol
 		}
 
 		if (!valid)
-		{
-			Skip("streamer GetEntry bytes do not match; unsupported runtime or another plugin owns the site"sv);
-			return false;
-		}
+			return SkipMismatch("the streamer GetEntry"sv);
 
 		NullCursorGuard guard{ og, loop + 7, exit };
 		guard.ready();

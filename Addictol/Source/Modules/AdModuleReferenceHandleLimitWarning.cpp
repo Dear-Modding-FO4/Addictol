@@ -1,6 +1,7 @@
 #include <Modules/AdModuleReferenceHandleLimitWarning.h>
 #include <Core/AdUtils.h>
 #include <Core/AdGameUtils.h>
+#include <Core/AdXbyak.h>
 
 #include <RE/C/ConsoleLog.h>
 #include <RE/B/BSSpinLock.h>
@@ -99,6 +100,16 @@ namespace Addictol
 		}
 	}
 
+	// The call replaces the store that nulls the returned handle, so repeat it.
+	struct OutOfEntriesPatch : RELEX::Stub
+	{
+		explicit OutOfEntriesPatch(uintptr_t a_report)
+		{
+			mov(dword[RELEX::IsRuntimeOG() ? rdi : rbx], 0);
+			JumpTo(a_report);
+		}
+	};
+
 	ModuleReferenceHandleLimitWarning::ModuleReferenceHandleLimitWarning() :
 		Module("Reference Handle Limit Warning", &bWarningsReferenceHandleLimit
 #if !AD_NOMESSAGE_REFMANAGER
@@ -114,22 +125,26 @@ namespace Addictol
 		if (!a_msg)
 		{
 			// Restore "OUT OF HANDLE ARRAY ENTRIES.  Null handle created for pointer %p." from CK.
+			namespace Handles = RE::ID::BSPointerHandle::BSPointerHandleManagerInterface;
+			const std::array sites{
+				REL::Relocation(Handles::CreateHandle, REL::Offset{ 0xA5 }).address(),
+				REL::Relocation(Handles::CreateHandle_Actor, REL::Offset{ 0xA5, 0xC6 }).address(),
+				REL::Relocation(Handles::CreateHandle_Hazard, REL::Offset{ 0xA5, 0xC6 }).address(),
+				REL::Relocation(Handles::CreateHandle_Projectile, REL::Offset{ 0xA5, 0xC6 }).address(),
+				REL::Relocation(Handles::CreateHandle_Explosion, REL::Offset{ 0xA5, 0xC6 }).address(),
+			};
 
-			// Refr
-			RELEX::DetourCall(REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle,
-				REL::Offset{ 0xA5 }).address(), (uintptr_t)&HandleManager::OutOfEntriesMessage);
-			// Actor
-			RELEX::DetourCall(REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Actor, REL::Offset{ 0xA5, 0xC6 }).address(),
-				(uintptr_t)&HandleManager::OutOfEntriesMessage);
-			// Hazard
-			RELEX::DetourCall(REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Hazard, REL::Offset{ 0xA5, 0xC6 }).address(),
-				(uintptr_t)&HandleManager::OutOfEntriesMessage);
-			// Projectile
-			RELEX::DetourCall(REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Projectile, REL::Offset{ 0xA5, 0xC6 }).address(),
-				(uintptr_t)&HandleManager::OutOfEntriesMessage);
-			// Explosion
-			RELEX::DetourCall(REL::Relocation(RE::ID::BSPointerHandle::BSPointerHandleManagerInterface::CreateHandle_Explosion, REL::Offset{ 0xA5, 0xC6 }).address(),
-				(uintptr_t)&HandleManager::OutOfEntriesMessage);
+			// mov dword ptr [rdi/rbx], 0
+			const auto matches = [](uintptr_t a_site) {
+				return RELEX::Validate(a_site,
+					{ 0xC7, 0x07, 0x00, 0x00, 0x00, 0x00 },
+					{ 0xC7, 0x03, 0x00, 0x00, 0x00, 0x00 });
+			};
+			if (!std::ranges::all_of(sites, matches))
+				return SkipMismatch("the handle creation"sv);
+
+			for (const auto site : sites)
+				RELEX::XbyakCall<OutOfEntriesPatch>(site, reinterpret_cast<uintptr_t>(&HandleManager::OutOfEntriesMessage));
 
 			// Get actual manager
 			HandleManager::singleton = reinterpret_cast<HandleManager*>(REL::VariantID(665313, 2688741, 4796005).address());

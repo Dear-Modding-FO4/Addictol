@@ -31,10 +31,15 @@ namespace Addictol
 		Module("Safe Exit", &bFixesSafeExit)
 	{}
 
-	bool ModuleSafeExit::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
+	bool ModuleSafeExit::DoInstall(F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
 		auto& trampoline = REL::GetTrampoline();
-		trampoline.write_call<5>(REL::Relocation{ RE::ID::WinMain, REL::Offset{ 0x20, 0x20B, 0x20 } }.get(), Shutdown);
+		const auto site = REL::Relocation{ RE::ID::WinMain, REL::Offset{ 0x20, 0x20B, 0x20 } }.get();
+		// The kGameDataReady pass replaces any call, to win over other plugins.
+		if (a_msg ? !RELEX::Validate(site, { 0xE8 }) : !RELEX::IsCallTo(site, RE::ID::Main::Shutdown.address()))
+			return SkipMismatch("the exit path"sv);
+
+		trampoline.write_call<5>(site, Shutdown);
 
 		return true;
 	}

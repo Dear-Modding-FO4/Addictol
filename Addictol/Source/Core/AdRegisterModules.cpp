@@ -59,7 +59,6 @@
 #include <Modules/AdModuleCombatMusic.h>
 #include <Modules/AdModuleWorkbenchSound.h>
 #include <Modules/AdModuleActorCauseSaveBloat.h>
-#include <Modules/AdModuleAnimSignedCrash.h>
 #include <Modules/AdModuleBethesdaNetCrash.h>
 #include <Modules/AdModuleMuzzleFlashLight.h>
 #include <Modules/AdModuleWeaponLightFix.h>
@@ -197,7 +196,6 @@ static auto sModulePapyrusGC						= std::make_shared<Addictol::ModulePapyrusGC>(
 static auto sModuleCombatMusic						= std::make_shared<Addictol::ModuleCombatMusic>();
 static auto sModuleWorkbenchSound					= std::make_shared<Addictol::ModuleWorkbenchSound>();
 static auto sModuleActorCauseSaveBloat				= std::make_shared<Addictol::ModuleActorCauseSaveBloat>();
-static auto sModuleAnimSignedCrash					= std::make_shared<Addictol::ModuleAnimSignedCrash>();
 static auto sModuleBethesdaNetCrash					= std::make_shared<Addictol::ModuleBethesdaNetCrash>();
 static auto sModuleMuzzleFlashLight					= std::make_shared<Addictol::ModuleMuzzleFlashLight>();
 static auto sModuleWeaponLightFix					= std::make_shared<Addictol::ModuleWeaponLightFix>();
@@ -357,7 +355,6 @@ void AdRegisterModules()
 	modules.Register(sModuleCombatMusic);
 	modules.Register(sModuleWorkbenchSound);
 	modules.Register(sModuleActorCauseSaveBloat);
-	modules.Register(sModuleAnimSignedCrash);
 	modules.Register(sModuleBethesdaNetCrash);
 	modules.Register(sModuleMuzzleFlashLight);
 	modules.Register(sModuleWeaponLightFix);

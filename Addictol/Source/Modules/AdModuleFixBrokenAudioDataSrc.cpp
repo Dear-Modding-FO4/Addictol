@@ -37,10 +37,7 @@ namespace Addictol
 		for (const auto& site : sites)
 		{
 			if (!RELEX::Validate(site.compare, site.bytes))
-			{
-				Skip("a trailing chunk size check does not match; unsupported runtime or another plugin patched it"sv);
-				return false;
-			}
+				return SkipMismatch("a trailing chunk size check"sv);
 		}
 
 		// jbe -> jle
