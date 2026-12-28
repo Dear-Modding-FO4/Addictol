@@ -270,7 +270,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesSunShadowFlicker(
 		"$Setting_FixesSunShadowFlicker",
-		"Stops sun shadows from shimmering and sliding while the sun moves, and moves them with the sun every frame."
+		"Stops sun shadows from shimmering and sliding while the sun moves, follows the sun every frame, and keeps them equally sharp whichever way you look."
 	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
