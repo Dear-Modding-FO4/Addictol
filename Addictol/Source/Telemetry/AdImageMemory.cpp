@@ -77,6 +77,8 @@ namespace Addictol
 			size_t count{};
 		} preflight;
 		bool success = RELEX::VisitImports(a_image.base, [](const RELEX::ImportSlot& a_slot, void* a_context) noexcept {
+			if (!a_slot.name)
+				return true;
 			auto& plan = *static_cast<Preflight*>(a_context);
 			for (size_t index = 0; index < s_importNames.size(); ++index)
 			{

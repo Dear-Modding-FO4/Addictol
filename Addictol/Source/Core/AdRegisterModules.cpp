@@ -82,6 +82,20 @@
 #include <Modules/AdModuleNavmeshLocationCrash.h>
 #include <Modules/AdModuleWarnToLeaveCrash.h>
 #include <Modules/AdModuleSkinnedDecalCrash.h>
+#include <Modules/AdModuleMissingRecordHang.h>
+#include <Modules/AdModuleDialogueResetTimer.h>
+#include <Modules/AdModuleMagicClockDrift.h>
+#include <Modules/AdModuleLostMeleeClicks.h>
+#include <Modules/AdModulePerkRegrant.h>
+#include <Modules/AdModuleUnequipAllFreeze.h>
+#include <Modules/AdModuleDetectionListenerCrash.h>
+#include <Modules/AdModuleSandboxAreaCrash.h>
+#include <Modules/AdModulePrecipitationCrash.h>
+#include <Modules/AdModulePathFollowerLock.h>
+#include <Modules/AdModuleRumbleSlot.h>
+#include <Modules/AdModuleResurrectInvisible.h>
+#include <Modules/AdModuleSlowTimeOverlap.h>
+#include <Modules/AdModuleStaleFireNode.h>
 #include <Modules/AdModuleFootIkRaycastCrash.h>
 #include <Modules/AdModuleCreatedRefBaseCrash.h>
 #include <Modules/AdModuleEffectItemConditions.h>
@@ -219,6 +233,20 @@ static auto sModuleEffectEnvMapCrash				= std::make_shared<Addictol::ModuleEffec
 static auto sModuleNavmeshLocationCrash				= std::make_shared<Addictol::ModuleNavmeshLocationCrash>();
 static auto sModuleWarnToLeaveCrash					= std::make_shared<Addictol::ModuleWarnToLeaveCrash>();
 static auto sModuleSkinnedDecalCrash				= std::make_shared<Addictol::ModuleSkinnedDecalCrash>();
+static auto sModuleMissingRecordHang				= std::make_shared<Addictol::ModuleMissingRecordHang>();
+static auto sModuleDialogueResetTimer				= std::make_shared<Addictol::ModuleDialogueResetTimer>();
+static auto sModuleMagicClockDrift					= std::make_shared<Addictol::ModuleMagicClockDrift>();
+static auto sModuleLostMeleeClicks					= std::make_shared<Addictol::ModuleLostMeleeClicks>();
+static auto sModulePerkRegrant						= std::make_shared<Addictol::ModulePerkRegrant>();
+static auto sModuleUnequipAllFreeze					= std::make_shared<Addictol::ModuleUnequipAllFreeze>();
+static auto sModuleDetectionListenerCrash			= std::make_shared<Addictol::ModuleDetectionListenerCrash>();
+static auto sModuleSandboxAreaCrash					= std::make_shared<Addictol::ModuleSandboxAreaCrash>();
+static auto sModulePrecipitationCrash				= std::make_shared<Addictol::ModulePrecipitationCrash>();
+static auto sModulePathFollowerLock					= std::make_shared<Addictol::ModulePathFollowerLock>();
+static auto sModuleRumbleSlot						= std::make_shared<Addictol::ModuleRumbleSlot>();
+static auto sModuleResurrectInvisible				= std::make_shared<Addictol::ModuleResurrectInvisible>();
+static auto sModuleSlowTimeOverlap					= std::make_shared<Addictol::ModuleSlowTimeOverlap>();
+static auto sModuleStaleFireNode					= std::make_shared<Addictol::ModuleStaleFireNode>();
 static auto sModuleFootIkRaycastCrash				= std::make_shared<Addictol::ModuleFootIkRaycastCrash>();
 static auto sModuleCreatedRefBaseCrash				= std::make_shared<Addictol::ModuleCreatedRefBaseCrash>();
 static auto sModuleEffectItemConditions				= std::make_shared<Addictol::ModuleEffectItemConditions>();
@@ -375,6 +403,20 @@ void AdRegisterModules()
 	modules.Register(sModuleNavmeshLocationCrash);
 	modules.Register(sModuleWarnToLeaveCrash);
 	modules.Register(sModuleSkinnedDecalCrash);
+	modules.Register(sModuleMissingRecordHang);
+	modules.Register(sModuleDialogueResetTimer);
+	modules.Register(sModuleMagicClockDrift);
+	modules.Register(sModuleLostMeleeClicks);
+	modules.Register(sModulePerkRegrant);
+	modules.Register(sModuleUnequipAllFreeze);
+	modules.Register(sModuleDetectionListenerCrash);
+	modules.Register(sModuleSandboxAreaCrash);
+	modules.Register(sModulePrecipitationCrash);
+	modules.Register(sModulePathFollowerLock);
+	modules.Register(sModuleRumbleSlot);
+	modules.Register(sModuleResurrectInvisible);
+	modules.Register(sModuleSlowTimeOverlap);
+	modules.Register(sModuleStaleFireNode);
 	modules.Register(sModuleFootIkRaycastCrash);
 	modules.Register(sModuleCreatedRefBaseCrash);
 	modules.Register(sModuleEffectItemConditions);

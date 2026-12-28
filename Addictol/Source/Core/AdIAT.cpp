@@ -43,13 +43,18 @@ namespace RELEX
 					const auto name = reinterpret_cast<const IMAGE_THUNK_DATA64*>(a_base + nameOffset)->u1.AddressOfData;
 					if (!name)
 						break;
+					const auto slot = reinterpret_cast<void**>(a_base + slotOffset);
 					if (IMAGE_SNAP_BY_ORDINAL64(name))
+					{
+						if (!a_visitor({ slot, library, nullptr, static_cast<uint16_t>(IMAGE_ORDINAL64(name)) }, a_context))
+							return false;
 						continue;
+					}
 					if (name >= size || size - name <= sizeof(WORD))
 						return false;
 					const auto function = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(a_base + name)->Name;
 					if (!std::memchr(function, 0, size - name - sizeof(WORD)) ||
-						!a_visitor({ reinterpret_cast<void**>(a_base + slotOffset), library, function }, a_context))
+						!a_visitor({ slot, library, function }, a_context))
 						return false;
 				}
 			}
@@ -110,17 +115,19 @@ namespace RELEX
 		RestorePointersProtection(a_patches);
 	}
 
-	uintptr_t PatchImport(uintptr_t a_base, const char* a_library, const char* a_name, uintptr_t a_target) noexcept
+	static uintptr_t PatchImport(uintptr_t a_base, const ImportSlot& a_import, uintptr_t a_target) noexcept
 	{
 		struct Search
 		{
-			const char* library;
-			const char* name;
+			const ImportSlot& import;
 			PointerPatch patch;
-		} search{ a_library, a_name, { nullptr, reinterpret_cast<void*>(a_target) } };
+		} search{ a_import, { nullptr, reinterpret_cast<void*>(a_target) } };
 		if (!VisitImports(a_base, [](const ImportSlot& a_slot, void* a_context) noexcept {
 			auto& search = *static_cast<Search*>(a_context);
-			if (_stricmp(a_slot.library, search.library) == 0 && std::strcmp(a_slot.name, search.name) == 0)
+			const auto& import = search.import;
+			const bool matches = import.name ? a_slot.name && std::strcmp(a_slot.name, import.name) == 0 :
+											   !a_slot.name && a_slot.ordinal == import.ordinal;
+			if (matches && _stricmp(a_slot.library, import.library) == 0)
 				search.patch.address = a_slot.address;
 			return true;
 		}, &search) || !search.patch.address)
@@ -130,5 +137,15 @@ namespace RELEX
 			return 0;
 		PublishPointers(patches);
 		return reinterpret_cast<uintptr_t>(search.patch.previous);
+	}
+
+	uintptr_t PatchImport(uintptr_t a_base, const char* a_library, const char* a_name, uintptr_t a_target) noexcept
+	{
+		return PatchImport(a_base, ImportSlot{ nullptr, a_library, a_name }, a_target);
+	}
+
+	uintptr_t PatchImport(uintptr_t a_base, const char* a_library, uint16_t a_ordinal, uintptr_t a_target) noexcept
+	{
+		return PatchImport(a_base, ImportSlot{ nullptr, a_library, nullptr, a_ordinal }, a_target);
 	}
 }

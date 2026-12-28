@@ -11,6 +11,20 @@
 - Removed the "Anim Signed Crash" module; the game already rejects the event IDs it guarded against.
 - Reference Handle Limit Warning: running out of handles returns an empty handle again instead of a leftover one.
 - Over 30 older modules now check the game code before patching and log why they skip when it does not match.
+- Added the "Missing Record Hang" module, fixing endless loading at startup when a mod refers to an NPC package or landscape grass that no longer exists. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Dialogue Reset Timer" module, fixing timed dialogue lines and repeatable speech challenges that came back late, or never when used after 23:00. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Magic Clock Drift" module, fixing timed effects running too fast, too slow or without end after long play sessions or many hours of waiting and sleeping. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Lost Melee Clicks" module, fixing quick attack and block taps being ignored with fists and melee weapons, and removing the short delay before melee attacks. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Perk Regrant" module, fixing perks that stop working when a script or the console grants them a second time; affected saves are repaired when loaded. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Unequip All Freeze" module, fixing a permanent freeze when a script or console command unequips everything from an actor holding a Syringer or a Junk Jet. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
+- Added the "Detection Listener Crash" module, fixing a rare crash and memory corruption when a character detects an enemy and enters combat. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
+- Added the "Sandbox Area Crash" module, fixing a crash when an NPC starts a random conversation after the area it was relaxing in was removed or replaced. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
+- Added the "Precipitation Crash" module, fixing a crash when the game world is first drawn with bPrecipitation=0 in Fallout4.ini. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Path Follower Lock" module, fixing a rare crash when a script stops a distant or flying actor while it is traveling. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
+- Added the "Rumble Slot" module, fixing controller vibration going to the wrong controller, or to none, when the active controller is not the first one connected. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Resurrect Invisible" module, fixing characters staying invisible after being resurrected if they had been disintegrated or turned to ash. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Slow Time Overlap" module, fixing slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Stale Fire Node" module, fixing crashes when an actor's weapon model is rebuilt, for example after a resurrection, and the game keeps using the muzzle node of the deleted model.
 - Added the optional Weapon Light Fix for Fallout 4 1.11.240 to keep weapon lights attached after throwing a grenade or placing a mine.
 
 ## 1.9.0

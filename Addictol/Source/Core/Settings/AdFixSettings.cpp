@@ -212,6 +212,62 @@ namespace Addictol
 		"$Setting_FixesSkinnedDecalCrash",
 		"Fixes crashes and memory corruption when several projectiles hit the same character in one frame, or while the game cleans up old decals."
 	);
+	static dmui::localize::LocalizeString lsFixesMissingRecordHang(
+		"$Setting_FixesMissingRecordHang",
+		"Fixes endless loading at startup when a mod refers to a missing NPC package or landscape grass."
+	);
+	static dmui::localize::LocalizeString lsFixesDialogueResetTimer(
+		"$Setting_FixesDialogueResetTimer",
+		"Fixes timed dialogue lines and repeatable speech challenges returning late, or never when used shortly before midnight."
+	);
+	static dmui::localize::LocalizeString lsFixesMagicClockDrift(
+		"$Setting_FixesMagicClockDrift",
+		"Fixes timed effects such as chems, healing and slow time running too fast, too slow or never ending after long play sessions or many hours of waiting and sleeping."
+	);
+	static dmui::localize::LocalizeString lsFixesLostMeleeClicks(
+		"$Setting_FixesLostMeleeClicks",
+		"Fixes quick attack and block taps being ignored with fists and melee weapons, and removes the 50 ms delay on melee attacks."
+	);
+	static dmui::localize::LocalizeString lsFixesPerkRegrant(
+		"$Setting_FixesPerkRegrant",
+		"Fixes perks losing their effect when a script or the console grants a perk the character already has, and repairs saves where this already happened."
+	);
+	static dmui::localize::LocalizeString lsFixesUnequipAllFreeze(
+		"$Setting_FixesUnequipAllFreeze",
+		"Fixes a permanent freeze when a script or console command unequips everything from an actor holding a Syringer or a Junk Jet."
+	);
+	static dmui::localize::LocalizeString lsFixesDetectionListenerCrash(
+		"$Setting_FixesDetectionListenerCrash",
+		"Fixes a rare crash and memory corruption when a character detects an enemy and enters combat."
+	);
+	static dmui::localize::LocalizeString lsFixesSandboxAreaCrash(
+		"$Setting_FixesSandboxAreaCrash",
+		"Fixes a crash when an NPC tries to start a random conversation after the area it was relaxing in was removed or replaced."
+	);
+	static dmui::localize::LocalizeString lsFixesPrecipitationCrash(
+		"$Setting_FixesPrecipitationCrash",
+		"Fixes a crash when the game world is first drawn with bPrecipitation=0 set in Fallout4.ini."
+	);
+	static dmui::localize::LocalizeString lsFixesPathFollowerLock(
+		"$Setting_FixesPathFollowerLock",
+		"Fixes a rare crash when a script stops a distant or flying actor while the game is moving it along its path."
+	);
+	static dmui::localize::LocalizeString lsFixesRumbleSlot(
+		"$Setting_FixesRumbleSlot",
+		"Fixes controller vibration going to the wrong controller, or to none, when the active controller is not the first one connected."
+	);
+	static dmui::localize::LocalizeString lsFixesResurrectInvisible(
+		"$Setting_FixesResurrectInvisible",
+		"Fixes characters staying invisible after being resurrected if they had been disintegrated or turned to ash."
+	);
+	static dmui::localize::LocalizeString lsFixesSlowTimeOverlap(
+		"$Setting_FixesSlowTimeOverlap",
+		"Fixes slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor."
+	);
+	static dmui::localize::LocalizeString lsFixesStaleFireNode(
+		"$Setting_FixesStaleFireNode",
+		"Fixes crashes when an actor's weapon model is rebuilt and the game keeps using the old muzzle position, for example after a resurrection."
+	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
 		"Fixes a crash when more than 50 characters with foot IK are loaded at once."
@@ -824,6 +880,132 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesSkinnedDecalCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesMissingRecordHang{
+		"Fixes"sv,
+		"bMissingRecordHang"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesMissingRecordHang),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesDialogueResetTimer{
+		"Fixes"sv,
+		"bDialogueResetTimer"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesDialogueResetTimer),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesMagicClockDrift{
+		"Fixes"sv,
+		"bMagicClockDrift"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesMagicClockDrift),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesLostMeleeClicks{
+		"Fixes"sv,
+		"bLostMeleeClicks"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesLostMeleeClicks),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesPerkRegrant{
+		"Fixes"sv,
+		"bPerkRegrant"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesPerkRegrant),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesUnequipAllFreeze{
+		"Fixes"sv,
+		"bUnequipAllFreeze"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesUnequipAllFreeze),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesDetectionListenerCrash{
+		"Fixes"sv,
+		"bDetectionListenerCrash"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesDetectionListenerCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesSandboxAreaCrash{
+		"Fixes"sv,
+		"bSandboxAreaCrash"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesSandboxAreaCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesPrecipitationCrash{
+		"Fixes"sv,
+		"bPrecipitationCrash"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesPrecipitationCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesPathFollowerLock{
+		"Fixes"sv,
+		"bPathFollowerLock"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesPathFollowerLock),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesRumbleSlot{
+		"Fixes"sv,
+		"bRumbleSlot"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesRumbleSlot),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesResurrectInvisible{
+		"Fixes"sv,
+		"bResurrectInvisible"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesResurrectInvisible),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesSlowTimeOverlap{
+		"Fixes"sv,
+		"bSlowTimeOverlap"sv,
+		SettingDisplayCategory::kGameplay,
+		true,
+		std::addressof(lsFixesSlowTimeOverlap),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesStaleFireNode{
+		"Fixes"sv,
+		"bStaleFireNode"sv,
+		SettingDisplayCategory::kStability,
+		true,
+		std::addressof(lsFixesStaleFireNode),
 		SettingApplyTiming::kNextLaunch
 	};
 

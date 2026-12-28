@@ -360,6 +360,48 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSkinnedDecalCrash.cpp">
       <Filter>Source\Modules\S</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleMissingRecordHang.cpp">
+      <Filter>Source\Modules\M</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleDialogueResetTimer.cpp">
+      <Filter>Source\Modules\D</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleMagicClockDrift.cpp">
+      <Filter>Source\Modules\M</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleLostMeleeClicks.cpp">
+      <Filter>Source\Modules\L</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePerkRegrant.cpp">
+      <Filter>Source\Modules\P</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleUnequipAllFreeze.cpp">
+      <Filter>Source\Modules\U</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleDetectionListenerCrash.cpp">
+      <Filter>Source\Modules\D</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleSandboxAreaCrash.cpp">
+      <Filter>Source\Modules\S</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePrecipitationCrash.cpp">
+      <Filter>Source\Modules\P</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePathFollowerLock.cpp">
+      <Filter>Source\Modules\P</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleRumbleSlot.cpp">
+      <Filter>Source\Modules\R</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleResurrectInvisible.cpp">
+      <Filter>Source\Modules\R</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleSlowTimeOverlap.cpp">
+      <Filter>Source\Modules\S</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleStaleFireNode.cpp">
+      <Filter>Source\Modules\S</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleFootIkRaycastCrash.cpp">
       <Filter>Source\Modules\F</Filter>
     </ClCompile>
@@ -871,6 +913,48 @@
       <Filter>Include\Modules\W</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSkinnedDecalCrash.h">
+      <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleMissingRecordHang.h">
+      <Filter>Include\Modules\M</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleDialogueResetTimer.h">
+      <Filter>Include\Modules\D</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleMagicClockDrift.h">
+      <Filter>Include\Modules\M</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleLostMeleeClicks.h">
+      <Filter>Include\Modules\L</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePerkRegrant.h">
+      <Filter>Include\Modules\P</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleUnequipAllFreeze.h">
+      <Filter>Include\Modules\U</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleDetectionListenerCrash.h">
+      <Filter>Include\Modules\D</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleSandboxAreaCrash.h">
+      <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePrecipitationCrash.h">
+      <Filter>Include\Modules\P</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePathFollowerLock.h">
+      <Filter>Include\Modules\P</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleRumbleSlot.h">
+      <Filter>Include\Modules\R</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleResurrectInvisible.h">
+      <Filter>Include\Modules\R</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleSlowTimeOverlap.h">
+      <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleStaleFireNode.h">
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleFootIkRaycastCrash.h">

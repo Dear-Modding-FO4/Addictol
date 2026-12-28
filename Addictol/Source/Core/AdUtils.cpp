@@ -181,6 +181,11 @@ namespace RELEX
 		return PatchImport(a_targetModule, a_importModule, a_functionName, a_function);
 	}
 
+	uintptr_t DetourIAT(const char* a_importModule, uint16_t a_ordinal, uintptr_t a_function) noexcept
+	{
+		return PatchImport(REX::FModule::GetExecutingModule().GetBaseAddress(), a_importModule, a_ordinal, a_function);
+	}
+
 	uintptr_t DetourIATDelayed(const char* a_importModule, const char* a_functionName,
 		uintptr_t a_function) noexcept
 	{
