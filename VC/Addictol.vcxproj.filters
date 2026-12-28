@@ -402,6 +402,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleStaleFireNode.cpp">
       <Filter>Source\Modules\S</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleSunShadowFlicker.cpp">
+      <Filter>Source\Modules\S</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleFootIkRaycastCrash.cpp">
       <Filter>Source\Modules\F</Filter>
     </ClCompile>
@@ -955,6 +958,9 @@
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleStaleFireNode.h">
+      <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleSunShadowFlicker.h">
       <Filter>Include\Modules\S</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleFootIkRaycastCrash.h">

@@ -96,6 +96,7 @@
 #include <Modules/AdModuleResurrectInvisible.h>
 #include <Modules/AdModuleSlowTimeOverlap.h>
 #include <Modules/AdModuleStaleFireNode.h>
+#include <Modules/AdModuleSunShadowFlicker.h>
 #include <Modules/AdModuleFootIkRaycastCrash.h>
 #include <Modules/AdModuleCreatedRefBaseCrash.h>
 #include <Modules/AdModuleEffectItemConditions.h>
@@ -247,6 +248,7 @@ static auto sModuleRumbleSlot						= std::make_shared<Addictol::ModuleRumbleSlot
 static auto sModuleResurrectInvisible				= std::make_shared<Addictol::ModuleResurrectInvisible>();
 static auto sModuleSlowTimeOverlap					= std::make_shared<Addictol::ModuleSlowTimeOverlap>();
 static auto sModuleStaleFireNode					= std::make_shared<Addictol::ModuleStaleFireNode>();
+static auto sModuleSunShadowFlicker					= std::make_shared<Addictol::ModuleSunShadowFlicker>();
 static auto sModuleFootIkRaycastCrash				= std::make_shared<Addictol::ModuleFootIkRaycastCrash>();
 static auto sModuleCreatedRefBaseCrash				= std::make_shared<Addictol::ModuleCreatedRefBaseCrash>();
 static auto sModuleEffectItemConditions				= std::make_shared<Addictol::ModuleEffectItemConditions>();
@@ -467,6 +469,7 @@ void AdRegisterModules()
 	modules.Register(sModuleNPCHealthOverflowFix,			kGameDataReady);
 	modules.Register(sModuleGrimReaperAPFix,				kGameDataReady);
 	modules.Register(sModuleArmorPenetration,				kGameDataReady);
+	modules.Register(sModuleSunShadowFlicker,				kGameDataReady);
 	modules.Register(sModuleThirdPersonSpeedMult,			kGameDataReady);
 	modules.Register(sModuleLoadFadeHold,					kGameDataReady);
 	modules.Register(sModuleHBAOSkipSAO,					kGameDataReady);

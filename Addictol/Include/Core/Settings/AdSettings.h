@@ -100,6 +100,7 @@ namespace Addictol
 	extern BoolSetting bFixesResurrectInvisible;
 	extern BoolSetting bFixesSlowTimeOverlap;
 	extern BoolSetting bFixesStaleFireNode;
+	extern BoolSetting bFixesSunShadowFlicker;
 	extern BoolSetting bFixesFootIkRaycastCrash;
 	extern BoolSetting bFixesCreatedRefBaseCrash;
 	extern BoolSetting bFixesEffectItemConditions;
@@ -172,4 +173,5 @@ namespace Addictol
 	extern F32Setting fAdditionalLoadFadeHoldSeconds;
 	extern BoolSetting bAdditionalUseCameraOverrideScale;
 	extern BoolSetting bAdditionalUseCustomFurniturePosition;
+	extern BoolSetting bAdditionalContinuousSunShadows;
 }

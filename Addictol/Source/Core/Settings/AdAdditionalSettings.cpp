@@ -73,6 +73,10 @@ namespace Addictol
 		"$Setting_AdditionalUseCustomFurniturePosition",
 		"Change the position of the actor based on the scale of the actor when using furnitures (needs bCustomScale)."
 	);
+	static dmui::localize::LocalizeString lsAdditionalContinuousSunShadows(
+		"$Setting_AdditionalContinuousSunShadows",
+		"Moves sun shadows with the sun every frame; turn this off for the game's own hold and one-second turn every few seconds (needs bSunShadowFlicker)."
+	);
 
 	BoolSetting bAdditionalDbgFacegenOutput{
 		"Additional"sv,
@@ -229,5 +233,14 @@ namespace Addictol
 		true,
 		std::addressof(lsAdditionalUseCustomFurniturePosition),
 		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bAdditionalContinuousSunShadows{
+		"Additional"sv,
+		"bContinuousSunShadows"sv,
+		SettingDisplayCategory::kVisuals,
+		true,
+		std::addressof(lsAdditionalContinuousSunShadows),
+		SettingApplyTiming::kImmediate
 	};
 }

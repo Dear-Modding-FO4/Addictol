@@ -268,6 +268,10 @@ namespace Addictol
 		"$Setting_FixesStaleFireNode",
 		"Fixes crashes when an actor's weapon model is rebuilt and the game keeps using the old muzzle position, for example after a resurrection."
 	);
+	static dmui::localize::LocalizeString lsFixesSunShadowFlicker(
+		"$Setting_FixesSunShadowFlicker",
+		"Stops sun shadows from shimmering and sliding while the sun moves, and moves them with the sun every frame."
+	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
 		"Fixes a crash when more than 50 characters with foot IK are loaded at once."
@@ -1006,6 +1010,15 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesStaleFireNode),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesSunShadowFlicker{
+		"Fixes"sv,
+		"bSunShadowFlicker"sv,
+		SettingDisplayCategory::kVisuals,
+		true,
+		std::addressof(lsFixesSunShadowFlicker),
 		SettingApplyTiming::kNextLaunch
 	};
 

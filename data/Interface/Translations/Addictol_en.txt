@@ -15,6 +15,7 @@ $Setting_AdditionalMenuRefreshMs	How often an open Addictol tab refreshes its co
 $Setting_AdditionalLoadFadeHoldSeconds	Sets the black hold after a loading screen in seconds; the game's default is 1.5 (needs bLoadFadeHold).
 $Setting_AdditionalUseCameraOverrideScale	Fix the screen issue when using Terminals (needs bCustomScale).
 $Setting_AdditionalUseCustomFurniturePosition	Change the position of the actor based on the scale of the actor when using furnitures (needs bCustomScale).
+$Setting_AdditionalContinuousSunShadows	Moves sun shadows with the sun every frame; turn this off for the game's own hold and one-second turn every few seconds (needs bSunShadowFlicker).
 $Setting_FixesGreyMovie	Fixes a bug where movies that don't define "BackgroundAlpha" on their movie root could load with a grey background.
 $Setting_FixesPackageAllocateLocation	Fixes a crash when allocating the location for a package.
 $Setting_FixesInitTints	Removes a block when loading NPC tints from Fallout4.esm, as well as for NPCs with the IsChargenPresent flag set.
@@ -81,6 +82,7 @@ $Setting_FixesRumbleSlot	Fixes controller vibration going to the wrong controlle
 $Setting_FixesResurrectInvisible	Fixes characters staying invisible after being resurrected if they had been disintegrated or turned to ash.
 $Setting_FixesSlowTimeOverlap	Fixes slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor.
 $Setting_FixesStaleFireNode	Fixes crashes when an actor's weapon model is rebuilt and the game keeps using the old muzzle position, for example after a resurrection.
+$Setting_FixesSunShadowFlicker	Stops sun shadows from shimmering and sliding while the sun moves, and moves them with the sun every frame.
 $Setting_FixesFootIkRaycastCrash	Fixes a crash when more than 50 characters with foot IK are loaded at once.
 $Setting_FixesEffectItemConditions	Stops conditions of an effect whose magic effect is missing or the wrong type from attaching to the previous effect.
 $Setting_FixesCreatedRefBaseCrash	Fixes a crash while loading a save when a created reference has lost its base object.

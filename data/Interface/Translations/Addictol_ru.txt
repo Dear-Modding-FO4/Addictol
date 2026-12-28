@@ -15,6 +15,7 @@ $Setting_AdditionalMenuRefreshMs	Как часто открытая вкладк
 $Setting_AdditionalLoadFadeHoldSeconds	Задаёт длительность чёрной заставки после экрана загрузки в секундах; по умолчанию в игре 1,5 (требует bLoadFadeHold).
 $Setting_AdditionalUseCameraOverrideScale	Исправляет проблему с экраном при использовании терминалов (требует bCustomScale).
 $Setting_AdditionalUseCustomFurniturePosition	Меняет положение актёра в зависимости от его масштаба при использовании мебели (требует bCustomScale).
+$Setting_AdditionalContinuousSunShadows	Двигает тени вместе с солнцем в каждом кадре; отключите, чтобы вернуть игровую паузу и секундный поворот раз в несколько секунд (требует bSunShadowFlicker).
 $Setting_FixesGreyMovie	Исправляет баг, из-за которого фильмы, не задающие «BackgroundAlpha» в корне своей movie-сцены, могли загружаться с серым фоном.
 $Setting_FixesPackageAllocateLocation	Исправляет вылет при выделении памяти под локацию для пакета.
 $Setting_FixesInitTints	Убирает блокировку при загрузке тинтов NPC из Fallout4.esm, а также для NPC с установленным флагом IsChargenPresent.
@@ -80,6 +81,7 @@ $Setting_FixesRumbleSlot	Исправляет вибрацию, которая �
 $Setting_FixesResurrectInvisible	Исправляет невидимость персонажей после воскрешения, если они были дезинтегрированы или превращены в пепел.
 $Setting_FixesSlowTimeOverlap	Исправляет преждевременное окончание замедления времени, когда действуют сразу два таких эффекта, например винт вместе со способностью или легендарной бронёй.
 $Setting_FixesStaleFireNode	Исправляет вылеты, когда модель оружия персонажа создаётся заново, а игра продолжает использовать старое положение дула, например после воскрешения.
+$Setting_FixesSunShadowFlicker	Убирает мерцание и скольжение теней от солнца при его движении и двигает их вместе с солнцем в каждом кадре.
 $Setting_FixesFootIkRaycastCrash	Исправляет вылет, когда одновременно загружено более 50 персонажей с foot IK.
 $Setting_FixesEffectItemConditions	Не даёт условиям эффекта, чей магический эффект отсутствует или неверного типа, привязаться к предыдущему эффекту.
 $Setting_FixesCreatedRefBaseCrash	Исправляет вылет при загрузке сохранения, когда у созданной ссылки потерян базовый объект.
