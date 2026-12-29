@@ -101,6 +101,7 @@ namespace Addictol
 	extern BoolSetting bFixesSlowTimeOverlap;
 	extern BoolSetting bFixesStaleFireNode;
 	extern BoolSetting bFixesSunShadowFlicker;
+	extern BoolSetting bFixesSunOcclusionFlush;
 	extern BoolSetting bFixesFootIkRaycastCrash;
 	extern BoolSetting bFixesCreatedRefBaseCrash;
 	extern BoolSetting bFixesEffectItemConditions;

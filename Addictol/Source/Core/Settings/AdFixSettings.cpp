@@ -272,6 +272,10 @@ namespace Addictol
 		"$Setting_FixesSunShadowFlicker",
 		"Stops sun shadows from shimmering and sliding while the sun moves, follows the sun every frame, and keeps them equally sharp whichever way you look."
 	);
+	static dmui::localize::LocalizeString lsFixesSunOcclusionFlush(
+		"$Setting_FixesSunOcclusionFlush",
+		"Stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden."
+	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
 		"Fixes a crash when more than 50 characters with foot IK are loaded at once."
@@ -1019,6 +1023,15 @@ namespace Addictol
 		SettingDisplayCategory::kVisuals,
 		true,
 		std::addressof(lsFixesSunShadowFlicker),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesSunOcclusionFlush{
+		"Fixes"sv,
+		"bSunOcclusionFlush"sv,
+		SettingDisplayCategory::kPerformance,
+		true,
+		std::addressof(lsFixesSunOcclusionFlush),
 		SettingApplyTiming::kNextLaunch
 	};
 

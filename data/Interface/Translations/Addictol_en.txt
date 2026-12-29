@@ -83,6 +83,7 @@ $Setting_FixesResurrectInvisible	Fixes characters staying invisible after being 
 $Setting_FixesSlowTimeOverlap	Fixes slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor.
 $Setting_FixesStaleFireNode	Fixes crashes when an actor's weapon model is rebuilt and the game keeps using the old muzzle position, for example after a resurrection.
 $Setting_FixesSunShadowFlicker	Stops sun shadows from shimmering and sliding while the sun moves, follows the sun every frame, and keeps them equally sharp whichever way you look.
+$Setting_FixesSunOcclusionFlush	Stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden.
 $Setting_FixesFootIkRaycastCrash	Fixes a crash when more than 50 characters with foot IK are loaded at once.
 $Setting_FixesEffectItemConditions	Stops conditions of an effect whose magic effect is missing or the wrong type from attaching to the previous effect.
 $Setting_FixesCreatedRefBaseCrash	Fixes a crash while loading a save when a created reference has lost its base object.

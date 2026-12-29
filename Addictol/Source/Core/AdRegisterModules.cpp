@@ -97,6 +97,7 @@
 #include <Modules/AdModuleSlowTimeOverlap.h>
 #include <Modules/AdModuleStaleFireNode.h>
 #include <Modules/AdModuleSunShadowFlicker.h>
+#include <Modules/AdModuleSunOcclusionFlush.h>
 #include <Modules/AdModuleFootIkRaycastCrash.h>
 #include <Modules/AdModuleCreatedRefBaseCrash.h>
 #include <Modules/AdModuleEffectItemConditions.h>
@@ -249,6 +250,7 @@ static auto sModuleResurrectInvisible				= std::make_shared<Addictol::ModuleResu
 static auto sModuleSlowTimeOverlap					= std::make_shared<Addictol::ModuleSlowTimeOverlap>();
 static auto sModuleStaleFireNode					= std::make_shared<Addictol::ModuleStaleFireNode>();
 static auto sModuleSunShadowFlicker					= std::make_shared<Addictol::ModuleSunShadowFlicker>();
+static auto sModuleSunOcclusionFlush				= std::make_shared<Addictol::ModuleSunOcclusionFlush>();
 static auto sModuleFootIkRaycastCrash				= std::make_shared<Addictol::ModuleFootIkRaycastCrash>();
 static auto sModuleCreatedRefBaseCrash				= std::make_shared<Addictol::ModuleCreatedRefBaseCrash>();
 static auto sModuleEffectItemConditions				= std::make_shared<Addictol::ModuleEffectItemConditions>();
@@ -409,6 +411,7 @@ void AdRegisterModules()
 	modules.Register(sModuleDialogueResetTimer);
 	modules.Register(sModuleMagicClockDrift);
 	modules.Register(sModuleLostMeleeClicks);
+	modules.Register(sModuleSunOcclusionFlush);
 	modules.Register(sModulePerkRegrant);
 	modules.Register(sModuleUnequipAllFreeze);
 	modules.Register(sModuleDetectionListenerCrash);
