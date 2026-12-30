@@ -180,6 +180,10 @@ namespace Addictol
 		"$Setting_FixesTextureArraySliceCrash",
 		"Fixes a crash when the texture streamer uploads into a texture array, such as an NPC's face tints, that was released while the slice was being read."
 	);
+	static dmui::localize::LocalizeString lsFixesTextureUploadWait(
+		"$Setting_FixesTextureUploadWait",
+		"Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading on Fallout 4 1.10.163."
+	);
 	static dmui::localize::LocalizeString lsFixesFullPrecisionDecals(
 		"$Setting_FixesFullPrecisionDecals",
 		"Enables fixes for decal projection and effect-shader particles on full-precision meshes."
@@ -824,6 +828,15 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesTextureArraySliceCrash),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesTextureUploadWait{
+		"Fixes"sv,
+		"bTextureUploadWait"sv,
+		SettingDisplayCategory::kStability,
+		false,
+		std::addressof(lsFixesTextureUploadWait),
 		SettingApplyTiming::kNextLaunch
 	};
 
