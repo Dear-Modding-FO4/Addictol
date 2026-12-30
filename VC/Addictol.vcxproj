@@ -206,7 +206,6 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleWeaponLightFix.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleCraftingMenuFix.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleWorkbenchSound.cpp" />
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleWorkbenchSwap.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Addictol\Include\Core\AdModuleDefender.h" />
@@ -415,7 +414,6 @@
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleWeaponLightFix.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleCraftingMenuFix.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleWorkbenchSound.h" />
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleWorkbenchSwap.h" />
     <ClInclude Include="..\Version\resource_version2.h" />
   </ItemGroup>
   <ItemGroup>

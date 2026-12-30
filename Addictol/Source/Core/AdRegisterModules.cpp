@@ -22,7 +22,6 @@
 #include <Modules/AdModuleMemoryManager.h>
 #include <Modules/AdModuleSmallblockAllocator.h>
 #include <Modules/AdModuleScaleformAllocator.h>
-#include <Modules/AdModuleWorkbenchSwap.h>
 #include <Modules/AdModuleManyItemsFix.h>
 #include <Modules/AdModuleMaxStdIO.h>
 #include <Modules/AdModuleMovementPlanner.h>
@@ -182,7 +181,6 @@ static auto sModuleCellInit							= std::make_shared<Addictol::ModuleCellInit>()
 static auto sModuleMemoryManager					= std::make_shared<Addictol::ModuleMemoryManager>();
 static auto sModuleSmallblockAllocator				= std::make_shared<Addictol::ModuleSmallblockAllocator>();
 static auto sModuleScaleformAllocator				= std::make_shared<Addictol::ModuleScaleformAllocator>();
-static auto sModuleWorkbenchSwap					= std::make_shared<Addictol::ModuleWorkbenchSwap>();
 static auto sModuleManyItemsFix						= std::make_shared<Addictol::ModuleManyItemsFix>();
 static auto sModuleMaxStdIO							= std::make_shared<Addictol::ModuleMaxStdIO>();
 static auto sModuleMovementPlanner					= std::make_shared<Addictol::ModuleMovementPlanner>();
@@ -368,7 +366,6 @@ void AdRegisterModules()
 	modules.Register(sModuleMemoryManager);
 	modules.Register(sModuleSmallblockAllocator);
 	modules.Register(sModuleScaleformAllocator);
-	modules.Register(sModuleWorkbenchSwap);
 	modules.Register(sModuleManyItemsFix);
 	modules.Register(sModuleMovementPlanner);
 	modules.Register(sModuleCompanionStrayBullet);

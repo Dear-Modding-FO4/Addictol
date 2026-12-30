@@ -40,10 +40,6 @@ namespace Addictol
 		"$Setting_FixesCellInit",
 		"Fixes a crash where a form does not get converted to a form pointer on unloaded cells."
 	);
-	static dmui::localize::LocalizeString lsFixesWorkbenchSwap(
-		"$Setting_FixesWorkbenchSwap",
-		"Fixes a crash when you are scrapping or swapping many inventory items in the workbench."
-	);
 	static dmui::localize::LocalizeString lsFixesMaxStdIO(
 		"$Setting_FixesMaxStdIO",
 		"Sets the maximum stdio handles. -1 selects 512; the runtime cap is 2048 on OG and 8192 on NG/AE."
@@ -511,15 +507,6 @@ namespace Addictol
 		SettingDisplayCategory::kStability,
 		true,
 		std::addressof(lsFixesCellInit),
-		SettingApplyTiming::kNextLaunch
-	};
-
-	BoolSetting bFixesWorkbenchSwap{
-		"Fixes"sv,
-		"bWorkbenchSwap"sv,
-		SettingDisplayCategory::kStability,
-		true,
-		std::addressof(lsFixesWorkbenchSwap),
 		SettingApplyTiming::kNextLaunch
 	};
 

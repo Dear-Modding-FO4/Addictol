@@ -576,9 +576,6 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleWorkbenchSound.cpp">
       <Filter>Source\Modules\W</Filter>
     </ClCompile>
-    <ClCompile Include="..\Addictol\Source\Modules\AdModuleWorkbenchSwap.cpp">
-      <Filter>Source\Modules\W</Filter>
-    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Zlib\AdZlibBackend.cpp">
       <Filter>Source\Zlib</Filter>
     </ClCompile>
@@ -1144,9 +1141,6 @@
       <Filter>Include\Modules\W</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleWorkbenchSound.h">
-      <Filter>Include\Modules\W</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Modules\AdModuleWorkbenchSwap.h">
       <Filter>Include\Modules\W</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Core\AdRegistration.h">
