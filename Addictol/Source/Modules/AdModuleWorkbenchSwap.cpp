@@ -1,4 +1,4 @@
-#include <Modules/AdModuleWorkbenchSwap.h>
+﻿#include <Modules/AdModuleWorkbenchSwap.h>
 #include <Core/AdUtils.h>
 
 #include <Core/AdXbyak.h>
@@ -22,6 +22,12 @@ namespace Addictol
 	ModuleWorkbenchSwap::ModuleWorkbenchSwap() :
 		Module("Workbench Swap", &bFixesWorkbenchSwap)
 	{}
+
+	bool ModuleWorkbenchSwap::DoQuery() const noexcept
+	{
+		// The module in this form is erroneous.
+		return false;
+	}
 
 	bool ModuleWorkbenchSwap::DoInstall([[maybe_unused]] F4SE::MessagingInterface::Message* a_msg) noexcept
 	{
