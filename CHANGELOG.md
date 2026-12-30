@@ -27,6 +27,10 @@
 - Added the "Stale Fire Node" module, fixing crashes when an actor's weapon model is rebuilt, for example after a resurrection, and the game keeps using the muzzle node of the deleted model.
 - Added the "Sun Shadow Flicker" module, fixing sun shadows that shimmer and slide every few seconds while the sun moves; they now follow the sun smoothly and stay equally sharp whichever way you look. Turn off bContinuousSunShadows to keep the game's hold and turn, for example with mods that reuse shadow maps between frames.
 - Added the "Sun Occlusion Flush" module, which stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden. Found by Zzyxzz's Hitch Hunter and Fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Combat Music Cutoff" module, fixing combat music that stops at once, instead of after a few seconds, when enemies lost you and found you again earlier in the fight. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Thunder Uptime" module, fixing thunder that strikes far too often, with extra radiation in radstorms, when Windows has been running for more than 24 days. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Added the "Pip-Boy Map Zoom" module, making the gamepad zoom of the Pip-Boy map run at the same speed at any frame rate. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
+- Many Items: dropping more than 32767 of an item no longer erases ownership and other extra data from the dropped piles.
 - Added the optional Weapon Light Fix to keep weapon lights attached after throwing a grenade or placing a mine.
 
 ## 1.9.0

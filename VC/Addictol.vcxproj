@@ -112,6 +112,9 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleStaleFireNode.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSunShadowFlicker.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSunOcclusionFlush.cpp" />
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleCombatMusicCutoff.cpp" />
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleThunderUptime.cpp" />
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePipBoyMapZoom.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleFootIkRaycastCrash.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleArmorPenetration.cpp" />
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleAttachLightCrash.cpp" />
@@ -317,6 +320,9 @@
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleStaleFireNode.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSunShadowFlicker.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSunOcclusionFlush.h" />
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleCombatMusicCutoff.h" />
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleThunderUptime.h" />
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePipBoyMapZoom.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleFootIkRaycastCrash.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleArmorPenetration.h" />
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleAttachLightCrash.h" />

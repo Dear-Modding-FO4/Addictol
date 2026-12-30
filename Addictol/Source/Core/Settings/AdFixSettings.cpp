@@ -276,6 +276,18 @@ namespace Addictol
 		"$Setting_FixesSunOcclusionFlush",
 		"Stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden."
 	);
+	static dmui::localize::LocalizeString lsFixesCombatMusicCutoff(
+		"$Setting_FixesCombatMusicCutoff",
+		"Fixes combat music stopping at once, instead of after a few seconds, if enemies lost you and found you again earlier in the fight."
+	);
+	static dmui::localize::LocalizeString lsFixesThunderUptime(
+		"$Setting_FixesThunderUptime",
+		"Fixes thunder striking far too often, with extra radiation in radstorms, when Windows has been running for more than 24 days."
+	);
+	static dmui::localize::LocalizeString lsFixesPipBoyMapZoom(
+		"$Setting_FixesPipBoyMapZoom",
+		"Makes the gamepad zoom of the Pip-Boy map run at the same speed at any frame rate."
+	);
 	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
 		"$Setting_FixesFootIkRaycastCrash",
 		"Fixes a crash when more than 50 characters with foot IK are loaded at once."
@@ -1032,6 +1044,33 @@ namespace Addictol
 		SettingDisplayCategory::kPerformance,
 		true,
 		std::addressof(lsFixesSunOcclusionFlush),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesCombatMusicCutoff{
+		"Fixes"sv,
+		"bCombatMusicCutoff"sv,
+		SettingDisplayCategory::kAudio,
+		true,
+		std::addressof(lsFixesCombatMusicCutoff),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesThunderUptime{
+		"Fixes"sv,
+		"bThunderUptime"sv,
+		SettingDisplayCategory::kAudio,
+		true,
+		std::addressof(lsFixesThunderUptime),
+		SettingApplyTiming::kNextLaunch
+	};
+
+	BoolSetting bFixesPipBoyMapZoom{
+		"Fixes"sv,
+		"bPipBoyMapZoom"sv,
+		SettingDisplayCategory::kInterface,
+		true,
+		std::addressof(lsFixesPipBoyMapZoom),
 		SettingApplyTiming::kNextLaunch
 	};
 

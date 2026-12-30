@@ -408,6 +408,15 @@
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleSunOcclusionFlush.cpp">
       <Filter>Source\Modules\S</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleCombatMusicCutoff.cpp">
+      <Filter>Source\Modules\C</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModuleThunderUptime.cpp">
+      <Filter>Source\Modules\T</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Modules\AdModulePipBoyMapZoom.cpp">
+      <Filter>Source\Modules\P</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Modules\AdModuleFootIkRaycastCrash.cpp">
       <Filter>Source\Modules\F</Filter>
     </ClCompile>
@@ -968,6 +977,15 @@
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleSunOcclusionFlush.h">
       <Filter>Include\Modules\S</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleCombatMusicCutoff.h">
+      <Filter>Include\Modules\C</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModuleThunderUptime.h">
+      <Filter>Include\Modules\T</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Modules\AdModulePipBoyMapZoom.h">
+      <Filter>Include\Modules\P</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleFootIkRaycastCrash.h">
       <Filter>Include\Modules\F</Filter>
