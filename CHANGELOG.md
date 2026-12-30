@@ -41,6 +41,7 @@
 - Timed dialogue lines and repeatable speech challenges come back on time. (Dialogue Reset Timer)
 - Interiors such as Super Duper Mart no longer respawn enemies without their loot, locks and traps. An interior resets once it has been left alone for the full respawn time. (Encounter Zone Reset)
 - Unloading nearby cells no longer restarts the respawn timer. Only leaving an exterior zone on foot does. (Encounter Zone Reset)
+- A cell that is still loading keeps its location. (Cell Init)
 - Dropping more than 32767 of an item keeps ownership and other extra data on the dropped piles. (Many Items)
 - Characters no longer stay invisible when resurrected after being disintegrated or turned to ash. (Resurrect Invisible)
 - Combat music no longer stops at once when enemies lost you and found you again earlier in the fight. (Combat Music Cutoff)

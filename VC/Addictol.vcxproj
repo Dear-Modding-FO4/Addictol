@@ -254,6 +254,7 @@
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuChangelog.h" />
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuTargets.h" />
     <ClInclude Include="..\Addictol\Include\Zlib\AdZlibInflate.h" />
+    <ClInclude Include="..\Addictol\Include\Core\AdExtraForm.h" />
     <ClInclude Include="..\Addictol\Include\Core\AdGameUtils.h" />
     <ClInclude Include="..\Addictol\Include\Memory\AdMemoryTracer.h" />
     <ClInclude Include="..\Addictol\Include\Core\AdModule.h" />
