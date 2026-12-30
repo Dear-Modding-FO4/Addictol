@@ -59,7 +59,7 @@ $Setting_FixesToggleGrassCommand	Fixes the "ToggleGrass" / "tg" command being a 
 $Setting_FixesTextureLoadCrash	Fixes a crash if NiTexture is nullptr when created, fixes degrade level and also logs texture load errors.
 $Setting_FixesSaveInitialDataCrash	Fixes a crash when a script releases a created reference that has no cell, such as an item that was moved into an inventory.
 $Setting_FixesTextureArraySliceCrash	Fixes a crash when the texture streamer uploads into a texture array, such as an NPC's face tints, that was released while the slice was being read.
-$Setting_FixesTextureUploadWait	Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading on Fallout 4 1.10.163.
+$Setting_FixesTextureUploadWait	Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading.
 $Setting_FixesTextureCreateCrash	Fixes a crash when the renderer registers a texture that D3D11 refused to create, such as a block-compressed texture whose top mip is not a multiple of 4.
 $Setting_FixesFullPrecisionDecals	Enables fixes for decal projection and effect-shader particles on full-precision meshes.
 $Setting_FixesShaderReferenceEffectLifetime	Prevents crashes when an actor with an active effect shader unloads by detaching the shader when its magic effect is destroyed.

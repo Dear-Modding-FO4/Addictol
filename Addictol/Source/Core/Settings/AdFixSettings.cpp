@@ -182,7 +182,7 @@ namespace Addictol
 	);
 	static dmui::localize::LocalizeString lsFixesTextureUploadWait(
 		"$Setting_FixesTextureUploadWait",
-		"Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading on Fallout 4 1.10.163."
+		"Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading."
 	);
 	static dmui::localize::LocalizeString lsFixesFullPrecisionDecals(
 		"$Setting_FixesFullPrecisionDecals",
@@ -835,7 +835,7 @@ namespace Addictol
 		"Fixes"sv,
 		"bTextureUploadWait"sv,
 		SettingDisplayCategory::kStability,
-		false,
+		true,
 		std::addressof(lsFixesTextureUploadWait),
 		SettingApplyTiming::kNextLaunch
 	};
