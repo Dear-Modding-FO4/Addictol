@@ -74,6 +74,7 @@
 #include <Modules/AdModuleTextureLoadCrash.h>
 #include <Modules/AdModuleTextureCreateCrash.h>
 #include <Modules/AdModuleTextureArraySliceCrash.h>
+#include <Modules/AdModuleTextureUploadWait.h>
 #include <Modules/AdModuleSaveInitialDataCrash.h>
 #include <Modules/AdModuleFullPrecisionDecals.h>
 #include <Modules/AdModuleShaderReferenceEffectLifetime.h>
@@ -230,6 +231,7 @@ static auto sModuleToggleGrassCommand				= std::make_shared<Addictol::ModuleTogg
 static auto sModuleTextureLoadCrash					= std::make_shared<Addictol::ModuleTextureLoadCrash>();
 static auto sModuleTextureCreateCrash				= std::make_shared<Addictol::ModuleTextureCreateCrash>();
 static auto sModuleTextureArraySliceCrash			= std::make_shared<Addictol::ModuleTextureArraySliceCrash>();
+static auto sModuleTextureUploadWait				= std::make_shared<Addictol::ModuleTextureUploadWait>();
 static auto sModuleSaveInitialDataCrash				= std::make_shared<Addictol::ModuleSaveInitialDataCrash>();
 static auto sModuleFullPrecisionDecals				= std::make_shared<Addictol::ModuleFullPrecisionDecals>();
 static auto sModuleShaderReferenceEffectLifetime	= std::make_shared<Addictol::ModuleShaderReferenceEffectLifetime>();
@@ -405,6 +407,7 @@ void AdRegisterModules()
 	modules.Register(sModuleTextureLoadCrash);
 	modules.Register(sModuleTextureCreateCrash);
 	modules.Register(sModuleTextureArraySliceCrash);
+	modules.Register(sModuleTextureUploadWait);
 	modules.Register(sModuleSaveInitialDataCrash);
 	modules.Register(sModuleFullPrecisionDecals);
 	modules.Register(sModuleShaderReferenceEffectLifetime);
