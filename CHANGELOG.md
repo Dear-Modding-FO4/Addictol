@@ -9,6 +9,7 @@
 - Warn To Leave Crash now also covers characters who walk up and wait to talk to you.
 - Skinned Decal Crash now also covers decal cleanup running while new hits land.
 - Removed the "Anim Signed Crash" module; the game already rejects the event IDs it guarded against.
+- Removed the "Workbench Swap" module; it broke the game's locks during ordinary waits, which could leave quest and dialogue scripts missing after startup.
 - Reference Handle Limit Warning: running out of handles returns an empty handle again instead of a leftover one.
 - Over 30 older modules now check the game code before patching and log why they skip when it does not match.
 - Added the "Missing Record Hang" module, fixing endless loading at startup when a mod refers to an NPC package or landscape grass that no longer exists. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.

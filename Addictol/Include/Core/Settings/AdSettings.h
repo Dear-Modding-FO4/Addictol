@@ -43,7 +43,6 @@ namespace Addictol
 	extern BoolSetting bFixesSafeExit;
 	extern BoolSetting bFixesUnalignedLoad;
 	extern BoolSetting bFixesCellInit;
-	extern BoolSetting bFixesWorkbenchSwap;
 	extern I32Setting nFixesMaxStdIO;
 	extern BoolSetting bFixesMovementPlanner;
 	extern BoolSetting bFixesCompanionStrayBullet;

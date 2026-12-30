@@ -25,7 +25,6 @@ $Setting_FixesBGSAIWorldLocationRefRadius	Fixes a crash with BGSAIWorldLocationR
 $Setting_FixesSafeExit	Fixes crashes/freezes related to exiting the game. Covers both F4SE-plugin shutdown crashes and the quit-to-desktop freeze.
 $Setting_FixesUnalignedLoad	Fixes a crash related to SIMD intrinsics with an aligned move on unaligned memory.
 $Setting_FixesCellInit	Fixes a crash where a form does not get converted to a form pointer on unloaded cells.
-$Setting_FixesWorkbenchSwap	Fixes a crash when you are scrapping or swapping many inventory items in the workbench.
 $Setting_FixesMaxStdIO	Sets the maximum stdio handles. -1 selects 512; the runtime cap is 2048 on OG and 8192 on NG/AE.
 $Setting_FixesMovementPlanner	Fixes a bug where the Movement Planner crashes with non-actors.
 $Setting_FixesCompanionStrayBullet	Stops companions/teammates from shooting the player during and shortly after combat (re-equips their weapons on combat exit).
