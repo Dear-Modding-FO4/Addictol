@@ -102,6 +102,9 @@ namespace Addictol
 	extern BoolSetting bFixesStaleFireNode;
 	extern BoolSetting bFixesSunShadowFlicker;
 	extern BoolSetting bFixesSunOcclusionFlush;
+	extern BoolSetting bFixesCombatMusicCutoff;
+	extern BoolSetting bFixesThunderUptime;
+	extern BoolSetting bFixesPipBoyMapZoom;
 	extern BoolSetting bFixesFootIkRaycastCrash;
 	extern BoolSetting bFixesCreatedRefBaseCrash;
 	extern BoolSetting bFixesEffectItemConditions;
