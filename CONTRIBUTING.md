@@ -53,7 +53,7 @@ tools, and `Depends/` the submodules and vendored libraries. `commonlibf4` provi
 Crash logging ships separately as
 [AddictolCrashLogger](https://github.com/Dear-Modding-FO4/AddictolCrashLogger), and DearModdingUI
 is a separate mod. The menu draws only through DearModdingUI's `dmui::ui` interface; it compiles no
-Dear ImGui sources and requires a host serving DearModdingUI ABI major 2 (any minor).
+Dear ImGui sources and requires DearModdingUI 0.3.0 or newer (ABI major 3).
 
 ## The module model
 
@@ -131,10 +131,10 @@ bool ModuleUnalignedLoad::DoInstall([[maybe_unused]] F4SE::MessagingInterface::M
 Each setting is declared once, in the registry under `Addictol/Source/Core/Settings`:
 
 ```cpp
-static dmui::localize::LocalizeString lsFixesUnalignedLoad(
+static constexpr SettingText lsFixesUnalignedLoad{
 	"$Setting_FixesUnalignedLoad",
 	"Fixes a crash related to SIMD intrinsics with an aligned move on unaligned memory."
-);
+};
 
 BoolSetting bFixesUnalignedLoad{
 	"Fixes"sv,
@@ -146,7 +146,7 @@ BoolSetting bFixesUnalignedLoad{
 };
 ```
 
-The `LocalizeString` text is the fallback; repeat it under the same `$Setting_` key in
+The `SettingText` text becomes the comment in `Addictol.toml`; repeat it under the same `$Setting_` key in
 `data/interface/Translations/Addictol_en.txt`.
 
 The types are `BoolSetting`, `F32Setting`, `I32Setting`, `U32Setting` and `StrSetting`; numeric

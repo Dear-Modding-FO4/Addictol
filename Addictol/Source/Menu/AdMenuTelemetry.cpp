@@ -1,23 +1,55 @@
-﻿#include <Core/AdClock.h>
+#include <Core/AdClock.h>
 #include <Menu/AdMenu.h>
+#include <Menu/AdMenuPages.h>
+#include <Menu/AdMenuTargets.h>
 #include <Telemetry/AdTelemetryHub.h>
-#include <Menu/AdMenuTelemetry.h>
-#include <Menu/AdMenuFormatting.h>
-#include <Menu/AdMenuTable.h>
 
-#include <DearModdingUI/UI.h>
-
+#include <algorithm>
 #include <array>
-#include <cfloat>
+#include <optional>
+#include <string>
+#include <vector>
 
-namespace Addictol
+namespace Addictol::Menu
 {
 	namespace
 	{
-		using namespace MenuUi;
-		using Menu::FormatTranslated;
-		using Menu::ReportPresentationResult;
-		using Menu::Translate;
+		enum class TelemetryPanel : uint8_t
+		{
+			kOverview,
+			kMemory,
+			kDecompression,
+			kStability,
+			kAudio
+		};
+
+		struct TelemetryMetricGroup
+		{
+			// Literals: the prefix is also the table's id.
+			const char* prefix;
+			const char* heading;
+			TelemetryPanel panel;
+		};
+
+		constexpr std::array kMetricGroups{
+			TelemetryMetricGroup{ "process.", "$Menu_Telemetry_Group_Process", TelemetryPanel::kMemory },
+			TelemetryMetricGroup{ "system.", "$Menu_Telemetry_Group_System", TelemetryPanel::kMemory },
+			TelemetryMetricGroup{ "gpu.", "$Menu_Telemetry_Group_Gpu", TelemetryPanel::kMemory },
+			TelemetryMetricGroup{ "allocator.", "$Menu_Telemetry_Group_Allocator", TelemetryPanel::kMemory },
+			TelemetryMetricGroup{ "zlib.", "$Menu_Telemetry_Group_Zlib", TelemetryPanel::kDecompression },
+			TelemetryMetricGroup{ "escape.", "$Menu_Telemetry_Group_Escape", TelemetryPanel::kStability },
+			TelemetryMetricGroup{ "references.", "$Menu_Telemetry_Group_References", TelemetryPanel::kStability },
+			TelemetryMetricGroup{ "modules.", "$Menu_Telemetry_Group_Modules", TelemetryPanel::kStability },
+			TelemetryMetricGroup{ "plugin.", "$Menu_Telemetry_Group_Plugin", TelemetryPanel::kStability },
+			TelemetryMetricGroup{ "esp.", "$Menu_Telemetry_Group_Esp", TelemetryPanel::kStability },
+			TelemetryMetricGroup{ "audio.", "$Menu_Telemetry_Group_Audio", TelemetryPanel::kAudio }
+		};
+
+		constexpr std::array kOverviewMetrics{
+			"frame.mean_ms"sv, "frame.max_ms"sv, "frame.min_ms"sv, "frame.max_offset_ms"sv,
+			"process.working_set_bytes"sv, "gpu.vram_used_bytes"sv,
+			"references.handle_usage"sv, "modules.install_failures"sv, "audio.glitches"sv
+		};
 
 		struct TelemetryMenuCache
 		{
@@ -57,497 +89,410 @@ namespace Addictol
 
 		void RefreshCache() noexcept
 		{
-			auto& s_cache = MenuCache();
-			const auto frequency = Addictol::GetQpcFrequency();
-			const auto now = Addictol::ReadQpc();
+			auto& cache = MenuCache();
+			const auto frequency = GetQpcFrequency();
+			const auto now = ReadQpc();
 			if (!ShouldRefreshPanel(
-					s_cache.attempted,
+					cache.attempted,
 					now,
-					s_cache.refreshedAtQpc,
+					cache.refreshedAtQpc,
 					frequency,
-					Menu::RefreshMs()))
+					RefreshMs()))
 				return;
 
-			const auto start = Addictol::ReadQpc();
+			const auto start = ReadQpc();
 			const auto& hub = Telemetry::Hub();
-			if (hub.CopyLatest(s_cache.candidate) &&
-				(!s_cache.hasData ||
-					s_cache.candidate.sequence != s_cache.current.sequence))
+			if (hub.CopyLatest(cache.candidate) &&
+				(!cache.hasData ||
+					cache.candidate.sequence != cache.current.sequence))
 			{
-				std::swap(s_cache.previous, s_cache.current);
-				std::swap(s_cache.current, s_cache.candidate);
-				s_cache.hasData = true;
+				std::swap(cache.previous, cache.current);
+				std::swap(cache.current, cache.candidate);
+				cache.hasData = true;
 
 				const auto columns = hub.Columns();
 				const auto frameColumn = FindColumn(columns, "frame.mean_ms"sv);
-				s_cache.frameTimeCount = 0;
+				cache.frameTimeCount = 0;
 				if (frameColumn < columns.size())
 				{
 					const auto count =
-						hub.CopyMetricHistory(frameColumn, s_cache.history);
+						hub.CopyMetricHistory(frameColumn, cache.history);
 					for (size_t index = 0; index < count; ++index)
 					{
-						if (s_cache.history[index].valid)
+						if (cache.history[index].valid)
 						{
-							s_cache.frameTimes[s_cache.frameTimeCount++] =
-								static_cast<float>(s_cache.history[index].value);
+							cache.frameTimes[cache.frameTimeCount++] =
+								static_cast<float>(cache.history[index].value);
 						}
 					}
 				}
 			}
-			s_cache.stats = hub.Stats();
-			s_cache.capture = {};
-			(void)hub.CopyCaptureStatus(s_cache.capture);
-			s_cache.frameRecordCount = hub.CopyFrameRecords(s_cache.frameRecords);
+			cache.stats = hub.Stats();
+			cache.capture = {};
+			(void)hub.CopyCaptureStatus(cache.capture);
+			cache.frameRecordCount = hub.CopyFrameRecords(cache.frameRecords);
 
-			const auto finish = Addictol::ReadQpc();
-			s_cache.refreshedAtQpc = finish;
-			s_cache.refreshTicks = finish > start ? finish - start : 0;
-			s_cache.attempted = true;
+			const auto finish = ReadQpc();
+			cache.refreshedAtQpc = finish;
+			cache.refreshTicks = finish > start ? finish - start : 0;
+			cache.attempted = true;
+		}
+
+		[[nodiscard]] constexpr bool IsCumulative(std::string_view a_key) noexcept
+		{
+			return a_key.starts_with("escape."sv) ||
+				a_key.starts_with("modules."sv) ||
+				a_key.starts_with("profile."sv) ||
+				a_key == "audio.glitches"sv;
 		}
 
 		[[nodiscard]] MetricValue IntervalDelta(
 			size_t a_index,
 			std::string_view a_key) noexcept
 		{
-			const auto& s_cache = MenuCache();
-			if (!IsCumulativeTelemetryMetric(a_key) ||
-				!s_cache.previous.sequence ||
-				s_cache.previous.sequence + 1 != s_cache.current.sequence ||
-				a_index >= s_cache.previous.values.size() ||
-				a_index >= s_cache.current.values.size())
+			const auto& cache = MenuCache();
+			if (!IsCumulative(a_key) ||
+				!cache.previous.sequence ||
+				cache.previous.sequence + 1 != cache.current.sequence ||
+				a_index >= cache.previous.values.size() ||
+				a_index >= cache.current.values.size())
 				return {};
 
-			const auto current = s_cache.current.values[a_index];
-			const auto previous = s_cache.previous.values[a_index];
+			const auto current = cache.current.values[a_index];
+			const auto previous = cache.previous.values[a_index];
 			if (!current.valid || !previous.valid || current.value < previous.value)
 				return {};
 			return { current.value - previous.value, true };
 		}
 
-		void DrawDisplay(const TelemetryValueDisplay& a_display) noexcept
+		[[nodiscard]] std::string FormatBytes(double a_bytes)
 		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(), a_display.Text(),
-				a_display.valid ? Menu::kBodyText : Menu::kMutedText));
+			static constexpr std::array units{ "B"sv, "KiB"sv, "MiB"sv, "GiB"sv, "TiB"sv };
+			size_t unit{ 0 };
+			while (a_bytes >= 1024.0 && unit + 1 < units.size())
+			{
+				a_bytes /= 1024.0;
+				++unit;
+			}
+			return std::format("{:.{}f} {}", a_bytes, unit ? 2 : 0, units[unit]);
 		}
 
-		void DrawMetricRow(
-			size_t a_index,
-			std::string_view a_label,
-			std::span<const MetricDescriptor> a_columns) noexcept
+		[[nodiscard]] std::string FormatValue(double a_value, Unit a_unit)
 		{
-			const auto& s_cache = MenuCache();
-			const auto& descriptor = a_columns[a_index];
-			const auto value = a_index < s_cache.current.values.size() ?
-				s_cache.current.values[a_index] : MetricValue{};
-			const auto display = FormatTelemetryValue(value, descriptor.unit);
-
-			dmui::ui::TableNextRow();
-			(void)dmui::ui::TableNextColumn();
-			dmui::ui::TextUnformatted(a_label.data(), a_label.data() + a_label.size());
-			(void)dmui::ui::TableNextColumn();
-			DrawDisplay(display);
-			(void)dmui::ui::TableNextColumn();
-			if (display.progress)
+			switch (a_unit)
 			{
-				const auto color = display.fraction >= 0.9f ?
-					dmui::ToUIVec4(Menu::ThemeColors().error) :
-					display.fraction >= 0.75f ?
-						dmui::ToUIVec4(Menu::ThemeColors().warning) :
-						dmui::ToUIVec4(Menu::ThemeColors().accentMuted);
-				dmui::ui::PushStyleColor(dmui::ui::Color::kPlotHistogram, color);
-				dmui::ui::ProgressBar(display.fraction, dmui::ui::Vec2(-FLT_MIN, 0.0f), "");
-				dmui::ui::PopStyleColor();
-			}
-			else if (IsCumulativeTelemetryMetric(descriptor.key))
-			{
-				const auto delta = IntervalDelta(a_index, descriptor.key);
-				if (delta.valid)
-					ReportPresentationResult(dmui::DrawStyledText(
-						Menu::Client(), Print("+%.0f", delta.value), Menu::kBodyText));
-				else
-					ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), "-", Menu::kMutedText));
+			case Unit::kBytes:
+				return FormatBytes(a_value);
+			case Unit::kPercent:
+				return std::format("{:.2f}%", a_value);
+			case Unit::kMilliseconds:
+				return std::format("{:.3f} ms", a_value);
+			default:
+				return std::format("{:.0f}", a_value);
 			}
 		}
 
-		void DrawFpsRow(std::span<const MetricDescriptor> a_columns) noexcept
+		struct MetricRow
 		{
-			const auto& s_cache = MenuCache();
+			std::string_view label;
+			// Empty while there is no valid sample.
+			std::string value;
+			std::optional<double> usagePercent;
+			std::string change;
+		};
+
+		[[nodiscard]] MetricRow MakeRow(size_t a_index, const MetricDescriptor& a_column, std::string_view a_label)
+		{
+			const auto& values = MenuCache().current.values;
+			MetricRow row{ .label = a_label };
+			if (a_index >= values.size() || !values[a_index].valid)
+				return row;
+			row.value = FormatValue(values[a_index].value, a_column.unit);
+			if (a_column.unit == Unit::kPercent)
+				row.usagePercent = values[a_index].value;
+			else if (const auto delta = IntervalDelta(a_index, a_column.key); delta.valid)
+				row.change = std::format("+{:.0f}", delta.value);
+			return row;
+		}
+
+		[[nodiscard]] MetricRow MakeFpsRow(std::span<const MetricDescriptor> a_columns)
+		{
+			const auto& current = MenuCache().current;
 			const auto index = FindColumn(a_columns, "frame.count"sv);
-			const auto valid = index < a_columns.size() &&
-				index < s_cache.current.values.size() &&
-				s_cache.current.values[index].valid &&
-				s_cache.current.intervalMs > 0.0;
-
-			dmui::ui::TableNextRow();
-			(void)dmui::ui::TableNextColumn();
-			dmui::ui::TextUnformatted("frame.fps");
-			(void)dmui::ui::TableNextColumn();
-			if (valid)
-			{
-				ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), Print(
-					"%.2f fps",
-					s_cache.current.values[index].value * 1000.0 /
-						s_cache.current.intervalMs), Menu::kBodyText));
-			}
-			else
-				ReportPresentationResult(dmui::DrawStyledText(Menu::Client(), "-", Menu::kMutedText));
-			(void)dmui::ui::TableNextColumn();
+			MetricRow row{ .label = "frame.fps"sv };
+			if (index < current.values.size() && current.values[index].valid && current.intervalMs > 0.0)
+				row.value = std::format("{:.2f} fps", current.values[index].value * 1000.0 / current.intervalMs);
+			return row;
 		}
 
-		template<class Label>
-		void DrawMetricTable(const char* a_id, Label&& a_label, bool a_fps = false) noexcept
+		void DrawOptionalText(std::string_view a_text)
 		{
-			constexpr auto flags =
-				dmui::ui::TableFlags::kResizable | dmui::ui::TableFlags::kRowBg |
-				dmui::ui::TableFlags::kBordersInner | dmui::ui::TableFlags::kBordersOuter;
-			if (!dmui::ui::BeginTable(a_id, 3, flags))
-				return;
+			ui::Text(a_text.empty() ? "-"sv : a_text, { .tone = a_text.empty() ? Tone::kMuted : Tone::kInherit });
+		}
 
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Metric", "Metric"),
-				dmui::ui::TableColumnFlags::kWidthStretch,
-				0.52f);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Value", "Value"),
-				dmui::ui::TableColumnFlags::kWidthFixed,
-				150.0f);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_ChangeUsage", "Change / usage"),
-				dmui::ui::TableColumnFlags::kWidthStretch,
-				0.30f);
-			dmui::ui::TableHeadersRow();
+		void DrawMetricTable(dmui::CStr a_id, std::span<const MetricRow> a_rows)
+		{
+			if (ui::Table table{ a_id, { .columns = {
+					{ .label = "$Menu_Telemetry_Column_Metric", .cell = ui::Fill(3) },
+					{ .label = "$Menu_Telemetry_Column_Value", .cell = ui::Fill(2) },
+					{ .label = "$Menu_Telemetry_Column_ChangeUsage", .cell = ui::Fill(2) } } } })
+			{
+				for (const auto& row : a_rows)
+				{
+					table.Next();
+					ui::Text(row.label);
+					table.Next();
+					DrawOptionalText(row.value);
+					table.Next();
+					if (!row.usagePercent)
+					{
+						ui::Text(row.change);
+						continue;
+					}
+					const auto tone = *row.usagePercent >= 90.0 ? Tone::kError :
+						*row.usagePercent >= 75.0 ? Tone::kWarning : Tone::kAccentMuted;
+					ui::ProgressBar(static_cast<float>(std::clamp(*row.usagePercent / 100.0, 0.0, 1.0)), { .tone = tone });
+				}
+			}
+		}
+
+		void DrawOverviewMetrics()
+		{
 			const auto columns = Telemetry::Hub().Columns();
-			if (a_fps)
-				DrawFpsRow(columns);
+			std::vector rows{ MakeFpsRow(columns) };
 			for (size_t index = 0; index < columns.size(); ++index)
 			{
-				const auto label = a_label(columns[index].key);
-				if (!label.empty())
-					DrawMetricRow(index, label, columns);
+				if (std::ranges::contains(kOverviewMetrics, columns[index].key))
+					rows.push_back(MakeRow(index, columns[index], columns[index].key));
 			}
-			dmui::ui::EndTable();
+			if (ui::Section section{ "metrics", { .title = "$Menu_Telemetry_KeyMetricsHeader", .icon = "gauge" } })
+				DrawMetricTable("overview", rows);
 		}
 
-		void DrawOverviewMetrics() noexcept
+		// False when no source of the group is running.
+		bool DrawMetricGroup(const TelemetryMetricGroup& a_group)
 		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Telemetry_KeyMetricsHeader", "Key metrics"),
-				Menu::kHeadingText));
-			DrawMetricTable(
-				"TelemetryOverviewMetrics",
-				[](std::string_view a_key) noexcept {
-					for (const auto key : kTelemetryOverviewMetrics)
+			const std::string_view prefix{ a_group.prefix };
+			const auto columns = Telemetry::Hub().Columns();
+			std::vector<MetricRow> rows;
+			for (size_t index = 0; index < columns.size(); ++index)
+			{
+				if (columns[index].key.starts_with(prefix))
+					rows.push_back(MakeRow(index, columns[index], columns[index].key.substr(prefix.size())));
+			}
+			if (rows.empty())
+				return false;
+			if (ui::Section section{ a_group.prefix, { .title = a_group.heading, .icon = "none" } })
+				DrawMetricTable("metrics", rows);
+			return true;
+		}
+
+		void DrawFrameHistory()
+		{
+			const auto& cache = MenuCache();
+			if (ui::Section section{ "history", { .title = "$Menu_Telemetry_FrameHistoryHeader", .icon = "chart-line" } })
+			{
+				const std::span samples{ cache.frameTimes.data(), cache.frameTimeCount };
+				if (samples.empty())
+				{
+					ui::Text("$Menu_Telemetry_NoFrameSamples", { .tone = Tone::kMuted });
+					return;
+				}
+				// The headroom keeps the tallest frame off the overlay text.
+				ui::Plot("frame-time", samples,
+					{ .max = std::ranges::max(samples) * 1.25f, .heightUnits = 6, .overlayText = "$Menu_Telemetry_MeanFrameTimeLabel" });
+			}
+		}
+
+		void DrawFrameRecords()
+		{
+			const auto& cache = MenuCache();
+			if (ui::Section section{ "records", { .title = "$Menu_Telemetry_FrameRecordsHeader", .icon = "timer" } })
+			{
+				if (!cache.frameRecordCount)
+				{
+					ui::Text("$Menu_Telemetry_NoFrameRecords", { .tone = Tone::kMuted });
+					return;
+				}
+				if (ui::Table table{ "records", { .columns = {
+						{ .label = "$Menu_Telemetry_Column_QpcTime" },
+						{ .label = "$Menu_Telemetry_Column_FrameTime" } } } })
+				{
+					const auto frequency = static_cast<double>(GetQpcFrequency());
+					for (const auto& record : std::span{ cache.frameRecords.data(), cache.frameRecordCount })
 					{
-						if (a_key == key)
-							return key;
+						table.Next();
+						ui::Text(std::format("{:.3f} s", frequency > 0.0 ? static_cast<double>(record.qpc) / frequency : 0.0));
+						table.Next();
+						ui::Text(FormatValue(static_cast<double>(record.durationUs) / 1000.0, Unit::kMilliseconds));
 					}
-					return ""sv;
-				},
-				true);
-		}
-
-		void DrawMetricGroup(const TelemetryMetricGroup& a_group) noexcept
-		{
-			const auto heading = a_group.headingKey ?
-				Translate(a_group.headingKey, a_group.heading) :
-				a_group.heading.data();
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(), heading, Menu::kHeadingText));
-			DrawMetricTable(
-				a_group.prefix.data(),
-				[&a_group](std::string_view a_key) noexcept {
-					return a_key.starts_with(a_group.prefix) ?
-						TelemetryMetricLabel(a_key) : ""sv;
-				});
-		}
-
-		void DrawFrameHistory() noexcept
-		{
-			const auto& s_cache = MenuCache();
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Telemetry_FrameHistoryHeader", "Frame time history"),
-				Menu::kHeadingText));
-			if (!s_cache.frameTimeCount)
-			{
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(),
-					Translate("$Menu_Telemetry_NoFrameSamples", "No valid frame-time samples are available."),
-					Menu::kMutedText));
-				return;
+				}
 			}
-			dmui::ui::PlotLines(
-				"##TelemetryFrameTime",
-				s_cache.frameTimes.data(),
-				static_cast<int>(s_cache.frameTimeCount),
-				0,
-				Translate("$Menu_Telemetry_MeanFrameTimeLabel", "Mean frame time (ms)"),
-				FLT_MAX,
-				FLT_MAX,
-				dmui::ui::Vec2(0.0f, 100.0f));
 		}
 
-		void DrawFrameRecords() noexcept
+		void SortSeries(std::vector<const SeriesSample*>& a_rows, uint32_t a_column, bool a_descending)
 		{
-			const auto& s_cache = MenuCache();
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Telemetry_FrameRecordsHeader", "Recent frame records"),
-				Menu::kHeadingText));
-			if (!s_cache.frameRecordCount)
+			const auto sortBy = [&](auto a_member) {
+				if (a_descending)
+					std::ranges::stable_sort(a_rows, std::ranges::greater{}, a_member);
+				else
+					std::ranges::stable_sort(a_rows, std::ranges::less{}, a_member);
+			};
+			switch (a_column)
 			{
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(),
-					Translate("$Menu_Telemetry_NoFrameRecords", "No frame has crossed the recording threshold."),
-					Menu::kMutedText));
-				return;
+			case 0:
+				return sortBy(&SeriesSample::series);
+			case 1:
+				return sortBy(&SeriesSample::bucket);
+			case 2:
+				return sortBy(&SeriesSample::calls);
+			case 3:
+				return sortBy(&SeriesSample::ticks);
+			default:
+				return sortBy(&SeriesSample::bytes);
 			}
-			const auto style = Menu::StyleMetrics();
-			if (!style)
-				return;
-			const auto tableHeight =
-				dmui::ui::GetTextLineHeightWithSpacing() *
-					static_cast<float>(s_cache.frameRecords.size() + 1) +
-				style->cellPadding.y * 2.0f;
-			if (!dmui::ui::BeginTable(
-					"TelemetryFrameRecords",
-					2,
-					Menu::kDiagnosticTableFlags,
-					dmui::ui::Vec2(0.0f, tableHeight)))
-				return;
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_QpcTime", "QPC time"),
-				dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_FrameTime", "Frame time"),
-				dmui::ui::TableColumnFlags::kWidthFixed);
-			dmui::ui::TableHeadersRow();
-			const auto frequency = Addictol::GetQpcFrequency();
-			for (size_t index = 0; index < s_cache.frameRecordCount; ++index)
-			{
-				const auto& record = s_cache.frameRecords[index];
-				const auto seconds = frequency ?
-					static_cast<double>(record.qpc) / static_cast<double>(frequency) : 0.0;
-				dmui::ui::TableNextRow();
-				(void)dmui::ui::TableNextColumn();
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), Print("%.3f s", seconds), Menu::kBodyText));
-				(void)dmui::ui::TableNextColumn();
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), FormatMs(static_cast<double>(record.durationUs) / 1000.0),
-					Menu::kBodyText));
-			}
-			dmui::ui::EndTable();
 		}
 
-		void DrawSeries() noexcept
+		bool DrawSeries()
 		{
-			const auto& s_cache = MenuCache();
-			dmui::ui::PanelScope panel{
-				"TelemetrySeriesPanel", { 0.0f, 260.0f }, dmui::ui::PanelFlags::kScrollable };
-			if (!panel)
-				return;
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Telemetry_SeriesHeader", "Series"),
-				Menu::kHeadingText));
-			if (!dmui::ui::BeginTable(
-					"TelemetrySeries", 5, Menu::SortableTableFlags(Menu::kStaticDiagnosticTableFlags)))
-				return;
-			constexpr auto kCountColumn =
-				dmui::ui::TableColumnFlags::kWidthFixed |
-				dmui::ui::TableColumnFlags::kPreferSortDescending;
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Series", "Series"),
-				dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Bucket", "Bucket"),
-				dmui::ui::TableColumnFlags::kWidthStretch);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Calls", "Calls"),
-				kCountColumn);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Ticks", "Ticks"),
-				kCountColumn);
-			dmui::ui::TableSetupColumn(
-				Translate("$Menu_Telemetry_Column_Bytes", "Bytes"),
-				kCountColumn);
-			dmui::ui::TableHeadersRow();
-
 			std::vector<const SeriesSample*> rows;
-			for (const auto& sample : s_cache.current.series)
+			for (const auto& sample : MenuCache().current.series)
 			{
 				if (sample.calls || sample.ticks || sample.bytes)
 					rows.push_back(&sample);
 			}
-			Menu::SortTableRows(rows, [](int32_t a_column, const SeriesSample& a_lhs, const SeriesSample& a_rhs) -> std::weak_ordering {
-				switch (a_column)
-				{
-				case 1:
-					return a_lhs.bucket <=> a_rhs.bucket;
-				case 2:
-					return a_lhs.calls <=> a_rhs.calls;
-				case 3:
-					return a_lhs.ticks <=> a_rhs.ticks;
-				case 4:
-					return a_lhs.bytes <=> a_rhs.bytes;
-				default:
-					return a_lhs.series <=> a_rhs.series;
-				}
-			});
-			for (const auto* row : rows)
+			if (rows.empty())
+				return false;
+			if (ui::Section section{ "series", { .title = "$Menu_Telemetry_SeriesHeader", .icon = "none" } })
 			{
-				const auto& sample = *row;
-				dmui::ui::TableNextRow();
-				(void)dmui::ui::TableNextColumn();
-				dmui::ui::TextUnformatted(
-					sample.series.data(), sample.series.data() + sample.series.size());
-				(void)dmui::ui::TableNextColumn();
-				dmui::ui::TextUnformatted(
-					sample.bucket.data(), sample.bucket.data() + sample.bucket.size());
-				(void)dmui::ui::TableNextColumn();
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), FormatCount(sample.calls), Menu::kBodyText));
-				(void)dmui::ui::TableNextColumn();
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), FormatCount(sample.ticks), Menu::kBodyText));
-				(void)dmui::ui::TableNextColumn();
-				ReportPresentationResult(dmui::DrawStyledText(
-					Menu::Client(), FormatBytes(sample.bytes), Menu::kBodyText));
+				if (ui::Table table{ "series", { .sortable = true, .sortClearable = true, .columns = {
+						{ .label = "$Menu_Telemetry_Column_Series", .cell = ui::Fill(2) },
+						{ .label = "$Menu_Telemetry_Column_Bucket", .cell = ui::Fill(2) },
+						{ .label = "$Menu_Telemetry_Column_Calls", .descending = true },
+						{ .label = "$Menu_Telemetry_Column_Ticks", .descending = true },
+						{ .label = "$Menu_Telemetry_Column_Bytes", .descending = true } } } })
+				{
+					if (const auto column = table.SortColumn())
+						SortSeries(rows, *column, table.SortDescending());
+					for (const auto* const row : rows)
+					{
+						table.Next();
+						ui::Text(row->series);
+						table.Next();
+						ui::Text(row->bucket);
+						table.Next();
+						ui::Text(std::to_string(row->calls));
+						table.Next();
+						ui::Text(std::to_string(row->ticks));
+						table.Next();
+						ui::Text(FormatBytes(static_cast<double>(row->bytes)));
+					}
+				}
 			}
-			dmui::ui::EndTable();
+			return true;
 		}
 
-		void DrawOverviewStatus() noexcept
+		[[nodiscard]] const char* CaptureLabel(TelemetryCaptureState a_state) noexcept
 		{
-			const auto& s_cache = MenuCache();
-			if (s_cache.stats.operationProfilingEnabled)
+			switch (a_state)
 			{
-				const auto captureState = [&]() noexcept -> const char* {
-					switch (s_cache.capture.state)
-					{
-					case TelemetryCaptureState::kActive:
-						return Translate("$Menu_Telemetry_CaptureActive", "active");
-					case TelemetryCaptureState::kComplete:
-						return Translate("$Menu_Telemetry_CaptureComplete", "complete");
-					case TelemetryCaptureState::kIncomplete:
-						return Translate("$Menu_Telemetry_CaptureIncomplete", "incomplete");
-					default:
-						return Translate("$Menu_Telemetry_CaptureDisabled", "disabled");
-					}
-				}();
-				const auto modeText = FormatTranslated(
-					"$Menu_Telemetry_StatusMode",
-					"Mode telemetry {}  profiling {}  capture {}",
-					{
-						s_cache.stats.ordinaryTelemetryEnabled ?
-							Translate("$Menu_Common_On", "on") :
-							Translate("$Menu_Common_Off", "off"),
-						s_cache.stats.operationProfilingEnabled ?
-							Translate("$Menu_Common_On", "on") :
-							Translate("$Menu_Common_Off", "off"),
-						captureState
-					});
-				dmui::ui::TextUnformatted(modeText.c_str());
+			case TelemetryCaptureState::kActive:
+				return "$Menu_Telemetry_CaptureActive";
+			case TelemetryCaptureState::kComplete:
+				return "$Menu_Telemetry_CaptureComplete";
+			case TelemetryCaptureState::kIncomplete:
+				return "$Menu_Telemetry_CaptureIncomplete";
+			default:
+				return "$Menu_Telemetry_CaptureDisabled";
 			}
+		}
 
-			const auto sampleText = FormatTranslated(
-				"$Menu_Telemetry_StatusSample",
-				"Sample {}  interval {} ms  late {} ms",
-				{
-					FormatCount(s_cache.current.sequence),
-					Print("%.3f", s_cache.current.intervalMs),
-					Print("%.3f", s_cache.current.latenessMs)
-				});
-			dmui::ui::TextUnformatted(sampleText.c_str());
+		void DrawOverviewStatus()
+		{
+			const auto& cache = MenuCache();
+			const auto& stats = cache.stats;
+			ui::Text(Format("$Menu_Telemetry_StatusSample", cache.current.sequence,
+				std::format("{:.3f}", cache.current.intervalMs), std::format("{:.3f}", cache.current.latenessMs)));
+			ui::Text(Format("$Menu_Telemetry_StatusRing",
+				stats.overwrittenSamples, stats.skippedSamples, stats.frameRecordOverflows));
+			if (!stats.operationProfilingEnabled)
+				return;
 
-			const auto ringText = FormatTranslated(
-				"$Menu_Telemetry_StatusRing",
-				"Ring overwrites {}  skipped {}  frame-record overflows {}",
-				{
-					FormatCount(s_cache.stats.overwrittenSamples),
-					FormatCount(s_cache.stats.skippedSamples),
-					FormatCount(s_cache.stats.frameRecordOverflows)
-				});
-			dmui::ui::TextUnformatted(ringText.c_str());
+			const auto state = [](bool a_on) {
+				return Client().Translate(a_on ? "$Menu_Common_On" : "$Menu_Common_Off");
+			};
+			const auto& profile = stats.operationProfile;
+			ui::Text(Format("$Menu_Telemetry_StatusMode", state(stats.ordinaryTelemetryEnabled),
+				state(stats.operationProfilingEnabled), Client().Translate(CaptureLabel(cache.capture.state))));
+			ui::Text(Format("$Menu_Telemetry_StatusProfile1",
+				profile[OperationProfileQuality::kAcceptedRecords],
+				profile[OperationProfileQuality::kCapacityDrops],
+				profile[OperationProfileQuality::kAdmissionContentionDrops] +
+					profile[OperationProfileQuality::kPublicationContentionDrops],
+				profile[OperationProfileQuality::kStaleTokens],
+				profile[OperationProfileQuality::kUnfinishedOperations]));
+			ui::Text(Format("$Menu_Telemetry_StatusProfile2",
+				profile[OperationProfileQuality::kInvalidResults],
+				profile[OperationProfileQuality::kProducerCapacityDrops]));
+		}
 
-			if (s_cache.stats.operationProfilingEnabled)
+		void DrawOverview()
+		{
+			DrawOverviewStatus();
+			DrawFrameHistory();
+			DrawOverviewMetrics();
+			DrawFrameRecords();
+		}
+
+		void DrawGroups(TelemetryPanel a_panel)
+		{
+			auto drawn = false;
+			for (const auto& group : kMetricGroups)
 			{
-				const auto& profile = s_cache.stats.operationProfile;
-				const auto profileLine1 = FormatTranslated(
-					"$Menu_Telemetry_StatusProfile1",
-					"Profile accepted {}  capacity {}  contention {}  stale {}  unfinished {}",
-					{
-						FormatCount(profile[OperationProfileQuality::kAcceptedRecords]),
-						FormatCount(profile[OperationProfileQuality::kCapacityDrops]),
-						FormatCount(
-							profile[OperationProfileQuality::kAdmissionContentionDrops] +
-							profile[OperationProfileQuality::kPublicationContentionDrops]),
-						FormatCount(profile[OperationProfileQuality::kStaleTokens]),
-						FormatCount(profile[OperationProfileQuality::kUnfinishedOperations])
-					});
-				dmui::ui::TextUnformatted(profileLine1.c_str());
-
-				const auto profileLine2 = FormatTranslated(
-					"$Menu_Telemetry_StatusProfile2",
-					"Profile invalid results {}  producer-capacity drops {}",
-					{
-						FormatCount(profile[OperationProfileQuality::kInvalidResults]),
-						FormatCount(profile[OperationProfileQuality::kProducerCapacityDrops])
-					});
-				dmui::ui::TextUnformatted(profileLine2.c_str());
+				if (group.panel == a_panel)
+					drawn |= DrawMetricGroup(group);
 			}
+			if (a_panel == TelemetryPanel::kDecompression)
+				drawn |= DrawSeries();
+			if (!drawn)
+				ui::Text("$Menu_Telemetry_NoSources", { .tone = Tone::kMuted, .wrap = true });
+		}
+
+		template <TelemetryPanel Panel>
+		void DrawPanel()
+		{
+			RefreshCache();
+			if (!MenuCache().hasData)
+				ui::Text("$Menu_Telemetry_WaitingFirstSample", { .tone = Tone::kMuted });
+			else if constexpr (Panel == TelemetryPanel::kOverview)
+				DrawOverview();
+			else
+				DrawGroups(Panel);
+			DrawRefreshFooter(MenuCache().refreshTicks);
 		}
 	}
 
-	void DrawMenuTelemetryPanel(void* a_context) noexcept
+	void AddTelemetryPages()
 	{
-		const auto& panel = *static_cast<const TelemetryPanelDefinition*>(a_context);
-		RefreshCache();
-		const auto& s_cache = MenuCache();
-
-		// КАКОЙ В ЭТОМ СМЫСЛ? ВЕРОЯТНО ДРЕВНИЙ КОД
-		// 
-		//ReportPresentationResult(dmui::DrawStyledText(
-		//	Menu::Client(), Translate(panel.page.displayName, panel.page.displayName), { .fontRole = DMUI_FONT_ROLE_TITLE }));
-		//ReportPresentationResult(dmui::DrawStyledText(
-		//	Menu::Client(), Translate(panel.page.summary, panel.page.summary), Menu::kMutedText));
-		//dmui::ui::Separator();
-		if (!s_cache.hasData)
-		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Telemetry_WaitingFirstSample", "Waiting for the first sample."),
-				Menu::kMutedText));
-			Menu::DrawRefreshFooter(s_cache.refreshTicks);
+		// The hub has no columns when telemetry is off or failed to start.
+		if (Telemetry::Hub().Columns().empty())
 			return;
-		}
-
-		if (panel.panel == TelemetryPanel::kOverview)
-		{
-			DrawOverviewStatus();
-			dmui::ui::Spacing();
-			DrawFrameHistory();
-			dmui::ui::Spacing();
-			DrawOverviewMetrics();
-			dmui::ui::Spacing();
-			DrawFrameRecords();
-		}
-		else
-		{
-			for (const auto& group : kTelemetryMetricGroups)
-			{
-				if (group.panel != panel.panel)
-					continue;
-				DrawMetricGroup(group);
-				dmui::ui::Spacing();
-			}
-			if (panel.panel == TelemetryPanel::kDecompression)
-				DrawSeries();
-		}
-		Menu::DrawRefreshFooter(s_cache.refreshTicks);
+		if (!Client().AddFrameObserver(&Telemetry::ObserveFrame))
+			LogRefused("telemetry frame observer"sv);
+		AddPage({ .id = "overview", .name = "$Menu_Telemetry_Page_Overview", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Telemetry_Page_OverviewSummary", .icon = "chart-line" },
+			&DrawPanel<TelemetryPanel::kOverview>);
+		AddPage({ .id = "memory", .name = "$Menu_Telemetry_Page_Memory", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Telemetry_Page_MemorySummary", .icon = "memory", .sortKey = 10 },
+			&DrawPanel<TelemetryPanel::kMemory>);
+		AddPage({ .id = "decompression", .name = "$Menu_Telemetry_Page_Decompression", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Telemetry_Page_DecompressionSummary", .icon = "archive", .sortKey = 20 },
+			&DrawPanel<TelemetryPanel::kDecompression>);
+		AddPage({ .id = "stability", .name = "$Menu_Telemetry_Page_Stability", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Telemetry_Page_StabilitySummary", .icon = "shield-check", .sortKey = 30 },
+			&DrawPanel<TelemetryPanel::kStability>);
+		AddPage({ .id = "audio", .name = "$Menu_Telemetry_Page_Audio", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Telemetry_Page_AudioSummary", .icon = "speaker-high", .sortKey = 40 },
+			&DrawPanel<TelemetryPanel::kAudio>);
 	}
 }

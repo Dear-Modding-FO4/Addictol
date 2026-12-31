@@ -1,407 +1,167 @@
-﻿#include <Menu/AdMenu.h>
-#include <Menu/AdMenuChangelog.h>
-#include <Menu/AdMenuFacegenExceptions.h>
-#include <Menu/AdMenuFormatting.h>
-#include <Menu/AdMenuHome.h>
-#include <Menu/AdMenuLogControl.h>
-#include <Menu/AdMenuModules.h>
-#include <Menu/AdMenuSettings.h>
+#include <Menu/AdMenu.h>
+#include <Menu/AdMenuPages.h>
+#include <Menu/AdMenuTargets.h>
 
-#include <Core/AdPlugin.h>
+#include <Core/AdClock.h>
 #include <Core/AdUtils.h>
-#include <Telemetry/AdTelemetryHub.h>
+#include <Core/Settings/AdSettings.h>
 
-#include <REX/REX.h>
 #include <resource_version2.h>
 
 #include <atomic>
-#include <cstring>
-#include <vector>
-#include <functional>
-#include <unordered_map>
+#include <set>
+#include <utility>
 
 namespace Addictol
 {
-	namespace menuDetail
+	namespace
 	{
-		// Приведено в сооствествии с документацией и LocalizeString механизмом
-		inline constexpr std::string_view kClientId{ "addictol" };
+		std::atomic<uint32_t> s_refreshMs{ kMenuMinRefreshMs };
+		dmui::DialogSession s_confirmation;
 
-		static dmui::Client s_client{
-			kClientId,
-			"Addictol",
-			dmui::Version{ VERSION_MAJOR, VERSION_MINOR },
-			Menu::kClientIconName,
-			{},
-			Menu::kClientOptions
-		};
-
-		struct StringHash
+		void ConfigureRefresh() noexcept
 		{
-			using is_transparent = void;
-			[[nodiscard]] size_t operator()(std::string_view a_value) const noexcept
-			{
-				return std::hash<std::string_view>{}(a_value);
-			}
-		};
-
-		struct TranslationEntry
-		{
-			std::string text;
-			bool final{ false };
-		};
-
-		static std::atomic<uint32_t> s_refreshMs{ kMenuMinRefreshMs };
-		static std::atomic<bool> s_connected{ false };
-		static std::vector<Menu::Panel> s_pendingPanels;
-		static DMUI_ThemeColors s_themeColors{};
-
-		void Configure() noexcept
-		{
-			const auto refreshMs = ClampMenuRefreshMs(uAdditionalMenuRefreshMs.GetValue());
-			if (refreshMs != uAdditionalMenuRefreshMs.GetValue())
-			{
-				REX::WARN(
-					"Menu: uMenuRefreshMs {} is outside {}-{} ms; using {} ms."sv,
-					uAdditionalMenuRefreshMs.GetValue(),
-					kMenuMinRefreshMs,
-					kMenuMaxRefreshMs,
-					refreshMs);
-			}
+			const auto configured = uAdditionalMenuRefreshMs.GetValue();
+			const auto refreshMs = ClampMenuRefreshMs(configured);
+			if (refreshMs != configured)
+				REX::WARN("Menu: uMenuRefreshMs {} is outside {}-{} ms; using {} ms."sv,
+					configured, kMenuMinRefreshMs, kMenuMaxRefreshMs, refreshMs);
 			s_refreshMs.store(refreshMs, std::memory_order_relaxed);
 			REX::INFO("Menu: client refresh cadence is {} ms."sv, refreshMs);
 		}
 
-		[[nodiscard]] bool RefreshThemeColors() noexcept
+		void ObserveFrame()
 		{
-			if (const auto colors = s_client.GetThemeColors())
+			static bool s_wasVisible{ false };
+			const auto visible = Menu::Client().State().menuVisible != 0;
+			if (visible && !s_wasVisible)
 			{
-				s_themeColors = *colors;
-				return true;
+				Menu::ReportModuleFailures();
+				Menu::ReportUnresolvedFacegenExceptions();
 			}
-			Menu::ReportPresentationResult(false);
-			return false;
-		}
-
-		void DrawPanel(Menu::Panel a_panel) noexcept
-		{
-			if (!RefreshThemeColors())
-				return;
-			a_panel.draw(a_panel.context);
-		}
-
-		[[nodiscard]] bool RegisterPage(const Menu::Panel& a_panel) noexcept
-		{
-			auto page = a_panel.page;
-			if (page.displayName && page.displayName[0] == '$')
-				page.displayName = Menu::Translate(page.displayName, page.displayName);
-			if (page.summary && page.summary[0] == '$')
-				page.summary = Menu::Translate(page.summary, page.summary);
-
-			const auto registered = s_client.AddPage(
-				page,
-				[a_panel] {
-					DrawPanel(a_panel);
-				});
-			if (!registered)
-			{
-				REX::WARN(
-					"Menu: page \"{}\" rejected, result {}."sv,
-					page.displayName,
-					DMUI_ResultToString(s_client.LastResult()));
-			}
-			return registered.has_value();
-		}
-	}
-
-	bool Menu::RegisterPanel(const Panel& a_panel) noexcept
-	{
-		using namespace menuDetail;
-
-		if (a_panel.gate && !a_panel.gate->GetValue())
-			return true;
-		if (s_connected.load(std::memory_order_acquire))
-			return RegisterPage(a_panel);
-		try
-		{
-			s_pendingPanels.push_back(a_panel);
-			return true;
-		}
-		catch (...)
-		{
-			REX::ERROR(
-				"Menu: could not retain page \"{}\" for registration."sv,
-				a_panel.page.displayName);
-			return false;
-		}
-	}
-
-	const char* Menu::Translate(std::string_view a_key, std::string_view a_fallback) noexcept
-	{
-		using namespace menuDetail;
-
-		static std::unordered_map<
-			std::string,
-			TranslationEntry,
-			StringHash,
-			std::equal_to<>>
-			s_cache;
-
-		try
-		{
-			if (const auto it = s_cache.find(a_key); it != s_cache.end() && it->second.final)
-				return it->second.text.c_str();
-
-			DMUI_Result result{ DMUI_RESULT_OK };
-			auto resolved = dmui::Client::ResolveText(kClientId, a_key, &result);
-
-			auto [it, _] = s_cache.try_emplace(std::string{ a_key });
-			if (resolved)
-			{
-				it->second.text = std::move(*resolved);
-				it->second.final = true;
-			}
-			else
-			{
-				it->second.text.assign(a_fallback);
-				it->second.final = (result != DMUI_RESULT_HOST_NOT_READY);
-			}
-			return it->second.text.c_str();
-		}
-		catch (...)
-		{
-			return a_fallback.data();
-		}
-	}
-
-	std::string Menu::FormatTranslated(std::string_view a_key, std::string_view a_fallback,
-		std::initializer_list<std::string_view> a_args) noexcept
-	{
-		try
-		{
-			std::string result{ Translate(a_key, a_fallback) };
-			size_t searchPos{ 0 };
-			for (const auto arg : a_args)
-			{
-				const auto placeholder = result.find("{}", searchPos);
-				if (placeholder == std::string::npos)
-					break;
-				result.replace(placeholder, 2, arg);
-				searchPos = placeholder + arg.size();
-			}
-			return result;
-		}
-		catch (...)
-		{
-			return std::string{ a_fallback };
+			s_wasVisible = visible;
+			s_confirmation.Poll();
 		}
 	}
 
 	dmui::Client& Menu::Client() noexcept
 	{
-		return menuDetail::s_client;
-	}
-
-	const DMUI_ThemeColors& Menu::ThemeColors() noexcept
-	{
-		return menuDetail::s_themeColors;
-	}
-
-	void Menu::ReportPresentationResult(bool a_succeeded) noexcept
-	{
-		if (a_succeeded)
-			return;
-		const auto result = Client().LastResult();
-		static std::atomic<uint32_t> reported{ DMUI_RESULT_OK };
-		if (reported.exchange(result, std::memory_order_relaxed) != result)
-		{
-			REX::ERROR(
-				"Menu: DearModdingUI presentation failed, result {}."sv,
-				DMUI_ResultToString(result));
-			ReportStatus(DMUI_STATUS_SEVERITY_ERROR,
-				Translate("$Menu_Status_PresentationFailed", "Menu presentation failed. See Addictol.log for details."));
-		}
-	}
-
-	char32_t Menu::IconGlyph(const char* a_name, const char* a_label) noexcept
-	{
-		return Client().ResolveIconGlyph(a_label, a_name).value_or(0);
-	}
-
-	std::optional<DMUI_StyleMetrics> Menu::StyleMetrics() noexcept
-	{
-		auto metrics = Client().GetStyleMetrics();
-		ReportPresentationResult(metrics.has_value());
-		return metrics;
-	}
-
-	void Menu::DrawRefreshFooter(uint64_t a_refreshTicks) noexcept
-	{
-		dmui::ui::Separator();
-		const auto footerText = FormatTranslated(
-			"$Menu_Footer_RefreshCadence",
-			"refresh {} ms, cadence {} ms",
-			{
-				MenuUi::Print("%.3f", QpcToMilliseconds(a_refreshTicks, GetQpcFrequency())),
-				MenuUi::FormatCount(RefreshMs())
-			});
-		ReportPresentationResult(dmui::DrawStyledText(Client(), footerText.c_str(), kMutedText));
-	}
-
-	void Menu::ReportStatus(
-		DMUI_StatusSeverity a_severity,
-		const char* a_message) noexcept
-	{
-		using namespace menuDetail;
-
-		if (!s_connected.load(std::memory_order_acquire))
-			return;
-		if (!s_client.SetStatus(a_severity, a_message))
-		{
-			REX::WARN(
-				"Menu: status report rejected, result {}."sv,
-				DMUI_ResultToString(s_client.LastResult()));
-		}
-	}
-
-	void Menu::Notify(
-		DMUI_StatusSeverity a_severity,
-		const char* a_message) noexcept
-	{
-		if (!Client().PostNotification(a_severity, a_message, 0, "Addictol"))
-			REX::WARN(
-				"Menu: notification rejected, result {}."sv,
-				DMUI_ResultToString(Client().LastResult()));
-	}
-
-	bool Menu::Install() noexcept
-	{
-		using namespace menuDetail;
-
-		Configure();
-		if (!s_client.Connect())
-		{
-			if (!s_client.HostPresent())
-			{
-				REX::INFO(
-					"Menu: DearModdingUI.dll is not loaded; Addictol continues without an in-game menu."sv);
-				return true;
-			}
-			REX::ERROR(
-				"Menu: DearModdingUI client connection failed, result {}. A matching standalone DearModdingUI build is required."sv,
-				DMUI_ResultToString(s_client.LastResult()));
-			return false;
-		}
-
-		for (const auto& category : { Menu::kGeneralCategory, Menu::kDiagnosticsCategory })
-		{
-			if (!s_client.AddCategory(category))
-			{
-				REX::ERROR(
-					"Menu: category \"{}\" rejected, result {}."sv,
-					category.displayName,
-					DMUI_ResultToString(s_client.LastResult()));
-				return false;
-			}
-		}
-
-		if (!s_client.AddFrameObserver([] {
-				Menu::PollFacegenExceptionConfirmation();
-				const auto visible = s_client.IsMenuVisible();
-				if (visible)
-					Menu::EndSettingsPageFrame(*visible);
-				else
-					Menu::ReportPresentationResult(false);
-			}))
-		{
-			REX::ERROR(
-				"Menu: frame lifecycle registration failed, result {}."sv,
-				DMUI_ResultToString(s_client.LastResult()));
-			return false;
-		}
-
-		if (!s_client.AddAction(
-			"copy-diagnostics",
-			Translate("$Menu_Action_CopyDiagnosticsLabel", "Copy diagnostics"),
-			"clipboard-text",
-			Translate(
-				"$Menu_Action_CopyDiagnosticsTooltip",
-				"Copy the game runtime and Addictol module outcomes to the clipboard."),
-			[] {
-				CopyDiagnosticsSummaryToClipboard(nullptr);
-			}))
-		{
-			REX::ERROR(
-				"Menu: diagnostics action registration failed, result {}."sv,
-				DMUI_ResultToString(s_client.LastResult()));
-			return false;
-		}
-		if (!Telemetry::ConnectDearModdingUI(s_client))
-		{
-			REX::ERROR(
-				"Menu: DearModdingUI telemetry registration failed, result {}."sv,
-				DMUI_ResultToString(s_client.LastResult()));
-			return false;
-		}
-
-		if (!RegisterPage({
-				kHomePage,
-				&DrawHomePage,
-				nullptr,
-				nullptr
-			}) ||
-			!RegisterSettingsPage())
-			return false;
-
-		s_connected.store(true, std::memory_order_release);
-		for (const auto& panel : s_pendingPanels)
-		{
-			if (!RegisterPage(panel))
-				return false;
-		}
-		s_pendingPanels.clear();
-
-		REX::INFO("Menu: Addictol connected to DearModdingUI."sv);
-		return true;
-	}
-
-	void Menu::FinalizeRegistration() noexcept
-	{
-		if (!RegisterPanel({
-				kModulesPage,
-				&DrawModulesPage,
-				nullptr,
-				nullptr
-			}))
-			REX::ERROR("Menu: Modules page could not be retained."sv);
-
-		if (!RegisterPanel({
-				kChangelogPage,
-				&DrawChangelogPage,
-				nullptr,
-				nullptr
-			}))
-			REX::ERROR("Menu: Changelog page could not be retained."sv);
-
-		if (!RegisterPanel({
-				kFacegenExceptionsPage,
-				&DrawFacegenExceptionsPage,
-				nullptr,
-				nullptr
-			}))
-			REX::ERROR("Menu: Facegen Exceptions page could not be retained."sv);
-
-		if (!RegisterPanel({
-				kLogControlPage,
-				&DrawMenuLogControlPanel,
-				nullptr,
-				nullptr
-			}))
-			REX::ERROR("Menu: Log Control page could not be retained."sv);
+		static dmui::Client client{ {
+			.id = "addictol",
+			.name = "Addictol",
+			.version = { VERSION_MAJOR, VERSION_MINOR },
+			.icon = "pill"
+		} };
+		return client;
 	}
 
 	uint32_t Menu::RefreshMs() noexcept
 	{
-		return menuDetail::s_refreshMs.load(std::memory_order_relaxed);
+		return s_refreshMs.load(std::memory_order_relaxed);
+	}
+
+	void Menu::LogRefused(std::string_view a_what) noexcept
+	{
+		REX::ERROR("Menu: DearModdingUI refused \"{}\"; see DearModdingUI.log."sv, a_what);
+	}
+
+	std::string Menu::FormatText(const char* a_key, std::format_args a_args)
+	{
+		auto text = Client().Translate(a_key);
+		try
+		{
+			return std::vformat(text, a_args);
+		}
+		catch (const std::format_error&)
+		{
+			// A translation file can hold any braces.
+			return text;
+		}
+	}
+
+	void Menu::Notify(Severity a_severity, dmui::CStr a_message) noexcept
+	{
+		if (const auto result = Client().PostNotification({ .message = a_message, .title = "Addictol", .severity = a_severity }); !result)
+			REX::WARN("Menu: notification rejected, result {}."sv, result.Name());
+	}
+
+	void Menu::ReportOnce(Severity a_severity, std::string_view a_scope, std::string a_summary)
+	{
+		static std::set<std::string> s_reported;
+		const auto [summary, added] = s_reported.insert(std::move(a_summary));
+		if (added)
+			Client().ReportDiagnostic({ .summary = *summary, .scope = std::string{ a_scope }, .severity = a_severity });
+	}
+
+	void Menu::Confirm(dmui::CStr a_title, dmui::CStr a_body, dmui::CStr a_acceptLabel, dmui::DialogSession::Submit a_submit)
+	{
+		const auto result = s_confirmation.Open(Client(),
+			{ .title = a_title, .body = a_body, .acceptLabel = a_acceptLabel, .cancelLabel = "$Menu_Common_Cancel" },
+			std::move(a_submit));
+		if (!result)
+			REX::WARN("Menu: confirmation rejected, result {}."sv, result.Name());
+	}
+
+	void Menu::DrawValues(dmui::CStr a_id, std::span<const ValueRow> a_rows)
+	{
+		if (ui::Table table{ a_id, { .noHeader = true, .columns = { {}, {} } } })
+		{
+			for (const auto& row : a_rows)
+			{
+				table.Next();
+				ui::Text(row.label);
+				table.Next();
+				ui::Text(row.value, { .tone = row.tone });
+			}
+		}
+	}
+
+	void Menu::DrawRefreshFooter(uint64_t a_refreshTicks)
+	{
+		const ui::Font font{ dmui::FontRole::kSubtext };
+		ui::Text(
+			Format("$Menu_Footer_RefreshCadence",
+				std::format("{:.3f}", QpcToMilliseconds(a_refreshTicks, GetQpcFrequency())), RefreshMs()),
+			{ .tone = Tone::kMuted });
+	}
+
+	bool Menu::Install() noexcept
+	{
+		ConfigureRefresh();
+		try
+		{
+			auto& client = Client();
+			if (const auto result = client.Connect(); !result)
+			{
+				if (result == DMUI_RESULT_HOST_NOT_INITIALIZED)
+				{
+					REX::INFO("Menu: DearModdingUI.dll is not loaded; Addictol continues without an in-game menu."sv);
+					return true;
+				}
+				REX::ERROR("Menu: DearModdingUI connection failed, result {}. The menu needs DearModdingUI 0.3.0 or newer."sv,
+					result.Name());
+				return false;
+			}
+
+			client.AddCategory({ .id = kGeneralCategory, .name = "$Menu_Category_General", .icon = "gear" });
+			client.AddCategory({ .id = kDiagnosticsCategory, .name = "$Menu_Category_Diagnostics", .icon = "pulse", .sortKey = 100 });
+			AddHomePage();
+			AddSettingsPage();
+			AddModulesPage();
+			AddChangelogPage();
+			AddTelemetryPages();
+			AddFacegenExceptionsPage();
+			AddLogControlPage();
+
+			if (!client.AddFrameObserver(&ObserveFrame))
+				LogRefused("frame observer"sv);
+			REX::INFO("Menu: Addictol connected to DearModdingUI."sv);
+			return true;
+		}
+		catch (const std::exception& error)
+		{
+			REX::ERROR("Menu: registration failed: {}"sv, error.what());
+			return false;
+		}
 	}
 }

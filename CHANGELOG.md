@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Menu: Requires DearModdingUI 0.3.0 or newer. Older hosts show no Addictol menu.
+- Menu: The menu search finds every setting and opens it, and a changed setting shows when it needs a restart.
+- Menu: The Modules page opens the setting of a disabled module and shows skip reasons in full.
+- Menu: Failed modules and facegen exceptions that did not resolve appear on DearModdingUI's Health page.
+- Menu: Facegen exceptions save on every add, edit and remove. An entry whose plugin is not loaded no longer blocks saving the others.
+- Menu: The Home page links open Addictol's Nexus Mods and GitHub pages again.
+- Settings: Comments in `Addictol.toml` stay in English when the menu saves in another language.
 - Added the "Texture Upload Wait" module, fixing corrupted textures and crashes during heavy loading.
 - Encounter Zone Reset now applies only when leaving exterior zones on foot, so unloading nearby cells no longer restarts the timer.
 - Encounter Zone Reset: Fixed interiors such as Super Duper Mart respawning enemies but not loot, locks or traps; an interior now resets once it has been left alone for the full respawn time, even if you passed by outside.

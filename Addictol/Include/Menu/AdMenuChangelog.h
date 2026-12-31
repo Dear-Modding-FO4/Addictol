@@ -110,6 +110,4 @@ namespace Addictol::Menu
 		}
 		return result;
 	}
-
-	void DrawChangelogPage(void* a_userData) noexcept;
 }

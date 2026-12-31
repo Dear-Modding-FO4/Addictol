@@ -1,19 +1,15 @@
-﻿#include <Core/AdLogControl.h>
-#include <Core/AdUtils.h>
+#include <Core/AdClock.h>
+#include <Core/AdLogControl.h>
 #include <Menu/AdMenu.h>
-#include <Menu/AdMenuLogControl.h>
-#include <Menu/AdMenuFormatting.h>
+#include <Menu/AdMenuPages.h>
+#include <Menu/AdMenuTargets.h>
 
-#include <Windows.h>
+#include <array>
 
-namespace Addictol
+namespace Addictol::Menu
 {
 	namespace
 	{
-		using namespace MenuUi;
-		using Menu::ReportPresentationResult;
-		using Menu::Translate;
-
 		struct LogControlCache
 		{
 			LogControl::Level level{ LogControl::Level::kInfo };
@@ -28,17 +24,10 @@ namespace Addictol
 
 		void Refresh() noexcept
 		{
-			const auto frequency = GetQpcFrequency();
-			const auto now = ReadQpc();
-			if (!ShouldRefreshPanel(
-				s_cache.hasData,
-				now,
-				s_cache.refreshedAtQpc,
-				frequency,
-				Menu::RefreshMs()))
+			const auto start = ReadQpc();
+			if (!ShouldRefreshPanel(s_cache.hasData, start, s_cache.refreshedAtQpc, GetQpcFrequency(), RefreshMs()))
 				return;
 
-			const auto start = ReadQpc();
 			s_cache.level = LogControl::GetLevel();
 			s_cache.flushLevel = LogControl::GetFlushLevel();
 			s_cache.stats = LogControl::CopyStats();
@@ -49,112 +38,54 @@ namespace Addictol
 			s_cache.hasData = true;
 		}
 
-		void DrawLevelCombo(
-			const char* a_id,
-			const char* a_label,
-			LogControl::Level& a_current,
-			void (*a_setter)(LogControl::Level) noexcept) noexcept
+		void DrawLevelRow(dmui::CStr a_id, dmui::CStr a_label, dmui::CStr a_help,
+			LogControl::Level& a_level, void (*a_apply)(LogControl::Level) noexcept)
 		{
 			static const auto choices = [] {
-				std::array<dmui::ChoiceOption<LogControl::Level>, kMenuLogLevels.size()> result;
-				for (size_t index = 0; index < kMenuLogLevels.size(); ++index)
-				{
-					const auto level = kMenuLogLevels[index];
-					const std::string name{ LogControl::LevelName(level) };
-					result[index] = { level, name, name };
-				}
+				std::array<ui::ChoiceOption<LogControl::Level>, kMenuLogLevels.size()> result;
+				// The names are literals, so data() is null-terminated.
+				std::ranges::transform(kMenuLogLevels, result.begin(), [](LogControl::Level a_option) {
+					return ui::ChoiceOption<LogControl::Level>{ .value = a_option, .label = LogControl::LevelName(a_option).data() };
+				});
 				return result;
-				}();
-			const auto selected = dmui::DrawChoice<LogControl::Level>(
-				a_label,
-				a_current,
-				choices,
-				Translate("$Menu_LogControl_UnknownLevel", "unknown"),
-				a_id);
-			if (selected.changed && selected.selected)
+			}();
+			if (ui::Field row{ a_id, { .label = a_label, .help = a_help } })
 			{
-				a_setter(*selected.selected);
-				a_current = *selected.selected;
+				if (ui::Choice("level", a_level, choices, { .unmatchedLabel = "$Menu_LogControl_UnknownLevel" }))
+					a_apply(a_level);
 			}
+		}
+
+		void DrawLogControl()
+		{
+			Refresh();
+
+			ui::Text("$Menu_LogControl_SessionNote", { .tone = Tone::kMuted, .wrap = true });
+			ui::Text("$Menu_LogControl_TomlNote", { .tone = Tone::kMuted, .wrap = true });
+			if (ui::Section section{ "levels", { .title = "$Menu_LogControl_LevelsHeader", .icon = "sliders-horizontal" } })
+			{
+				DrawLevelRow("log-control.record", "$Menu_LogControl_RecordLevelLabel", "$Menu_LogControl_RecordLevelDesc",
+					s_cache.level, &LogControl::SetLevel);
+				DrawLevelRow("log-control.flush", "$Menu_LogControl_FlushLevelLabel", "$Menu_LogControl_FlushLevelDesc",
+					s_cache.flushLevel, &LogControl::SetFlushLevel);
+			}
+			if (ui::Section section{ "output", { .title = "$Menu_LogControl_OutputHeader", .icon = "terminal" } })
+			{
+				const std::array rows{
+					ValueRow{ "$Menu_LogControl_RecentOutputLabel",
+						Format("$Menu_LogControl_RecentOutputValue", std::format("{:.0f}", s_cache.stats.linesPerMinute)) },
+					ValueRow{ "$Menu_LogControl_LinesWrittenLabel", std::to_string(s_cache.stats.written) },
+					ValueRow{ "$Menu_LogControl_FlushesLabel", std::to_string(s_cache.stats.flushed) }
+				};
+				DrawValues("output", rows);
+			}
+			DrawRefreshFooter(s_cache.refreshTicks);
 		}
 	}
 
-	void DrawMenuLogControlPanel(void*) noexcept
+	void AddLogControlPage()
 	{
-		Refresh();
-
-		if (dmui::ui::PanelScope panel{ "LogControlOverview" }; panel)
-		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_Page_LogControl", "Log control"),
-				{ .fontRole = DMUI_FONT_ROLE_TITLE }));
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate(
-					"$Menu_LogControl_SessionNote",
-					"Overrides apply to this session only; they reset when the game exits."),
-				Menu::kMutedText));
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate(
-					"$Menu_LogControl_TomlNote",
-					"[Additional] sLogLevel and sLogFlushLevel are the persistent TOML controls."),
-				Menu::kMutedText));
-		}
-
-		if (dmui::ui::PanelScope panel{ "LogLevels" }; panel)
-		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_LogControl_LevelsHeader", "Levels"),
-				Menu::kHeadingText));
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate(
-					"$Menu_LogControl_RecordLevelDesc",
-					"Record level decides which lines are kept at all."),
-				Menu::kMutedText));
-			DrawLevelCombo(
-				"RecordLevel",
-				Translate("$Menu_LogControl_RecordLevelLabel", "Record level"),
-				s_cache.level,
-				&LogControl::SetLevel);
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate(
-					"$Menu_LogControl_FlushLevelDesc",
-					"Flush level forces a synchronous disk write at that level or higher."),
-				Menu::kMutedText));
-			DrawLevelCombo(
-				"FlushLevel",
-				Translate("$Menu_LogControl_FlushLevelLabel", "Flush level"),
-				s_cache.flushLevel,
-				&LogControl::SetFlushLevel);
-		}
-		if (dmui::ui::PanelScope panel{ "LogOutput" }; panel)
-		{
-			ReportPresentationResult(dmui::DrawStyledText(
-				Menu::Client(),
-				Translate("$Menu_LogControl_OutputHeader", "Output"),
-				Menu::kHeadingText));
-			ReportPresentationResult(dmui::DrawLabeledValue(
-				Menu::Client(),
-				Translate("$Menu_LogControl_RecentOutputLabel", "Recent output"),
-				FormatLinesInLastMinute(s_cache.stats.linesPerMinute),
-				{ .valueStyle = Menu::kBodyText }));
-			ReportPresentationResult(dmui::DrawLabeledValue(
-				Menu::Client(),
-				Translate("$Menu_LogControl_LinesWrittenLabel", "Lines written (session)"),
-				FormatCount(s_cache.stats.written),
-				{ .valueStyle = Menu::kBodyText }));
-			ReportPresentationResult(dmui::DrawLabeledValue(
-				Menu::Client(),
-				Translate("$Menu_LogControl_FlushesLabel", "Flushes (session)"),
-				FormatCount(s_cache.stats.flushed),
-				{ .valueStyle = Menu::kBodyText }));
-
-			Menu::DrawRefreshFooter(s_cache.refreshTicks);
-		}
+		AddPage({ .id = "log-control", .name = "$Menu_Page_LogControl", .category = kDiagnosticsCategory,
+			.summary = "$Menu_Page_LogControlSummary", .icon = "terminal", .sortKey = 1000 }, &DrawLogControl);
 	}
 }

@@ -523,7 +523,11 @@ namespace Addictol
 			{
 				auto validation =
 					ValidateException(normalized[index], normalized, index);
-				if (!validation.valid)
+				using enum FacegenExceptionValidationIssue;
+				const auto issue = ValidateFacegenExceptionFields(normalized[index], normalized, index).issue;
+				// Entries that do not resolve stay in the file, inactive.
+				if (issue == kEmptyKey || issue == kMalformedKey || issue == kDuplicateKey ||
+					validation.status == FacegenExceptionStatus::kDataNotReady)
 				{
 					return {
 						false,
@@ -633,7 +637,8 @@ namespace Addictol
 				record.resolvedFormID = validation.resolvedFormID;
 				record.status = validation.status;
 				snapshot.entries.push_back(std::move(record));
-				formIDs.insert(*validation.resolvedFormID);
+				if (validation.resolvedFormID)
+					formIDs.insert(*validation.resolvedFormID);
 			}
 			PublishExceptions(std::move(formIDs), std::move(snapshot));
 			return { true, {} };
@@ -677,6 +682,24 @@ namespace Addictol
 	{
 		const std::scoped_lock lock{ exceptionSnapshotMutex };
 		return exceptionSnapshot;
+	}
+
+	std::vector<std::string> LoadedPluginNames()
+	{
+		std::vector<std::string> names;
+		const auto* dataHandler = RE::TESDataHandler::GetSingleton();
+		if (!dataHandler)
+			return names;
+		for (const auto* files : { &dataHandler->compiledFileCollection.files,
+				 &dataHandler->compiledFileCollection.smallFiles })
+		{
+			for (const auto* file : *files)
+			{
+				if (file)
+					names.emplace_back(file->filename);
+			}
+		}
+		return names;
 	}
 
 	FacegenExceptionSnapshot GetFacegenExceptionSnapshot()

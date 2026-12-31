@@ -2,14 +2,10 @@
 
 #include "Core/AdLogControl.h"
 #include <array>
-#include <cstddef>
 #include <cstdint>
-#include <string_view>
 
 namespace Addictol
 {
-	using namespace std::literals;
-
 	inline constexpr std::array kMenuLogLevels{
 		LogControl::Level::kTrace,
 		LogControl::Level::kDebug,
@@ -51,17 +47,4 @@ namespace Addictol
 			((a_nowQpc - a_refreshedAtQpc) * 1000ull) / a_qpcFrequency;
 		return elapsedMs >= ClampMenuRefreshMs(a_refreshMs);
 	}
-
-	[[nodiscard]] constexpr size_t ClampMenuFormattedLength(
-		int a_written,
-		size_t a_capacity) noexcept
-	{
-		if (a_written <= 0 || !a_capacity)
-			return 0;
-
-		const auto written = static_cast<size_t>(a_written);
-		return written < a_capacity ? written : a_capacity - 1;
-	}
-
-	using MenuPanelDraw = void (*)(void*) noexcept;
 }

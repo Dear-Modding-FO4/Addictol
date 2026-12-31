@@ -329,6 +329,8 @@ namespace Addictol
 		return comments;
 	}
 
+	// The load order; empty until the game data is ready.
+	[[nodiscard]] std::vector<std::string> LoadedPluginNames();
 	[[nodiscard]] FacegenExceptionSnapshot GetFacegenExceptionSnapshot();
 	[[nodiscard]] FacegenExceptionValidation ValidateFacegenException(
 		const FacegenExceptionDraft& a_entry,

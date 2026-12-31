@@ -1,11 +1,10 @@
 #include <Menu/AdMenuChangelog.h>
 
 #include <Menu/AdMenu.h>
+#include <Menu/AdMenuPages.h>
 
 #include <REX/W32/KERNEL32.h>
 #include <resource_version2.h>
-
-#include <DearModdingUI/UI.h>
 
 #include <Windows.h>
 
@@ -69,49 +68,30 @@ namespace Addictol::Menu
 			}();
 			return history;
 		}
+
+		void DrawChangelog()
+		{
+			const auto& history = Changelog();
+			if (!history.error.empty())
+			{
+				ui::Text("$Menu_Changelog_Unavailable", { .tone = Tone::kError, .wrap = true });
+				return;
+			}
+			for (const auto& release : history.releases)
+			{
+				if (ui::Section section{ release.version, { .title = release.version, .icon = "none",
+						.collapsible = true, .collapsed = &release != &history.releases.front() } })
+				{
+					for (const auto& item : release.items)
+						ui::Text(item, { .wrap = true, .bullet = true });
+				}
+			}
+		}
 	}
 
-	void DrawChangelogPage([[maybe_unused]] void* a_userData) noexcept
+	void AddChangelogPage()
 	{
-		static const auto changelogGlyph = IconGlyph("notebook", "Changelog");
-		ReportPresentationResult(Client().DrawSectionHeader("Changelog", changelogGlyph));
-
-		dmui::FontGuard font{ Client(), DMUI_FONT_ROLE_BODY };
-		if (!font.Pushed())
-		{
-			ReportPresentationResult(false);
-			return;
-		}
-
-		const auto& history = Changelog();
-		if (!history.error.empty())
-		{
-			dmui::ui::TextWrapped(
-				"Changelog unavailable. See Addictol.log for details.");
-			ReportPresentationResult(font.End());
-			return;
-		}
-
-		for (size_t index = 0; index < history.releases.size(); ++index)
-		{
-			const auto& release = history.releases[index];
-			dmui::ui::PushID(release.version.c_str());
-			const auto flags = index == 0 ?
-				dmui::ui::TreeNodeFlags::kDefaultOpen :
-				dmui::ui::TreeNodeFlags{};
-			if (dmui::ui::CollapsingHeader(release.version.c_str(), flags))
-			{
-				dmui::ui::PushTextWrapPos(0.0f);
-				for (const auto& item : release.items)
-				{
-					ReportPresentationResult(
-						Client().DrawBulletText(item.c_str()));
-				}
-				dmui::ui::PopTextWrapPos();
-			}
-			dmui::ui::PopID();
-		}
-
-		ReportPresentationResult(font.End());
+		AddPage({ .id = "changelog", .name = "$Menu_Page_Changelog", .category = kGeneralCategory,
+			.summary = "$Menu_Page_ChangelogSummary", .icon = "notebook", .sortKey = 300 }, &DrawChangelog);
 	}
 }

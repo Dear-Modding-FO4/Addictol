@@ -31,6 +31,7 @@ namespace Addictol
 		[[nodiscard]] virtual inline bool IsInstall() const noexcept { return isInstall; }
 		[[nodiscard]] virtual inline ModuleManager& GetModules() noexcept { return moduleManager; }
 
+		[[nodiscard]] static REL::Version GameVersion();
 		inline void SetAsInstall() noexcept { isInstall = true; }
 	};
 }

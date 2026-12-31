@@ -15,8 +15,6 @@
 #include <variant>
 #include <vector>
 
-#include <DearModdingUI/Localization.h>
-
 namespace Addictol
 {
 	enum class SettingValueType : uint8_t
@@ -52,6 +50,12 @@ namespace Addictol
 		std::optional<double> maximum;
 	};
 
+	struct SettingText
+	{
+		const char* key;
+		const char* english;
+	};
+
 	using SettingValue = std::variant<bool, double, int64_t, uint64_t, std::string>;
 
 	class SettingEntry
@@ -71,7 +75,7 @@ namespace Addictol
 		[[nodiscard]] SettingValue BaseValue() const { return m_readBase(m_setting); }
 		[[nodiscard]] SettingValue Value() const;
 		[[nodiscard]] bool SetValue(const SettingValue& a_value) const;
-		[[nodiscard]] std::string Description() const noexcept { return m_description ? m_description->GetValue() : "<LOOKUP LOCSTRING>"; }
+		[[nodiscard]] const SettingText& Description() const noexcept { return *m_description; }
 		[[nodiscard]] SettingApplyTiming ApplyTiming() const noexcept { return m_applyTiming; }
 		[[nodiscard]] const std::optional<SettingNumericRange>& NumericRange() const noexcept
 		{
@@ -90,7 +94,7 @@ namespace Addictol
 			std::string_view a_key,
 			SettingDisplayCategory a_displayCategory,
 			SettingValueType a_type,
-			dmui::localize::LocalizeString* a_description,
+			const SettingText* a_description,
 			SettingApplyTiming a_applyTiming,
 			std::optional<SettingNumericRange> a_numericRange,
 			void* a_setting,
@@ -103,7 +107,7 @@ namespace Addictol
 		std::string m_displayName;
 		SettingDisplayCategory m_displayCategory;
 		SettingValueType m_type;
-		dmui::localize::LocalizeString* m_description;
+		const SettingText* m_description;
 		SettingApplyTiming m_applyTiming;
 		std::optional<SettingNumericRange> m_numericRange;
 		void* m_setting;
@@ -233,7 +237,7 @@ namespace Addictol
 			std::string_view a_key,
 			SettingDisplayCategory a_displayCategory,
 			T a_default,
-			dmui::localize::LocalizeString* a_description,
+			const SettingText* a_description,
 			SettingApplyTiming a_applyTiming,
 			std::optional<SettingNumericRange> a_numericRange = std::nullopt) :
 			Base(a_section, a_key, std::move(a_default))

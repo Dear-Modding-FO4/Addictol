@@ -300,7 +300,6 @@ target("vmm-tests", function()
         "Depends",
         "Depends/commonlibf4/include",
         "Depends/commonlibf4/lib/commonlib-shared/include",
-        "Depends/commonlibf4/lib/dearmoddingui-api/include",
         "Depends/spdlog/include",
         "Depends/vmm/source"
     )
@@ -334,6 +333,44 @@ target("vmm-tests", function()
     )
     add_ldflags("/LTCG", { force = true })
 end)
+
+-- shared by the plugin and its menu preview
+local plugin_includes = {
+    "Depends/commonlibf4/include",
+    "Depends",
+    "Depends/spdlog/include",
+    "Depends/detours",
+    "Depends/commonlibf4/lib/commonlib-shared/include",
+    "Depends/commonlibf4/lib/dearmoddingui-api/include",
+    "Version",
+    "Addictol/Include",
+    "Depends/vmm/include",
+    "Depends/vmm/source"
+}
+
+-- shared by the plugin and its menu preview
+local plugin_defines = {
+    "NDEBUG",
+    "_WINDOWS",
+    "_USRDLL",
+    "XBYAK_NO_OP_NAMES",
+    "COMMONLIB_OPTION_XBYAK",
+    "COMMONLIB_OPTION_INI",
+    "COMMONLIB_OPTION_TOML",
+    "SPDLOG_COMPILED_LIB",
+    "SPDLOG_USE_STD_FORMAT",
+    "SPDLOG_WCHAR_TO_UTF8_SUPPORT",
+    "FMT_UNICODE=0",
+    "WIN32_LEAN_AND_MEAN",
+    "_CRT_SECURE_NO_WARNINGS",
+    "NOMINMAX",
+    "SUPPORT_NG",
+    "SUPPORT_OG",
+    "COMMONLIB_RUNTIMECOUNT=3",
+    "VOLTEK_LIB_BUILD",
+    "AD_TRACER=0",
+    "AD_TRAMPOLINE_SIZE=4096"
+}
 
 target(plugin_name, function()
     set_kind("shared")
@@ -423,43 +460,11 @@ target(plugin_name, function()
     add_headerfiles("Addictol/Include/**.h")
 
     -- add include directories
-    add_includedirs(
-        "Depends/commonlibf4/include",
-        "Depends",
-        "Depends/spdlog/include",
-        "Depends/detours",
-        "Depends/commonlibf4/lib/commonlib-shared/include",
-        "Depends/commonlibf4/lib/dearmoddingui-api/include",
-        "Version",
-        "Addictol/Include",
-        "Depends/vmm/include",
-        "Depends/vmm/source"
-    )
+    add_includedirs(plugin_includes)
 
     -- add defines
-    add_defines(
-        "NDEBUG",
-        "ADDICTOL_EXPORTS",
-        "_WINDOWS",
-        "_USRDLL",
-        "XBYAK_NO_OP_NAMES",
-        "COMMONLIB_OPTION_XBYAK",
-        "COMMONLIB_OPTION_INI",
-        "COMMONLIB_OPTION_TOML",
-        "SPDLOG_COMPILED_LIB",
-        "SPDLOG_USE_STD_FORMAT",
-        "SPDLOG_WCHAR_TO_UTF8_SUPPORT",
-        "FMT_UNICODE=0",
-        "WIN32_LEAN_AND_MEAN",
-        "_CRT_SECURE_NO_WARNINGS",
-        "NOMINMAX",
-        "SUPPORT_NG",
-        "SUPPORT_OG",
-        "COMMONLIB_RUNTIMECOUNT=3",
-        "VOLTEK_LIB_BUILD",
-        "AD_TRACER=0",
-        "AD_TRAMPOLINE_SIZE=4096"
-    )
+    add_defines("ADDICTOL_EXPORTS")
+    add_defines(plugin_defines)
 
     -- add compiler flags
     add_cxxflags(
@@ -518,4 +523,59 @@ target(plugin_name, function()
             os.cp(file, destination)
         end
     end)
+end)
+
+-- the menu without the game, for dmui-preview
+target("menu-preview", function()
+    set_kind("shared")
+    set_default(false)
+    set_basename("AddictolMenuPreview")
+    set_arch("x64")
+    set_languages("c++latest")
+    set_runtimes("MT")
+    set_warnings("all")
+    set_targetdir(project_dir(".Build/Preview"))
+    set_objectdir(".LinkConf/xmake/menu-preview")
+    set_dependir(".LinkConf/xmake/menu-preview/deps")
+
+    -- add dependencies
+    add_deps("detours", "msdetours-vendored", "commonlib-shared", "commonlibf4", dependency_interface)
+
+    -- add libraries
+    add_linkdirs(xmake_library_dir)
+    add_links("detours", "msdetours", "commonlibf4", "commonlib-shared", "spdlog")
+    add_syslinks("Advapi32", "Bcrypt", "d3d11", "d3dcompiler", "Dbghelp", "dxgi", "Ole32", "Psapi", "Shell32", "shlwapi", "User32", "version", "winhttp", "ws2_32")
+
+    -- add source files
+    add_rules("win.sdk.resource")
+    add_files(
+        "Tools/AdMenuPreview.cpp",
+        "Version/resource_version.rc",
+        "Addictol/Source/Menu/**.cpp",
+        "Addictol/Source/Core/Settings/**.cpp",
+        "Addictol/Source/Core/AdAssert.cpp",
+        "Addictol/Source/Core/AdClock.cpp",
+        "Addictol/Source/Core/AdConfigValidation.cpp",
+        "Addictol/Source/Core/AdIAT.cpp",
+        "Addictol/Source/Core/AdLogControl.cpp",
+        "Addictol/Source/Core/AdModule.cpp",
+        "Addictol/Source/Core/AdModuleDefender.cpp",
+        "Addictol/Source/Core/AdModuleManager.cpp",
+        "Addictol/Source/Core/AdUtils.cpp",
+        "Addictol/Source/Telemetry/AdOperationProfile.cpp",
+        "Addictol/Source/Telemetry/AdTelemetryHub.cpp",
+        "Addictol/Source/Telemetry/AdTelemetryRuntime.cpp"
+    )
+
+    -- add include directories
+    add_includedirs(plugin_includes)
+
+    -- add defines
+    add_defines(plugin_defines)
+
+    -- add compiler flags
+    add_cxxflags("/arch:AVX", "/EHsc", "/permissive-", "/MP", "/wd4200", "/wd4996", { force = true })
+
+    -- set precompiled header
+    set_pcxxheader("Addictol/Include/Core/AdPCH.h")
 end)

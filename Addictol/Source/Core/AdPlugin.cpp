@@ -2,10 +2,8 @@
 #include <Core/AdUtils.h>
 #include <Core/AdLogControl.h>
 #include <Core/Settings/AdSettingPersistence.h>
-#include <Menu/AdMenu.h>
 #include <Zlib/AdZlibBackend.h>
 #include <Telemetry/AdTelemetryHub.h>
-#include <DearModdingUI/Localization.h>
 
 #include <RE/B/BSCRC32.h>
 #include <RE/B/BSScriptUtil.h>
@@ -142,9 +140,6 @@ namespace Addictol
 
 			if (a_msg->type == F4SE::MessagingInterface::kGameLoaded)
 			{
-				auto localizeMgr = dmui::localize::LocalizationManager::GetSingleton();
-				localizeMgr->Load(_PluginName);
-
 				if (!bAdditionalIgnoreCompatibilityChecks.GetValue())
 				{
 					const auto incompatibleMods = AnalyzeGameCollectionCriticalCompatibility();
@@ -200,6 +195,11 @@ namespace Addictol
 		REL::GetTrampoline().create(AD_TRAMPOLINE_SIZE);
 	}
 
+	REL::Version Plugin::GameVersion()
+	{
+		return REX::FModule::GetExecutingModule().GetFileVersion();
+	}
+
 	bool Plugin::Init(const F4SE::LoadInterface* a_f4se)
 	{
 		if (isInit)
@@ -237,8 +237,6 @@ namespace Addictol
 			// Install load patches
 			moduleManager.InstallLoadAll();
 			Telemetry::Initialize(moduleManager);
-			// every module has contributed by now
-			Menu::FinalizeRegistration();
 
 			isInit = true;
 		});

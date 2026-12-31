@@ -132,6 +132,9 @@
     <ClCompile Include="..\Addictol\Source\Telemetry\AdTelemetryRuntime.cpp">
       <Filter>Source\Telemetry</Filter>
     </ClCompile>
+    <ClCompile Include="..\Addictol\Source\Telemetry\AdVideoMemory.cpp">
+      <Filter>Source\Telemetry</Filter>
+    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Memory\Heaps\AdMimallocHeap.cpp">
       <Filter>Source\Memory\Heaps</Filter>
     </ClCompile>
@@ -600,9 +603,6 @@
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuSettings.cpp">
       <Filter>Source\Menu</Filter>
     </ClCompile>
-    <ClCompile Include="..\Addictol\Source\Menu\AdMenuFormatting.cpp">
-      <Filter>Source\Menu</Filter>
-    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuLogControl.cpp">
       <Filter>Source\Menu</Filter>
     </ClCompile>
@@ -706,6 +706,9 @@
       <Filter>Include\Telemetry</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Telemetry\AdTelemetryHub.h">
+      <Filter>Include\Telemetry</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Telemetry\AdVideoMemory.h">
       <Filter>Include\Telemetry</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Zlib\AdZlibTelemetry.h">
@@ -1155,34 +1158,13 @@
     <ClInclude Include="..\Addictol\Include\Menu\AdMenu.h">
       <Filter>Include\Menu</Filter>
     </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Menu\AdMenuPages.h">
+      <Filter>Include\Menu</Filter>
+    </ClInclude>
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuChangelog.h">
       <Filter>Include\Menu</Filter>
     </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuFacegenExceptions.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuHome.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuModules.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuSettings.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuTable.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuTargets.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuTelemetry.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuFormatting.h">
-      <Filter>Include\Menu</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuLogControl.h">
       <Filter>Include\Menu</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Modules\AdModuleMenu.h">

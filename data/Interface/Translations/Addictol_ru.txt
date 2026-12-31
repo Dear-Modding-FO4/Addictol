@@ -175,7 +175,6 @@ $Menu_Common_Off	выкл
 $Menu_Common_Enabled	Включён
 $Menu_Common_Disabled	Отключён
 $Menu_Common_Cancel	Отмена
-$Menu_Status_PresentationFailed	Не удалось отобразить меню. Подробности в Addictol.log.
 $Menu_Footer_RefreshCadence	обновление {} мс, интервал {} мс
 $Menu_Action_CopyDiagnosticsLabel	Скопировать диагностику
 $Menu_Action_CopyDiagnosticsTooltip	Скопировать в буфер обмена сведения о версии игры и статусах модулей Addictol.
@@ -187,22 +186,20 @@ $Menu_Page_Modules	Модули
 $Menu_Page_ModulesSummary	Статус каждого модуля: установлен, отключён, пропущен или не установился.
 $Menu_Page_Changelog	Список изменений
 $Menu_Page_ChangelogSummary	История выпусков: исправления, функции и улучшения Addictol.
+$Menu_Changelog_Unavailable	Список изменений недоступен. Подробности в Addictol.log.
 $Menu_Page_FacegenExceptions	Исключения Facegen
 $Menu_Page_FacegenExceptionsSummary	Покрытие исключений Facegen, состояние настроек и ошибки разрешения.
 $Menu_Page_LogControl	Управление логом
 $Menu_Page_LogControlSummary	Уровни логирования во время работы и статистика вывода.
 $Menu_Home_WelcomeTitle	Добро пожаловать в Addictol
 $Menu_Home_WelcomeBody	Addictol объединяет исправления движка, исправления вылетов и патчи производительности для Fallout 4 в одном F4SE-плагине. Используйте страницы слева, чтобы просмотреть живую диагностику и поведение в рантайме.
-$Menu_Home_OverviewHeader	Обзор
 $Menu_Home_GameRuntime	Рантайм игры: {}
 $Menu_Home_ModulesSummary	Модули: {} установлено, {} отключено, {} пропущено
 $Menu_Home_ModulesFailures	{} не прошли опрос, {} не установились ({} всего)
-$Menu_Home_QuickLinksHeader	Быстрые ссылки
 $Menu_Home_LinkNexusLabel	Nexus Mods
 $Menu_Home_LinkNexusNote	Открыть Addictol на Nexus Mods в браузере.
 $Menu_Home_LinkGitHubLabel	GitHub
 $Menu_Home_LinkGitHubNote	Открыть Addictol на GitHub в браузере.
-$Menu_Home_LinkFailedNotification	Не удалось открыть ссылку на проект. Подробности в Addictol.log.
 $Menu_Home_FaqHeader	FAQ
 $Menu_Home_FaqRuntimeQuestion	Какие рантаймы Fallout 4 поддерживаются?
 $Menu_Home_FaqRuntimeAnswer	Одна DLL-библиотека Addictol поддерживает OG 1.10.163, NG 1.10.984 и AE 1.11.240.
@@ -213,7 +210,6 @@ $Menu_Home_ModdingStateGpl	CommonLibF4 распространяется по л�
 $Menu_Home_ModdingStatePractice	Остальное — не юридическая проблема, а просто плохая практика. Код, сгенерированный моделью и не понятый никем, распространяемый как исправление движка без каких-либо измерений. Реализации, взятые из чужих модов без разрешения и указания авторства. Ещё один фреймворк, который делает то же, что уже делает существующий, дробит сообщество пользователей и даёт двум модам ещё один способ конфликтовать. Релизы, рассчитанные на внимание и очки донатов, а не на корректность.
 $Menu_Home_ModdingStateCheck	Не верьте нам на слово ни в одном из этих пунктов. Проверьте.
 $Menu_Home_BeforeInstallHeader	Перед установкой:
-$Menu_Home_ModCheckBullet	{} {}
 $Menu_Home_CheckSourceTitle	Опубликован ли исходный код?
 $Menu_Home_CheckSourceDetail	Если плагин линкуется с CommonLibF4, GPL-3.0 этого требует.
 $Menu_Home_CheckDataTitle	Подтверждаются ли заявления данными?
@@ -237,8 +233,11 @@ $Menu_Settings_Category_Audio	Звук
 $Menu_Settings_Category_Gameplay	Геймплей
 $Menu_Settings_Category_Interface	Интерфейс
 $Menu_Settings_Category_Diagnostics	Диагностика
-$Menu_Settings_NoteRestart	Изменения сохраняются автоматически. Для настроек без пометки «применяется сразу» требуется перезапуск игры.
-$Menu_Settings_NoteAppearance	Внешним видом меню управляют «Настройки интерфейса» в панели шестерёнки.
+$Menu_Settings_NoteAutosave	Изменения сохраняются автоматически. У изменённой настройки видно, когда нужен перезапуск.
+$Menu_Settings_RestartToApply	Перезапустите игру, чтобы применить это изменение.
+$Menu_Settings_ResetAll	Сбросить всё
+$Menu_Settings_ResetAllTitle	Сбросить все настройки?
+$Menu_Settings_ResetAllBody	Все настройки Addictol вернутся к значениям по умолчанию.
 $Menu_LogControl_SessionNote	Изменения действуют только для текущей сессии; при выходе из игры они сбрасываются.
 $Menu_LogControl_TomlNote	[Additional] sLogLevel и sLogFlushLevel — постоянные настройки в TOML.
 $Menu_LogControl_LevelsHeader	Уровни
@@ -249,6 +248,7 @@ $Menu_LogControl_FlushLevelLabel	Уровень сброса
 $Menu_LogControl_UnknownLevel	неизвестно
 $Menu_LogControl_OutputHeader	Вывод
 $Menu_LogControl_RecentOutputLabel	Последний вывод
+$Menu_LogControl_RecentOutputValue	{} строк за последние 60 с
 $Menu_LogControl_LinesWrittenLabel	Записано строк (за сессию)
 $Menu_LogControl_FlushesLabel	Сбросов на диск (за сессию)
 $Menu_Modules_Outcome_Installed	Установлен
@@ -258,13 +258,14 @@ $Menu_Modules_Outcome_FailedQuery	Не прошёл опрос
 $Menu_Modules_Outcome_FailedInstall	Не установился
 $Menu_Modules_Outcome_Pending	Ожидает
 $Menu_Modules_Filter_All	Все статусы
-$Menu_Modules_Column_Search	Поиск
 $Menu_Modules_SearchPlaceholder	Поиск модулей...
 $Menu_Modules_Column_Module	Модуль
 $Menu_Modules_Column_Outcome	Статус
 $Menu_Modules_Column_Reason	Причина / подробности
 $Menu_Modules_DisabledBySetting	Настройка: [{}] {}
 $Menu_Modules_DisabledByConfig	Отключён настройками
+$Menu_Modules_OpenSetting	Открыть эту настройку
+$Menu_Modules_HealthSummary	Модуль {}: {}
 $Menu_Modules_EmptyFilterResult	Под текущий поиск и фильтр статусов не подходит ни один модуль.
 $Menu_Telemetry_Page_Overview	Обзор
 $Menu_Telemetry_Page_OverviewSummary	Ритм кадров и показатели, которые чаще всего требуют внимания.
@@ -276,8 +277,6 @@ $Menu_Telemetry_Page_Stability	Стабильность
 $Menu_Telemetry_Page_StabilitySummary	Восстановление после Esc, дескрипторы ссылок и статусы модулей.
 $Menu_Telemetry_Page_Audio	Звук
 $Menu_Telemetry_Page_AudioSummary	Телеметрия XAudio2: голоса, задержка, память и сбои.
-$Menu_Telemetry_Group_Frame	Кадры
-$Menu_Telemetry_Group_Profile	Профилирование операций
 $Menu_Telemetry_Group_Process	Процесс
 $Menu_Telemetry_Group_System	Система
 $Menu_Telemetry_Group_Gpu	Видеопамять
@@ -316,6 +315,7 @@ $Menu_Telemetry_StatusRing	Перезаписей кольца {}  пропущ�
 $Menu_Telemetry_StatusProfile1	Принято профилей {}  ёмкость {}  разногласие {}  устаревших {}  незавершённых {}
 $Menu_Telemetry_StatusProfile2	Недействительных результатов профиля {}  отброшено из-за нехватки ёмкости производителя {}
 $Menu_Telemetry_WaitingFirstSample	Ожидание первого замера.
+$Menu_Telemetry_NoSources	Ни один модуль, передающий данные на эту страницу, не активен.
 $Menu_Facegen_Status_Resolved	Разрешено
 $Menu_Facegen_Status_PluginNotFound	Плагин не загружен
 $Menu_Facegen_Status_MissingPluginName	Отсутствует имя плагина
@@ -332,43 +332,31 @@ $Menu_Facegen_Editor_EditTitle	Изменить исключение
 $Menu_Facegen_Editor_KeyLabel	Уникальное имя
 $Menu_Facegen_Editor_FormIDLabel	FormID
 $Menu_Facegen_Editor_PluginLabel	Имя плагина (необязательно)
-$Menu_Facegen_Editor_ValidationLabel	Проверка:
-$Menu_Facegen_Editor_ValidationValid	Корректно
-$Menu_Facegen_Editor_ResolvedFormIDLabel	Итоговый FormID во время работы:
+$Menu_Facegen_Editor_Resolved	Разрешённый FormID во время игры: {}
 $Menu_Facegen_Editor_AddButton	Добавить запись
 $Menu_Facegen_Editor_UpdateButton	Обновить запись
-$Menu_Facegen_Confirm_OpenFailed	Не удалось открыть подтверждение.
 $Menu_Facegen_Action_Add	Добавить исключение
-$Menu_Facegen_Action_Save	Сохранить изменения
-$Menu_Facegen_Notify_Saved	Исключения Facegen сохранены.
-$Menu_Facegen_Action_Discard	Отменить изменения
-$Menu_Facegen_Confirm_DiscardTitle	Отменить изменения?
-$Menu_Facegen_Confirm_DiscardBody	Отменить все несохранённые изменения исключений Facegen?
-$Menu_Facegen_Confirm_DiscardAccept	Отменить
 $Menu_Facegen_Action_Reload	Перечитать из файла
-$Menu_Facegen_Confirm_ReloadTitle	Перечитать исключения?
-$Menu_Facegen_Confirm_ReloadBody	Заменить текущие исключения Facegen содержимым файла?
-$Menu_Facegen_Confirm_ReloadAccept	Перечитать
+$Menu_Facegen_Confirm_RemoveTitle	Удалить исключение?
+$Menu_Facegen_Confirm_RemoveBody	{} будет удалено из файла исключений.
+$Menu_Facegen_HealthSummary	Исключение Facegen {}: {}
 $Menu_Facegen_Notify_Reloaded	Исключения Facegen перечитаны.
-$Menu_Facegen_DirtyWarning	Есть несохранённые изменения. Сохраните или отмените их перед перечитыванием из файла.
-$Menu_Facegen_ApplyNote	Сохранённые изменения затрагивают NPC, обрабатываемых после них. NPC, уже использующие предобработанные данные головы, нужно перезагрузить.
+$Menu_Facegen_ApplyNote	Изменения сохраняются сразу и затрагивают NPC, обрабатываемых после них. NPC, уже использующие предобработанные данные головы, нужно перезагрузить.
 $Menu_Facegen_Overview_Header	Статус
-$Menu_Facegen_Overview_ModuleLabel	Модуль Facegen:
-$Menu_Facegen_Overview_EffectiveLabel	Действующие исключения:
-$Menu_Facegen_Overview_CoverageLabel	Настроенное покрытие:
+$Menu_Facegen_Overview_ModuleLabel	Модуль Facegen
+$Menu_Facegen_Overview_EffectiveLabel	Действующие исключения
+$Menu_Facegen_Overview_CoverageLabel	Настроенное покрытие
 $Menu_Facegen_Overview_CoverageValue	{} встроенных, {} разрешённых пользовательских
-$Menu_Facegen_Overview_DebugOutputLabel	Отладочный вывод ([Additional] bDbgFacegenOutput):
+$Menu_Facegen_Overview_DebugOutputLabel	Отладочный вывод ([Additional] bDbgFacegenOutput)
 $Menu_Facegen_Overview_InactiveWarning	Исключения не действуют, так как [Patches] bFacegen отключён. Включите его и перезапустите игру.
 $Menu_Facegen_Overview_FailureSingle	Не действует пользовательских записей: {}
 $Menu_Facegen_Overview_FailureMultiple	Не действует пользовательских записей: {}
 $Menu_Facegen_Overview_DebugHint	Включите bDbgFacegenOutput, чтобы сообщения о наличии facegen у NPC выводились в консоль и лог.
-$Menu_Facegen_Config_Header	Конфигурация
-$Menu_Facegen_Config_FileLabel	Файл:
-$Menu_Facegen_Config_IniStateLabel	Состояние INI:
+$Menu_Facegen_Config_FileLabel	Файл
+$Menu_Facegen_Config_IniStateLabel	Состояние INI
 $Menu_Facegen_Config_NotReadYet	Ещё не прочитан
 $Menu_Facegen_Config_NotReadDisabled	Не читается, пока модуль отключён
-$Menu_Facegen_Config_SectionLabel	Секция [FacegenException]:
-$Menu_Facegen_Config_NotChecked	Не проверялась
+$Menu_Facegen_Config_SectionLabel	Секция [FacegenException]
 $Menu_Facegen_Config_Found	Найдена
 $Menu_Facegen_Config_Missing	Отсутствует
 $Menu_Facegen_Primary_Header	Встроенные основные исключения
@@ -387,5 +375,3 @@ $Menu_Facegen_Column_Key	Ключ
 $Menu_Facegen_Column_Plugin	Плагин
 $Menu_Facegen_Column_ResolvedFormID	Разрешённый FormID
 $Menu_Facegen_Column_Status	Статус
-$Menu_Facegen_Column_Actions	Действия
-$Menu_Facegen_Confirm_Failed	Не удалось подтвердить изменение исключения Facegen.

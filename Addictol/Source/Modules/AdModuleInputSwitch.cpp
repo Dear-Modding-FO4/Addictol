@@ -207,7 +207,7 @@ namespace Addictol
 
 					if (_proxied.controlMap &&
 						ShouldClearKeyboardMouseIgnore(
-							Menu::Client().IsMenuVisible().value_or(false)))
+							Menu::Client().State().menuVisible != 0))
 					{
 						_proxied.controlMap->SetIgnoreKeyboardMouse(false);
 					}

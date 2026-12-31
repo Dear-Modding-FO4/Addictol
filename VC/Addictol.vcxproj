@@ -29,6 +29,7 @@
     <ClCompile Include="..\Addictol\Source\Zlib\AdZlibOperationProfile.cpp" />
     <ClCompile Include="..\Addictol\Source\Telemetry\AdTelemetryHub.cpp" />
     <ClCompile Include="..\Addictol\Source\Telemetry\AdTelemetryRuntime.cpp" />
+    <ClCompile Include="..\Addictol\Source\Telemetry\AdVideoMemory.cpp" />
     <ClCompile Include="..\Addictol\Source\Memory\AdAllocator.cpp" />
     <ClCompile Include="..\Addictol\Source\Zlib\AdZlibBackend.cpp" />
     <ClCompile Include="..\Addictol\Source\Zlib\AdOwnedInflate.cpp" />
@@ -50,7 +51,6 @@
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuHome.cpp" />
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuModules.cpp" />
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuSettings.cpp" />
-    <ClCompile Include="..\Addictol\Source\Menu\AdMenuFormatting.cpp" />
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuLogControl.cpp" />
     <ClCompile Include="..\Addictol\Source\Menu\AdMenuTelemetry.cpp" />
     <ClCompile Include="..\Addictol\Source\Core\AdPlugin.cpp" />
@@ -227,6 +227,7 @@
     <ClInclude Include="..\Addictol\Include\Telemetry\AdTelemetry.h" />
     <ClInclude Include="..\Addictol\Include\Telemetry\AdLoadTiming.h" />
     <ClInclude Include="..\Addictol\Include\Telemetry\AdTelemetryHub.h" />
+    <ClInclude Include="..\Addictol\Include\Telemetry\AdVideoMemory.h" />
     <ClInclude Include="..\Addictol\Include\Zlib\AdZlibTelemetry.h" />
     <ClInclude Include="..\Addictol\Include\Memory\AdAllocator.h" />
     <ClInclude Include="..\Addictol\Include\Memory\Heaps\AdHeapBackend.h" />
@@ -249,16 +250,9 @@
     <ClInclude Include="..\Addictol\Source\Zlib\Decoders\AdNativeZlibDecoder.inl" />
     <ClInclude Include="..\Addictol\Include\Core\AdRegistration.h" />
     <ClInclude Include="..\Addictol\Include\Menu\AdMenu.h" />
+    <ClInclude Include="..\Addictol\Include\Menu\AdMenuPages.h" />
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuChangelog.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuFacegenExceptions.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuHome.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuModules.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuSettings.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuTable.h" />
     <ClInclude Include="..\Addictol\Include\Menu\AdMenuTargets.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuTelemetry.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuFormatting.h" />
-    <ClInclude Include="..\Addictol\Include\Menu\AdMenuLogControl.h" />
     <ClInclude Include="..\Addictol\Include\Zlib\AdZlibInflate.h" />
     <ClInclude Include="..\Addictol\Include\Core\AdGameUtils.h" />
     <ClInclude Include="..\Addictol\Include\Memory\AdMemoryTracer.h" />

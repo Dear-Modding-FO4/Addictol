@@ -5,78 +5,78 @@ namespace Addictol
 {
 	using namespace std::literals;
 
-	static dmui::localize::LocalizeString lsAdditionalDbgFacegenOutput(
+	static constexpr SettingText lsAdditionalDbgFacegenOutput{
 		"$Setting_AdditionalDbgFacegenOutput",
 		"Debugging messages about the presence of facegen in the NPC in console and log (needs bFacegen)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalUseNewRedistributable(
+	};
+	static constexpr SettingText lsAdditionalUseNewRedistributable{
 		"$Setting_AdditionalUseNewRedistributable",
 		"Redirects OG's imported memory routines to Addictol's CRT; memory faults may be attributed to Addictol (needs bMemoryManager)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalAllocator(
+	};
+	static constexpr SettingText lsAdditionalAllocator{
 		"$Setting_AdditionalAllocator",
 		"Selects the allocator backend: stock, voltek, mimalloc, or rpmalloc. stock is the game's own allocators, voltek is Addictol's default and recommended allocators, mimalloc and rpmalloc are experimental and may cause issues."
-	);
-	static dmui::localize::LocalizeString lsAdditionalZlibBackend(
+	};
+	static constexpr SettingText lsAdditionalZlibBackend{
 		"$Setting_AdditionalZlibBackend",
 		"Selects the zlib decompression backend: stock, zlib, zlib-ng, isa-l, hybrid-zlib-ng, or hybrid-isa-l. Hybrid modes try libdeflate first when a stream fits in one call (needs bLibDeflate)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalLogLevel(
+	};
+	static constexpr SettingText lsAdditionalLogLevel{
 		"$Setting_AdditionalLogLevel",
 		"Sets the runtime log level: trace, debug, info, warn, error, critical, or off."
-	);
-	static dmui::localize::LocalizeString lsAdditionalLogFlushLevel(
+	};
+	static constexpr SettingText lsAdditionalLogFlushLevel{
 		"$Setting_AdditionalLogFlushLevel",
 		"Flushes the log after messages at this level or higher: trace, debug, info, warn, error, critical, or off."
-	);
-	static dmui::localize::LocalizeString lsAdditionalScaleformPageSize(
+	};
+	static constexpr SettingText lsAdditionalScaleformPageSize{
 		"$Setting_AdditionalScaleformPageSize",
 		"The page size (in KB), vanilla size is 64. More, better, but the higher the memory consumption. Limit 2Mb (2048), rounded down to a power of 2 (needs bScaleformAllocator)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalScaleformHeapSize(
+	};
+	static constexpr SettingText lsAdditionalScaleformHeapSize{
 		"$Setting_AdditionalScaleformHeapSize",
 		"The heap size (in MB), vanilla size is 2048. This is all the available memory, out of memory = CTD. Limit 8Gb (8192), number must be a multiple of 8 (needs bScaleformAllocator)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalFullPrecisionDecalsEffectShaders(
+	};
+	static constexpr SettingText lsAdditionalFullPrecisionDecalsEffectShaders{
 		"$Setting_AdditionalFullPrecisionDecalsEffectShaders",
 		"Fixes effect-shader particles on full-precision meshes (needs bFullPrecisionDecals)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalMaxPapyrusOpsPerFrame(
+	};
+	static constexpr SettingText lsAdditionalMaxPapyrusOpsPerFrame{
 		"$Setting_AdditionalMaxPapyrusOpsPerFrame",
 		"Maximum papyrus operations per frame. Higher number means better script performance on average."
-	);
-	static dmui::localize::LocalizeString lsAdditionalBloomScale(
+	};
+	static constexpr SettingText lsAdditionalBloomScale{
 		"$Setting_AdditionalBloomScale",
 		"Bloom render-target downsample factor (needs bHighResBloom). 1 = full screen (highest quality, highest GPU cost), 2 = half (recommended), 4 = vanilla quarter, 8 = eighth."
-	);
-	static dmui::localize::LocalizeString lsAdditionalIgnoreCompatibilityChecks(
+	};
+	static constexpr SettingText lsAdditionalIgnoreCompatibilityChecks{
 		"$Setting_AdditionalIgnoreCompatibilityChecks",
 		"Ignore Mod Compatibility Checks."
-	);
-	static dmui::localize::LocalizeString lsAdditionalLocalMapScaleFactor(
+	};
+	static constexpr SettingText lsAdditionalLocalMapScaleFactor{
 		"$Setting_AdditionalLocalMapScaleFactor",
 		"Local Map Scale Factor (needs bHighResLocalMaps)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalMenuRefreshMs(
+	};
+	static constexpr SettingText lsAdditionalMenuRefreshMs{
 		"$Setting_AdditionalMenuRefreshMs",
 		"How often an open Addictol tab refreshes its copy of plugin data, in milliseconds. Clamped to 100-2000."
-	);
-	static dmui::localize::LocalizeString lsAdditionalLoadFadeHoldSeconds(
+	};
+	static constexpr SettingText lsAdditionalLoadFadeHoldSeconds{
 		"$Setting_AdditionalLoadFadeHoldSeconds",
 		"Sets the black hold after a loading screen in seconds; the game's default is 1.5 (needs bLoadFadeHold)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalUseCameraOverrideScale(
+	};
+	static constexpr SettingText lsAdditionalUseCameraOverrideScale{
 		"$Setting_AdditionalUseCameraOverrideScale",
 		"Fix the screen issue when using Terminals (needs bCustomScale)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalUseCustomFurniturePosition(
+	};
+	static constexpr SettingText lsAdditionalUseCustomFurniturePosition{
 		"$Setting_AdditionalUseCustomFurniturePosition",
 		"Change the position of the actor based on the scale of the actor when using furnitures (needs bCustomScale)."
-	);
-	static dmui::localize::LocalizeString lsAdditionalContinuousSunShadows(
+	};
+	static constexpr SettingText lsAdditionalContinuousSunShadows{
 		"$Setting_AdditionalContinuousSunShadows",
 		"Moves sun shadows with the sun every frame; turn this off for the game's own hold and one-second turn every few seconds (needs bSunShadowFlicker)."
-	);
+	};
 
 	BoolSetting bAdditionalDbgFacegenOutput{
 		"Additional"sv,

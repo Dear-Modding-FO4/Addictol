@@ -1,9 +1,8 @@
-﻿#include <Menu/AdMenu.h>
 #include <Core/AdClock.h>
 #include <Core/AdModuleManager.h>
 #include <Telemetry/AdTelemetryHub.h>
+#include <Telemetry/AdVideoMemory.h>
 #include <Core/AdUtils.h>
-#include <Menu/AdMenuTelemetry.h>
 
 #include <REX/REX.h>
 #include <Windows.h>
@@ -16,17 +15,7 @@ namespace Addictol
 	namespace
 	{
 		std::atomic<FrameMetricSource*> s_frameSource{ nullptr };
-		std::atomic<dmui::Client*> s_dmuiClient{ nullptr };
 		const ModuleManager* s_moduleManager{ nullptr };
-
-		struct VideoMemorySample
-		{
-			uint64_t used{ 0 };
-			uint64_t budget{ 0 };
-		};
-
-		// budget 0 means no sample yet
-		std::atomic<VideoMemorySample> s_videoMemory{};
 
 		[[nodiscard]] uint32_t CurrentThreadId() noexcept
 		{
@@ -39,32 +28,6 @@ namespace Addictol
 			if (!s_moduleManager)
 				return false;
 			a_values = ModuleOutcomeMetricValues(s_moduleManager->ModuleOutcomeCounts());
-			return true;
-		}
-
-		// Client results are shared with page draws; query only on the render thread
-		void SampleVideoMemory() noexcept
-		{
-			using clock = std::chrono::steady_clock;
-			static clock::time_point next{};
-			const auto now = clock::now();
-			const auto client = s_dmuiClient.load(std::memory_order_acquire);
-			if (!client || now < next)
-				return;
-			next = now + std::chrono::milliseconds{ (std::max)(uTelemetrySampleMs.GetValue(), 1u) };
-			if (const auto info = client->QueryVideoMemory())
-				s_videoMemory.store({ info->used, info->budget }, std::memory_order_release);
-		}
-
-		[[nodiscard]] bool ReadVideoMemory(
-			uint64_t& a_used,
-			uint64_t& a_budget) noexcept
-		{
-			const auto sample = s_videoMemory.load(std::memory_order_acquire);
-			if (!sample.budget)
-				return false;
-			a_used = sample.used;
-			a_budget = sample.budget;
 			return true;
 		}
 
@@ -118,20 +81,6 @@ namespace Addictol
 				return;
 			}
 
-			auto panelsRegistered = true;
-			for (const auto& panel : kTelemetryPanels)
-			{
-				const auto registered = Menu::RegisterPanel({
-					panel.page,
-					&DrawMenuTelemetryPanel,
-					nullptr,
-					const_cast<TelemetryPanelDefinition*>(&panel)
-					});
-				panelsRegistered = registered && panelsRegistered;
-			}
-			if (!panelsRegistered)
-				REX::ERROR("Telemetry: one or more menu panels could not be registered."sv);
-
 			TelemetryStartOptions options{};
 			options.cadenceMs =
 				(std::max)(uTelemetrySampleMs.GetValue(), 1u);
@@ -156,23 +105,9 @@ namespace Addictol
 		});
 	}
 
-	bool Telemetry::ConnectDearModdingUI(dmui::Client& a_client) noexcept
-	{
-		if (!bTelemetryEnabled.GetValue())
-			return true;
-		const auto observer = a_client.AddFrameObserver([] {
-			ObserveFrame();
-		});
-		if (!observer)
-			return false;
-		s_dmuiClient.store(&a_client, std::memory_order_release);
-		return true;
-	}
-
 	void Telemetry::ObserveFrame() noexcept
 	{
 		TelemetryDetail::CaptureRenderThread(&CurrentThreadId);
-		SampleVideoMemory();
 		TelemetryDetail::ObserveFrame(
 			s_frameSource.load(std::memory_order_acquire),
 			&Addictol::ReadQpc);

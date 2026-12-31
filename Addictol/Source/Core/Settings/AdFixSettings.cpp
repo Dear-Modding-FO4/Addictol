@@ -4,434 +4,434 @@ namespace Addictol
 {
 	using namespace std::literals;
 
-	static dmui::localize::LocalizeString lsFixesGreyMovie(
+	static constexpr SettingText lsFixesGreyMovie{
 		"$Setting_FixesGreyMovie",
 		"Fixes a bug where movies that don't define \"BackgroundAlpha\" on their movie root could load with a grey background."
-	);
-	static dmui::localize::LocalizeString lsFixesPackageAllocateLocation(
+	};
+	static constexpr SettingText lsFixesPackageAllocateLocation{
 		"$Setting_FixesPackageAllocateLocation",
 		"Fixes a crash when allocating the location for a package."
-	);
-	static dmui::localize::LocalizeString lsFixesInitTints(
+	};
+	static constexpr SettingText lsFixesInitTints{
 		"$Setting_FixesInitTints",
 		"Removes a block when loading NPC tints from Fallout4.esm, as well as for NPCs with the IsChargenPresent flag set."
-	);
-	static dmui::localize::LocalizeString lsFixesLODDistance(
+	};
+	static constexpr SettingText lsFixesLODDistance{
 		"$Setting_FixesLODDistance",
 		"Fixes a loaded cell's distant object LOD briefly reappearing when a reference with distant LOD is enabled or built."
-	);
-	static dmui::localize::LocalizeString lsFixesActorIsHostileToActor(
+	};
+	static constexpr SettingText lsFixesActorIsHostileToActor{
 		"$Setting_FixesActorIsHostileToActor",
 		"Fixes a crash when invoking Actor.IsHostileToActor with a none form."
-	);
-	static dmui::localize::LocalizeString lsFixesBGSAIWorldLocationRefRadius(
+	};
+	static constexpr SettingText lsFixesBGSAIWorldLocationRefRadius{
 		"$Setting_FixesBGSAIWorldLocationRefRadius",
 		"Fixes a crash with BGSAIWorldLocationRefRadius when the target ref is null."
-	);
-	static dmui::localize::LocalizeString lsFixesSafeExit(
+	};
+	static constexpr SettingText lsFixesSafeExit{
 		"$Setting_FixesSafeExit",
 		"Fixes crashes/freezes related to exiting the game. Covers both F4SE-plugin shutdown crashes and the quit-to-desktop freeze."
-	);
-	static dmui::localize::LocalizeString lsFixesUnalignedLoad(
+	};
+	static constexpr SettingText lsFixesUnalignedLoad{
 		"$Setting_FixesUnalignedLoad",
 		"Fixes a crash related to SIMD intrinsics with an aligned move on unaligned memory."
-	);
-	static dmui::localize::LocalizeString lsFixesCellInit(
+	};
+	static constexpr SettingText lsFixesCellInit{
 		"$Setting_FixesCellInit",
 		"Fixes a crash where a form does not get converted to a form pointer on unloaded cells."
-	);
-	static dmui::localize::LocalizeString lsFixesMaxStdIO(
+	};
+	static constexpr SettingText lsFixesMaxStdIO{
 		"$Setting_FixesMaxStdIO",
 		"Sets the maximum stdio handles. -1 selects 512; the runtime cap is 2048 on OG and 8192 on NG/AE."
-	);
-	static dmui::localize::LocalizeString lsFixesMovementPlanner(
+	};
+	static constexpr SettingText lsFixesMovementPlanner{
 		"$Setting_FixesMovementPlanner",
 		"Fixes a bug where the Movement Planner crashes with non-actors."
-	);
-	static dmui::localize::LocalizeString lsFixesCompanionStrayBullet(
+	};
+	static constexpr SettingText lsFixesCompanionStrayBullet{
 		"$Setting_FixesCompanionStrayBullet",
 		"Stops companions/teammates from shooting the player during and shortly after combat (re-equips their weapons on combat exit)."
-	);
-	static dmui::localize::LocalizeString lsFixesEscapeFreeze(
+	};
+	static constexpr SettingText lsFixesEscapeFreeze{
 		"$Setting_FixesEscapeFreeze",
 		"Fixes a combat freeze (deadlock) in perk condition checks by evaluating them without the global condition lock."
-	);
-	static dmui::localize::LocalizeString lsFixesIOChacher(
+	};
+	static constexpr SettingText lsFixesIOChacher{
 		"$Setting_FixesIOChacher",
 		"Use disk cache for IO for less disk activity."
-	);
-	static dmui::localize::LocalizeString lsFixesCosaveIO(
+	};
+	static constexpr SettingText lsFixesCosaveIO{
 		"$Setting_FixesCosaveIO",
 		"Buffers F4SE co-save reads into memory so loading a save issues one read instead of thousands of syscalls."
-	);
-	static dmui::localize::LocalizeString lsFixesTESObjectREFRGetEncounterZone(
+	};
+	static constexpr SettingText lsFixesTESObjectREFRGetEncounterZone{
 		"$Setting_FixesTESObjectREFRGetEncounterZone",
 		"Fixes a crash when looking up the Encounter Zone on a reference that has not yet been initialized."
-	);
-	static dmui::localize::LocalizeString lsFixesPipBoyLightInv(
+	};
+	static constexpr SettingText lsFixesPipBoyLightInv{
 		"$Setting_FixesPipBoyLightInv",
 		"Fixes a crash when you have the PipBoy light on and are checking the inventory."
-	);
-	static dmui::localize::LocalizeString lsFixesInteriorNavCut(
+	};
+	static constexpr SettingText lsFixesInteriorNavCut{
 		"$Setting_FixesInteriorNavCut",
 		"Fixes the engine bug that causes Workshop Navmesh cuts to persist throughout all interior cells."
-	);
-	static dmui::localize::LocalizeString lsFixesMagicEffectApplyEvent(
+	};
+	static constexpr SettingText lsFixesMagicEffectApplyEvent{
 		"$Setting_FixesMagicEffectApplyEvent",
 		"Fixes a crash when Magic Effect Apply events are dispatched on null references."
-	);
-	static dmui::localize::LocalizeString lsFixesMagicEffectConditions(
+	};
+	static constexpr SettingText lsFixesMagicEffectConditions{
 		"$Setting_FixesMagicEffectConditions",
 		"Fixes a floating-point precision bug where magic-effect conditions eventually stop being re-evaluated during long sessions."
-	);
-	static dmui::localize::LocalizeString lsFixesEncounterZoneReset(
+	};
+	static constexpr SettingText lsFixesEncounterZoneReset{
 		"$Setting_FixesEncounterZoneReset",
 		"Prevents premature resets when leaving an exterior encounter zone on foot."
-	);
-	static dmui::localize::LocalizeString lsFixesLeveledListCrash(
+	};
+	static constexpr SettingText lsFixesLeveledListCrash{
 		"$Setting_FixesLeveledListCrash",
 		"Prevents an issue where leveled lists can have over 255 entries, which will cause them to crash the game when they are resolved."
-	);
-	static dmui::localize::LocalizeString lsFixesBakaMaxPapyrusOps(
+	};
+	static constexpr SettingText lsFixesBakaMaxPapyrusOps{
 		"$Setting_FixesBakaMaxPapyrusOps",
 		"Fixes Script Page Allocation and the Toggle Scripts Command, adjusts the maximum papyrus operations per frame via nMaxPapyrusOpsPerFrame."
-	);
-	static dmui::localize::LocalizeString lsFixesPapyrusGCBug(
+	};
+	static constexpr SettingText lsFixesPapyrusGCBug{
 		"$Setting_FixesPapyrusGCBug",
 		"Fixes a critical bug in garbage collection that causes premature loop termination, preventing incremental GC starvation and \"Long Save Bug\"."
-	);
-	static dmui::localize::LocalizeString lsFixesCreateD3DAndSwapchain(
+	};
+	static constexpr SettingText lsFixesCreateD3DAndSwapchain{
 		"$Setting_FixesCreateD3DAndSwapchain",
 		"Fixes a crash on startup when enumerating certain monitor display modes."
-	);
-	static dmui::localize::LocalizeString lsFixesCheckInternetAccess(
+	};
+	static constexpr SettingText lsFixesCheckInternetAccess{
 		"$Setting_FixesCheckInternetAccess",
 		"Eliminates memory leaks if you have lost internet access."
-	);
-	static dmui::localize::LocalizeString lsFixesStolenPowerArmorOwnership(
+	};
+	static constexpr SettingText lsFixesStolenPowerArmorOwnership{
 		"$Setting_FixesStolenPowerArmorOwnership",
 		"Fixes an issue where the Player is never given proper ownership of stolen Power Armor Frames."
-	);
-	static dmui::localize::LocalizeString lsFixesManyItems(
+	};
+	static constexpr SettingText lsFixesManyItems{
 		"$Setting_FixesManyItems",
 		"Fixes the Item Stack Limit, allowing you to add / drop more than 32767 items (stacked generation), similar to the Add/Drop7FFFPatch mods."
-	);
-	static dmui::localize::LocalizeString lsFixesCombatMusic(
+	};
+	static constexpr SettingText lsFixesCombatMusic{
 		"$Setting_FixesCombatMusic",
 		"Fixes an issue where combat music can continue to loop when combat ends or when you load a save."
-	);
-	static dmui::localize::LocalizeString lsFixesWorkbenchSound(
+	};
+	static constexpr SettingText lsFixesWorkbenchSound{
 		"$Setting_FixesWorkbenchSound",
 		"Fixes an issue where workbench sound effects loop infinitely on actors. This is commonly referred to as the \"Sewing Machine Sound Bug\"."
-	);
-	static dmui::localize::LocalizeString lsFixesActorCauseSaveBloat(
+	};
+	static constexpr SettingText lsFixesActorCauseSaveBloat{
 		"$Setting_FixesActorCauseSaveBloat",
 		"Removes unused ActorCause data from projectiles when a cell is unloaded to reduce save size."
-	);
-	static dmui::localize::LocalizeString lsFixesBethesdaNetCrash(
+	};
+	static constexpr SettingText lsFixesBethesdaNetCrash{
 		"$Setting_FixesBethesdaNetCrash",
 		"Fixes a startup CTD on non-English Windows installs caused by Bethesda.net response headers containing non-ASCII characters."
-	);
-	static dmui::localize::LocalizeString lsFixesUtilityShader(
+	};
+	static constexpr SettingText lsFixesUtilityShader{
 		"$Setting_FixesUtilityShader",
 		"Fixes a crash when a shader can't be found for a given technique id."
-	);
-	static dmui::localize::LocalizeString lsFixesPipBoyCursorConstraints(
+	};
+	static constexpr SettingText lsFixesPipBoyCursorConstraints{
 		"$Setting_FixesPipBoyCursorConstraints",
 		"Automatically sets PipBoy Cursor Constraints based on PipBoy resolution for controllers."
-	);
-	static dmui::localize::LocalizeString lsFixesMuzzleFlashLight(
+	};
+	static constexpr SettingText lsFixesMuzzleFlashLight{
 		"$Setting_FixesMuzzleFlashLight",
 		"Fixes a bug where the muzzle-flash light keeps illuminating the scene after the flash ends."
-	);
-	static dmui::localize::LocalizeString lsFixesWeaponLightFix(
+	};
+	static constexpr SettingText lsFixesWeaponLightFix{
 		"$Setting_FixesWeaponLightFix",
 		"Keeps weapon lights such as the Laser Musket's glow attached after throwing a grenade or placing a mine."
-	);
-	static dmui::localize::LocalizeString lsFixesPowerGridScrap(
+	};
+	static constexpr SettingText lsFixesPowerGridScrap{
 		"$Setting_FixesPowerGridScrap",
 		"Fixes a CTD when scrapping or wiring after a settlement mod has been removed, by cleaning up orphan power-grid entries left behind by deleted references."
-	);
-	static dmui::localize::LocalizeString lsFixesViewmodelShading(
+	};
+	static constexpr SettingText lsFixesViewmodelShading{
 		"$Setting_FixesViewmodelShading",
 		"Fixes wrong specular lighting on the first-person viewmodel caused by the eye-position vector missing the engine's per-frame light offset."
-	);
-	static dmui::localize::LocalizeString lsFixesDofFix(
+	};
+	static constexpr SettingText lsFixesDofFix{
 		"$Setting_FixesDofFix",
 		"Fixes the first-person viewmodel getting blurred by depth-of-field (iron-sight ADS, dialogue camera) by re-rasterizing it after the DoF pass."
-	);
-	static dmui::localize::LocalizeString lsFixesToggleGrassCommand(
+	};
+	static constexpr SettingText lsFixesToggleGrassCommand{
 		"$Setting_FixesToggleGrassCommand",
 		"Fixes the \"ToggleGrass\" / \"tg\" command being a reference function in the AE versions of the game."
-	);
-	static dmui::localize::LocalizeString lsFixesTextureLoadCrash(
+	};
+	static constexpr SettingText lsFixesTextureLoadCrash{
 		"$Setting_FixesTextureLoadCrash",
 		"Fixes a crash if NiTexture is nullptr when created, fixes degrade level and also logs texture load errors."
-	);
-	static dmui::localize::LocalizeString lsFixesTextureCreateCrash(
+	};
+	static constexpr SettingText lsFixesTextureCreateCrash{
 		"$Setting_FixesTextureCreateCrash",
 		"Fixes a crash when the renderer registers a texture that D3D11 refused to create, such as a block-compressed texture whose top mip is not a multiple of 4."
-	);
-	static dmui::localize::LocalizeString lsFixesSaveInitialDataCrash(
+	};
+	static constexpr SettingText lsFixesSaveInitialDataCrash{
 		"$Setting_FixesSaveInitialDataCrash",
 		"Fixes a crash when a script releases a created reference that has no cell, such as an item that was moved into an inventory."
-	);
-	static dmui::localize::LocalizeString lsFixesTextureArraySliceCrash(
+	};
+	static constexpr SettingText lsFixesTextureArraySliceCrash{
 		"$Setting_FixesTextureArraySliceCrash",
 		"Fixes a crash when the texture streamer uploads into a texture array, such as an NPC's face tints, that was released while the slice was being read."
-	);
-	static dmui::localize::LocalizeString lsFixesTextureUploadWait(
+	};
+	static constexpr SettingText lsFixesTextureUploadWait{
 		"$Setting_FixesTextureUploadWait",
 		"Waits for texture uploads to finish before reusing their data, preventing mixed-up textures and crashes under heavy loading."
-	);
-	static dmui::localize::LocalizeString lsFixesFullPrecisionDecals(
+	};
+	static constexpr SettingText lsFixesFullPrecisionDecals{
 		"$Setting_FixesFullPrecisionDecals",
 		"Enables fixes for decal projection and effect-shader particles on full-precision meshes."
-	);
-	static dmui::localize::LocalizeString lsFixesShaderReferenceEffectLifetime(
+	};
+	static constexpr SettingText lsFixesShaderReferenceEffectLifetime{
 		"$Setting_FixesShaderReferenceEffectLifetime",
 		"Prevents crashes when an actor with an active effect shader unloads by detaching the shader when its magic effect is destroyed."
-	);
-	static dmui::localize::LocalizeString lsFixesMagicKeywordCrash(
+	};
+	static constexpr SettingText lsFixesMagicKeywordCrash{
 		"$Setting_FixesMagicKeywordCrash",
 		"Fixes a crash when a magic effect item has no effect setting."
-	);
-	static dmui::localize::LocalizeString lsFixesEffectEnvMapCrash(
+	};
+	static constexpr SettingText lsFixesEffectEnvMapCrash{
 		"$Setting_FixesEffectEnvMapCrash",
 		"Fixes a crash when an effect shader material has environment mapping enabled but no environment texture."
-	);
-	static dmui::localize::LocalizeString lsFixesNavmeshLocationCrash(
+	};
+	static constexpr SettingText lsFixesNavmeshLocationCrash{
 		"$Setting_FixesNavmeshLocationCrash",
 		"Fixes a crash when combat AI searches the navmesh for a valid location to attack from or return to."
-	);
-	static dmui::localize::LocalizeString lsFixesWarnToLeaveCrash(
+	};
+	static constexpr SettingText lsFixesWarnToLeaveCrash{
 		"$Setting_FixesWarnToLeaveCrash",
 		"Fixes a crash when a home owner warns the player to leave and starts to pursue them, or when a character walks up and waits to talk."
-	);
-	static dmui::localize::LocalizeString lsFixesSkinnedDecalCrash(
+	};
+	static constexpr SettingText lsFixesSkinnedDecalCrash{
 		"$Setting_FixesSkinnedDecalCrash",
 		"Fixes crashes and memory corruption when several projectiles hit the same character in one frame, or while the game cleans up old decals."
-	);
-	static dmui::localize::LocalizeString lsFixesMissingRecordHang(
+	};
+	static constexpr SettingText lsFixesMissingRecordHang{
 		"$Setting_FixesMissingRecordHang",
 		"Fixes endless loading at startup when a mod refers to a missing NPC package or landscape grass."
-	);
-	static dmui::localize::LocalizeString lsFixesDialogueResetTimer(
+	};
+	static constexpr SettingText lsFixesDialogueResetTimer{
 		"$Setting_FixesDialogueResetTimer",
 		"Fixes timed dialogue lines and repeatable speech challenges returning late, or never when used shortly before midnight."
-	);
-	static dmui::localize::LocalizeString lsFixesMagicClockDrift(
+	};
+	static constexpr SettingText lsFixesMagicClockDrift{
 		"$Setting_FixesMagicClockDrift",
 		"Fixes timed effects such as chems, healing and slow time running too fast, too slow or never ending after long play sessions or many hours of waiting and sleeping."
-	);
-	static dmui::localize::LocalizeString lsFixesLostMeleeClicks(
+	};
+	static constexpr SettingText lsFixesLostMeleeClicks{
 		"$Setting_FixesLostMeleeClicks",
 		"Fixes quick attack and block taps being ignored with fists and melee weapons, and removes the 50 ms delay on melee attacks."
-	);
-	static dmui::localize::LocalizeString lsFixesPerkRegrant(
+	};
+	static constexpr SettingText lsFixesPerkRegrant{
 		"$Setting_FixesPerkRegrant",
 		"Fixes perks losing their effect when a script or the console grants a perk the character already has, and repairs saves where this already happened."
-	);
-	static dmui::localize::LocalizeString lsFixesUnequipAllFreeze(
+	};
+	static constexpr SettingText lsFixesUnequipAllFreeze{
 		"$Setting_FixesUnequipAllFreeze",
 		"Fixes a permanent freeze when a script or console command unequips everything from an actor holding a Syringer or a Junk Jet."
-	);
-	static dmui::localize::LocalizeString lsFixesDetectionListenerCrash(
+	};
+	static constexpr SettingText lsFixesDetectionListenerCrash{
 		"$Setting_FixesDetectionListenerCrash",
 		"Fixes a rare crash and memory corruption when a character detects an enemy and enters combat."
-	);
-	static dmui::localize::LocalizeString lsFixesSandboxAreaCrash(
+	};
+	static constexpr SettingText lsFixesSandboxAreaCrash{
 		"$Setting_FixesSandboxAreaCrash",
 		"Fixes a crash when an NPC tries to start a random conversation after the area it was relaxing in was removed or replaced."
-	);
-	static dmui::localize::LocalizeString lsFixesPrecipitationCrash(
+	};
+	static constexpr SettingText lsFixesPrecipitationCrash{
 		"$Setting_FixesPrecipitationCrash",
 		"Fixes a crash when the game world is first drawn with bPrecipitation=0 set in Fallout4.ini."
-	);
-	static dmui::localize::LocalizeString lsFixesPathFollowerLock(
+	};
+	static constexpr SettingText lsFixesPathFollowerLock{
 		"$Setting_FixesPathFollowerLock",
 		"Fixes a rare crash when a script stops a distant or flying actor while the game is moving it along its path."
-	);
-	static dmui::localize::LocalizeString lsFixesRumbleSlot(
+	};
+	static constexpr SettingText lsFixesRumbleSlot{
 		"$Setting_FixesRumbleSlot",
 		"Fixes controller vibration going to the wrong controller, or to none, when the active controller is not the first one connected."
-	);
-	static dmui::localize::LocalizeString lsFixesResurrectInvisible(
+	};
+	static constexpr SettingText lsFixesResurrectInvisible{
 		"$Setting_FixesResurrectInvisible",
 		"Fixes characters staying invisible after being resurrected if they had been disintegrated or turned to ash."
-	);
-	static dmui::localize::LocalizeString lsFixesSlowTimeOverlap(
+	};
+	static constexpr SettingText lsFixesSlowTimeOverlap{
 		"$Setting_FixesSlowTimeOverlap",
 		"Fixes slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor."
-	);
-	static dmui::localize::LocalizeString lsFixesStaleFireNode(
+	};
+	static constexpr SettingText lsFixesStaleFireNode{
 		"$Setting_FixesStaleFireNode",
 		"Fixes crashes when an actor's weapon model is rebuilt and the game keeps using the old muzzle position, for example after a resurrection."
-	);
-	static dmui::localize::LocalizeString lsFixesSunShadowFlicker(
+	};
+	static constexpr SettingText lsFixesSunShadowFlicker{
 		"$Setting_FixesSunShadowFlicker",
 		"Stops sun shadows from shimmering and sliding while the sun moves, follows the sun every frame, and keeps them equally sharp whichever way you look."
-	);
-	static dmui::localize::LocalizeString lsFixesSunOcclusionFlush(
+	};
+	static constexpr SettingText lsFixesSunOcclusionFlush{
 		"$Setting_FixesSunOcclusionFlush",
 		"Stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden."
-	);
-	static dmui::localize::LocalizeString lsFixesCombatMusicCutoff(
+	};
+	static constexpr SettingText lsFixesCombatMusicCutoff{
 		"$Setting_FixesCombatMusicCutoff",
 		"Fixes combat music stopping at once, instead of after a few seconds, if enemies lost you and found you again earlier in the fight."
-	);
-	static dmui::localize::LocalizeString lsFixesThunderUptime(
+	};
+	static constexpr SettingText lsFixesThunderUptime{
 		"$Setting_FixesThunderUptime",
 		"Fixes thunder striking far too often, with extra radiation in radstorms, when Windows has been running for more than 24 days."
-	);
-	static dmui::localize::LocalizeString lsFixesPipBoyMapZoom(
+	};
+	static constexpr SettingText lsFixesPipBoyMapZoom{
 		"$Setting_FixesPipBoyMapZoom",
 		"Makes the gamepad zoom of the Pip-Boy map run at the same speed at any frame rate."
-	);
-	static dmui::localize::LocalizeString lsFixesFootIkRaycastCrash(
+	};
+	static constexpr SettingText lsFixesFootIkRaycastCrash{
 		"$Setting_FixesFootIkRaycastCrash",
 		"Fixes a crash when more than 50 characters with foot IK are loaded at once."
-	);
-	static dmui::localize::LocalizeString lsFixesEffectItemConditions(
+	};
+	static constexpr SettingText lsFixesEffectItemConditions{
 		"$Setting_FixesEffectItemConditions",
 		"Stops conditions of an effect whose magic effect is missing or the wrong type from attaching to the previous effect."
-	);
-	static dmui::localize::LocalizeString lsFixesCreatedRefBaseCrash(
+	};
+	static constexpr SettingText lsFixesCreatedRefBaseCrash{
 		"$Setting_FixesCreatedRefBaseCrash",
 		"Fixes a crash while loading a save when a created reference has lost its base object."
-	);
-	static dmui::localize::LocalizeString lsFixesAttachLightCrash(
+	};
+	static constexpr SettingText lsFixesAttachLightCrash{
 		"$Setting_FixesAttachLightCrash",
 		"Fixes a crash when a light hit effect has no attach root."
-	);
-	static dmui::localize::LocalizeString lsFixesDownwardAiming(
+	};
+	static constexpr SettingText lsFixesDownwardAiming{
 		"$Setting_FixesDownwardAiming",
 		"Fixes a bug where shots don't fire properly if you're aiming downward while crouching on a ridge."
-	);
-	static dmui::localize::LocalizeString lsFixesThirdPersonSpeedMult(
+	};
+	static constexpr SettingText lsFixesThirdPersonSpeedMult{
 		"$Setting_FixesThirdPersonSpeedMult",
 		"Makes the player's SpeedMult actor value affect third-person sprint and sneak speeds, matching first person."
-	);
-	static dmui::localize::LocalizeString lsFixesSprintStutter(
+	};
+	static constexpr SettingText lsFixesSprintStutter{
 		"$Setting_FixesSprintStutter",
 		"Removes the first-person sprint camera micro-stutter by raising the position-delta snap threshold."
-	);
-	static dmui::localize::LocalizeString lsFixesMoonRotation(
+	};
+	static constexpr SettingText lsFixesMoonRotation{
 		"$Setting_FixesMoonRotation",
 		"Corrects the lunar disc orientation during moon initialization."
-	);
-	static dmui::localize::LocalizeString lsFixesCrashRemoveRefFix(
+	};
+	static constexpr SettingText lsFixesCrashRemoveRefFix{
 		"$Setting_FixesCrashRemoveRefFix",
 		"Fixes a crash where remove reference function BGSObjectVisibilityManager class send no TESObjectREFR."
-	);
-	static dmui::localize::LocalizeString lsFixesClimateLoad(
+	};
+	static constexpr SettingText lsFixesClimateLoad{
 		"$Setting_FixesClimateLoad",
 		"Fixes a bug where the game fails to properly apply sunrise and sunset data from Climate records if you load a saved game in an interior."
-	);
-	static dmui::localize::LocalizeString lsFixesMusicOverlap(
+	};
+	static constexpr SettingText lsFixesMusicOverlap{
 		"$Setting_FixesMusicOverlap",
 		"Fixes a bug where multiple music tracks are playing at the same time."
-	);
-	static dmui::localize::LocalizeString lsFixesPuddleCubemaps(
+	};
+	static constexpr SettingText lsFixesPuddleCubemaps{
 		"$Setting_FixesPuddleCubemaps",
 		"Blanks each worldspace's water environment-map cubemap to remove flicker on water puddles / blood pools (also removes water cubemap reflections)."
-	);
-	static dmui::localize::LocalizeString lsFixesCubemapArray(
+	};
+	static constexpr SettingText lsFixesCubemapArray{
 		"$Setting_FixesCubemapArray",
 		"Fixes material cubemap reflections turning off when one cubemap has an unexpected size, format or mip count, by converting every cubemap into a fixed 128x128 array (replaces the Fix Cubemaps xEdit script)."
-	);
-	static dmui::localize::LocalizeString lsFixesStringPoolRelease(
+	};
+	static constexpr SettingText lsFixesStringPoolRelease{
 		"$Setting_FixesStringPoolRelease",
 		"Catches the crash when the game releases an invalid string and logs which code released it."
-	);
-	static dmui::localize::LocalizeString lsFixesLoadOrder(
+	};
+	static constexpr SettingText lsFixesLoadOrder{
 		"$Setting_FixesLoadOrder",
 		"Fixes multiple AE Load Order issues when the Creations Platform is enabled, including plugins being disabled or moved, inability to toggle some plugins in-game, and a freeze while loading."
-	);
-	static dmui::localize::LocalizeString lsFixesHUDMessageQueue(
+	};
+	static constexpr SettingText lsFixesHUDMessageQueue{
 		"$Setting_FixesHUDMessageQueue",
 		"Fixes a crash related to queued HUD messages on NG & AE."
-	);
-	static dmui::localize::LocalizeString lsFixesWaterJetpackFix(
+	};
+	static constexpr SettingText lsFixesWaterJetpackFix{
 		"$Setting_FixesWaterJetpackFix",
 		"Fixes a bug where entering water does not reset the Jetpack's state, allowing the Player to Jump / Fly again."
-	);
-	static dmui::localize::LocalizeString lsFixesCraftingMenuFix(
+	};
+	static constexpr SettingText lsFixesCraftingMenuFix{
 		"$Setting_FixesCraftingMenuFix",
 		"Reduces the lag when browsing mod slots in the weapon/armor crafting menu. The menu stops walking the whole COBJ/OMOD form arrays on every slot switch."
-	);
-	static dmui::localize::LocalizeString lsFixesAIProcess3DUpdateFlag(
+	};
+	static constexpr SettingText lsFixesAIProcess3DUpdateFlag{
 		"$Setting_FixesAIProcess3DUpdateFlag",
 		"Fixes a bug where there is no check for nullptr when AI for a character is disabled."
-	);
-	static dmui::localize::LocalizeString lsFixesNPCHealthOverflowFix(
+	};
+	static constexpr SettingText lsFixesNPCHealthOverflowFix{
 		"$Setting_FixesNPCHealthOverflowFix",
 		"Fixes auto-calculated NPC health and action points wrapping negative on high level NPCs, which could make them drop dead instantly."
-	);
-	static dmui::localize::LocalizeString lsFixesGrimReaperAPFix(
+	};
+	static constexpr SettingText lsFixesGrimReaperAPFix{
 		"$Setting_FixesGrimReaperAPFix",
 		"Fixes Grim Reaper's Sprint refilling Action Points only up to the permanent cap, leaving temporary bonuses from alcohol, food and chems unfilled."
-	);
-	static dmui::localize::LocalizeString lsFixesLeveledItemHealth(
+	};
+	static constexpr SettingText lsFixesLeveledItemHealth{
 		"$Setting_FixesLeveledItemHealth",
 		"Fixes TESObjectREFR::InitLeveledItems writing leveled item health past its scrap array when a leveled list at container entry 16 or later carries a health other than 100%, which corrupts the heap."
-	);
-	static dmui::localize::LocalizeString lsFixesArmorPenetration(
+	};
+	static constexpr SettingText lsFixesArmorPenetration{
 		"$Setting_FixesArmorPenetration",
 		"Fixes an issue where Armor Penetration does not get reset when unequipping or changing Weapons."
-	);
-	static dmui::localize::LocalizeString lsFixesLocalMapRotation(
+	};
+	static constexpr SettingText lsFixesLocalMapRotation{
 		"$Setting_FixesLocalMapRotation",
 		"Fixes an issue where Player Map Markers in rotated cells are not placed where you expect them to be."
-	);
-	static dmui::localize::LocalizeString lsFixesNeverFadesSpotlight(
+	};
+	static constexpr SettingText lsFixesNeverFadesSpotlight{
 		"$Setting_FixesNeverFadesSpotlight",
 		"Fixes shadow-casting spotlights marked Never Fades being culled instead of skipping the distance check."
-	);
-	static dmui::localize::LocalizeString lsFixesRadioSilence(
+	};
+	static constexpr SettingText lsFixesRadioSilence{
 		"$Setting_FixesRadioSilence",
 		"[EXPERIMENTAL] Fixes an issue where Radio Signals can go silent after some time."
-	);
-	static dmui::localize::LocalizeString lsFixesQuestLogBloat(
+	};
+	static constexpr SettingText lsFixesQuestLogBloat{
 		"$Setting_FixesQuestLogBloat",
 		"Prevents repeatable quest stages from appending duplicate quest log nodes and deduplicates bloated quest logs on save load."
-	);
-	static dmui::localize::LocalizeString lsFixesCustomScale(
+	};
+	static constexpr SettingText lsFixesCustomScale{
 		"$Setting_FixesCustomScale",
 		"Fixes ADS issues that occur when the player scale is changed."
-	);
-	static dmui::localize::LocalizeString lsFixesArchiveStreamClose(
+	};
+	static constexpr SettingText lsFixesArchiveStreamClose{
 		"$Setting_FixesArchiveStreamClose",
 		"Waits for in-flight BA2 streamer reads to finish before closing compressed archive streams, preventing heap corruption."
-	);
-	static dmui::localize::LocalizeString lsFixesPapyrusLeaks(
+	};
+	static constexpr SettingText lsFixesPapyrusLeaks{
 		"$Setting_FixesPapyrusLeaks",
 		"Releases Papyrus scripts the engine leaves bound to destroyed inventory items and unused plugin-form wrappers; existing saves are cleaned on load."
-	);
-	static dmui::localize::LocalizeString lsFixesBrokenAudioDataSrc(
+	};
+	static constexpr SettingText lsFixesBrokenAudioDataSrc{
 		"$Setting_FixesBrokenAudioDataSrc",
 		"Fixes a crash when a streamed WAV or XWM sound's data chunk claims more bytes than the file holds, which made the game request about 4 GB of memory."
-	);
-	static dmui::localize::LocalizeString lsFixesFileCacheFreeze(
+	};
+	static constexpr SettingText lsFixesFileCacheFreeze{
 		"$Setting_FixesFileCacheFreeze",
 		"Fixes loading hanging forever once the game's file cache runs out of free entries."
-	);
-	static dmui::localize::LocalizeString lsFixesTintRaceCrash(
+	};
+	static constexpr SettingText lsFixesTintRaceCrash{
 		"$Setting_FixesTintRaceCrash",
 		"Fixes a save load crash when an NPC has tint data but no race."
-	);
-	static dmui::localize::LocalizeString lsFixesFormTypeCache(
+	};
+	static constexpr SettingText lsFixesFormTypeCache{
 		"$Setting_FixesFormTypeCache",
 		"Fixes a rare crash where a record loaded on one thread could be given another record's type by a shared lookup cache."
-	);
-	static dmui::localize::LocalizeString lsFixesShieldSlot(
+	};
+	static constexpr SettingText lsFixesShieldSlot{
 		"$Setting_FixesShieldSlot",
 		"Stops Shield Biped Slot Equipment from making the Player block on POV switch."
-	);
-	static dmui::localize::LocalizeString lsFixesLooseStreamRecreateBuffer(
+	};
+	static constexpr SettingText lsFixesLooseStreamRecreateBuffer{
 		"$Setting_FixesLooseStreamRecreateBuffer",
 		"Fixes a unperfomance reading loose files."
-	);
+	};
 
 	BoolSetting bFixesGreyMovie{
 		"Fixes"sv,

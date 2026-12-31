@@ -451,7 +451,7 @@ namespace Addictol
 				}
 
 				const auto key = std::string{ setting->Key() };
-				auto entry = "# " + std::string{ setting->Description() } + "\n";
+				auto entry = "# " + std::string{ setting->Description().english } + "\n";
 				if (table && table->contains(key))
 					entry += FormatAssignment(key, table->at(key), false);
 				else

@@ -4,54 +4,54 @@ namespace Addictol
 {
 	using namespace std::literals;
 
-	static dmui::localize::LocalizeString lsTelemetryEnabled(
+	static constexpr SettingText lsTelemetryEnabled{
 		"$Setting_TelemetryEnabled",
 		"Enables telemetry. Turning this off also disables profiling, plugin timing and slow-plugin warnings."
-	);
-	static dmui::localize::LocalizeString lsTelemetryOperationProfiling(
+	};
+	static constexpr SettingText lsTelemetryOperationProfiling{
 		"$Setting_TelemetryOperationProfiling",
 		"Enables sampled operation profiling captures on the next launch."
-	);
-	static dmui::localize::LocalizeString lsTelemetrySampleMs(
+	};
+	static constexpr SettingText lsTelemetrySampleMs{
 		"$Setting_TelemetrySampleMs",
 		"Sets the telemetry sampling cadence in milliseconds."
-	);
-	static dmui::localize::LocalizeString lsTelemetryFrameRecordMs(
+	};
+	static constexpr SettingText lsTelemetryFrameRecordMs{
 		"$Setting_TelemetryFrameRecordMs",
 		"Sets the threshold above which individual frames are recorded."
-	);
-	static dmui::localize::LocalizeString lsTelemetryCsv(
+	};
+	static constexpr SettingText lsTelemetryCsv{
 		"$Setting_TelemetryCsv",
 		"Exports sampled telemetry to AddictolTelemetry.csv and AddictolSeries.csv."
-	);
-	static dmui::localize::LocalizeString lsTelemetryPluginTiming(
+	};
+	static constexpr SettingText lsTelemetryPluginTiming{
 		"$Setting_TelemetryPluginTiming",
 		"Times F4SE plugin exports and callbacks."
-	);
-	static dmui::localize::LocalizeString lsTelemetryFormLoadTiming(
+	};
+	static constexpr SettingText lsTelemetryFormLoadTiming{
 		"$Setting_TelemetryFormLoadTiming",
 		"Times form compilation and construction."
-	);
-	static dmui::localize::LocalizeString lsTelemetrySaveLoadTiming(
+	};
+	static constexpr SettingText lsTelemetrySaveLoadTiming{
 		"$Setting_TelemetrySaveLoadTiming",
 		"Times save loading: the native load steps, Papyrus restore, and the loading screen."
-	);
-	static dmui::localize::LocalizeString lsTelemetryFormTypeAudit(
+	};
+	static constexpr SettingText lsTelemetryFormTypeAudit{
 		"$Setting_TelemetryFormTypeAudit",
 		"Counts record type lookups where the game's shared cache returned the wrong type, without changing the result."
-	);
-	static dmui::localize::LocalizeString lsTelemetryImageMemory(
+	};
+	static constexpr SettingText lsTelemetryImageMemory{
 		"$Setting_TelemetryImageMemory",
 		"Attributes allocation flow and live blocks of at least 64 KiB to non-system DLLs."
-	);
-	static dmui::localize::LocalizeString lsTelemetryImageSampling(
+	};
+	static constexpr SettingText lsTelemetryImageSampling{
 		"$Setting_TelemetryImageSampling",
 		"Samples active thread stacks to estimate CPU time by DLL; unavailable under Wine."
-	);
-	static dmui::localize::LocalizeString lsTelemetryImageSampleHz(
+	};
+	static constexpr SettingText lsTelemetryImageSampleHz{
 		"$Setting_TelemetryImageSampleHz",
 		"Sets image CPU samples per second; higher rates increase diagnostic overhead (needs bImageSampling)."
-	);
+	};
 
 	BoolSetting bTelemetryEnabled{
 		"Telemetry"sv,

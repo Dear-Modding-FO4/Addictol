@@ -54,35 +54,4 @@ namespace Addictol
 		a_current = a_next;
 		update(a_current, true);
 	}
-
-	template <class Range>
-	[[nodiscard]] constexpr ModuleOutcomeTally TallyModuleOutcomes(
-		const Range& a_modules) noexcept
-	{
-		ModuleOutcomeTally tally{};
-		for (const auto& module : a_modules)
-		{
-			switch (module.outcome)
-			{
-			case ModuleOutcome::kInstalled:
-				++tally[0];
-				break;
-			case ModuleOutcome::kDisabled:
-				++tally[1];
-				break;
-			case ModuleOutcome::kSkipped:
-				++tally[2];
-				break;
-			case ModuleOutcome::kFailedQuery:
-				++tally[3];
-				break;
-			case ModuleOutcome::kFailedInstall:
-				++tally[4];
-				break;
-			case ModuleOutcome::kPending:
-				break;
-			}
-		}
-		return tally;
-	}
 }

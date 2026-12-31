@@ -4,124 +4,124 @@ namespace Addictol
 {
 	using namespace std::literals;
 
-	static dmui::localize::LocalizeString lsPatchesThreads(
+	static constexpr SettingText lsPatchesThreads{
 		"$Setting_PatchesThreads",
 		"All threads have priority above idle, process above normal, for adequate latency, prohibition on changing processor cores."
-	);
-	static dmui::localize::LocalizeString lsPatchesLoadFadeHold(
+	};
+	static constexpr SettingText lsPatchesLoadFadeHold{
 		"$Setting_PatchesLoadFadeHold",
 		"Shortens the black hold after a loading screen closes, before the fade-in starts."
-	);
-	static dmui::localize::LocalizeString lsPatchesLoadQueueWait(
+	};
+	static constexpr SettingText lsPatchesLoadQueueWait{
 		"$Setting_PatchesLoadQueueWait",
 		"Checks for finished loading work every 1 ms instead of every 50 ms while a loading screen waits on it."
-	);
-	static dmui::localize::LocalizeString lsPatchesPostLoadUpdate(
+	};
+	static constexpr SettingText lsPatchesPostLoadUpdate{
 		"$Setting_PatchesPostLoadUpdate",
 		"Ends the Papyrus catch-up after a door, fast travel or coc as soon as scripts are idle, instead of always holding the loading screen for 500 ms."
-	);
-	static dmui::localize::LocalizeString lsPatchesPipBoyInventory(
+	};
+	static constexpr SettingText lsPatchesPipBoyInventory{
 		"$Setting_PatchesPipBoyInventory",
 		"Rebuilds only the Pip-Boy inventory entries that changed, reducing hitches with large inventories while the Pip-Boy is open."
-	);
-	static dmui::localize::LocalizeString lsPatchesHBAOSkipSAO(
+	};
+	static constexpr SettingText lsPatchesHBAOSkipSAO{
 		"$Setting_PatchesHBAOSkipSAO",
 		"Saves GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites."
-	);
-	static dmui::localize::LocalizeString lsPatchesLibDeflate(
+	};
+	static constexpr SettingText lsPatchesLibDeflate{
 		"$Setting_PatchesLibDeflate",
 		"Replaces the game's zlib decompression with the backend selected by sZlibBackend. If another mod already patches zlib, the game's zlib is left untouched."
-	);
-	static dmui::localize::LocalizeString lsPatchesLoadScreen(
+	};
+	static constexpr SettingText lsPatchesLoadScreen{
 		"$Setting_PatchesLoadScreen",
 		"Black loading screen with fixes for 21:9 display.Need High FPS Physics Fix mod, otherwise slowly loads game."
-	);
-	static dmui::localize::LocalizeString lsPatchesProfile(
+	};
+	static constexpr SettingText lsPatchesProfile{
 		"$Setting_PatchesProfile",
 		"Added settings Pref.ini for default.ini, This provides an opportunity mods change settings Pref.ini."
-	);
-	static dmui::localize::LocalizeString lsPatchesAchievements(
+	};
+	static constexpr SettingText lsPatchesAchievements{
 		"$Setting_PatchesAchievements",
 		"Enables achievements on modded saves."
-	);
-	static dmui::localize::LocalizeString lsPatchesFacegen(
+	};
+	static constexpr SettingText lsPatchesFacegen{
 		"$Setting_PatchesFacegen",
 		"Enables facegen support and removes freezes."
-	);
-	static dmui::localize::LocalizeString lsPatchesMemoryManager(
+	};
+	static constexpr SettingText lsPatchesMemoryManager{
 		"$Setting_PatchesMemoryManager",
 		"Replaces the global memory manager with vmm allocator."
-	);
-	static dmui::localize::LocalizeString lsPatchesSmallBlockAllocator(
+	};
+	static constexpr SettingText lsPatchesSmallBlockAllocator{
 		"$Setting_PatchesSmallBlockAllocator",
 		"Replaces the small block memory allocators with visper allocator."
-	);
-	static dmui::localize::LocalizeString lsPatchesSmallBlockAllocatorUseSelectedHeap(
+	};
+	static constexpr SettingText lsPatchesSmallBlockAllocatorUseSelectedHeap{
 		"$Setting_PatchesSmallBlockAllocatorUseSelectedHeap",
 		"Routes small block allocations to the selected heap instead of visper."
-	);
-	static dmui::localize::LocalizeString lsPatchesScaleformAllocator(
+	};
+	static constexpr SettingText lsPatchesScaleformAllocator{
 		"$Setting_PatchesScaleformAllocator",
 		"Replaces the scaleform memory allocator with os allocator."
-	);
-	static dmui::localize::LocalizeString lsPatchesBSMTAManager(
+	};
+	static constexpr SettingText lsPatchesBSMTAManager{
 		"$Setting_PatchesBSMTAManager",
 		"General rendering performance improvement."
-	);
-	static dmui::localize::LocalizeString lsPatchesBSPreCulledObjects(
+	};
+	static constexpr SettingText lsPatchesBSPreCulledObjects{
 		"$Setting_PatchesBSPreCulledObjects",
 		"General rendering performance improvement."
-	);
-	static dmui::localize::LocalizeString lsPatchesINISettingCollection(
+	};
+	static constexpr SettingText lsPatchesINISettingCollection{
 		"$Setting_PatchesINISettingCollection",
 		"Improves startup times for large load orders by optimizing INI setting loading."
-	);
-	static dmui::localize::LocalizeString lsPatchesArchiveLimits(
+	};
+	static constexpr SettingText lsPatchesArchiveLimits{
 		"$Setting_PatchesArchiveLimits",
 		"Increases the allowed number of archives from 255 GNRL and from 254 DX10 to 65355."
-	);
-	static dmui::localize::LocalizeString lsPatchesInputSwitch(
+	};
+	static constexpr SettingText lsPatchesInputSwitch{
 		"$Setting_PatchesInputSwitch",
 		"Automatically swaps inputs between Keyboard + Mouse / Controller."
-	);
-	static dmui::localize::LocalizeString lsPatchesFasterWorkshop(
+	};
+	static constexpr SettingText lsPatchesFasterWorkshop{
 		"$Setting_PatchesFasterWorkshop",
 		"Alleviates lag while opening the Workshop menu."
-	);
-	static dmui::localize::LocalizeString lsPatchesSaveAddedSoundCategories(
+	};
+	static constexpr SettingText lsPatchesSaveAddedSoundCategories{
 		"$Setting_PatchesSaveAddedSoundCategories",
 		"Saves the volume of Sound Categories added by mods."
-	);
-	static dmui::localize::LocalizeString lsPatchesCOMInit(
+	};
+	static constexpr SettingText lsPatchesCOMInit{
 		"$Setting_PatchesCOMInit",
 		"Blocks the use of incorrect COM interface initialization settings for mods."
-	);
-	static dmui::localize::LocalizeString lsPatchesHighResBloom(
+	};
+	static constexpr SettingText lsPatchesHighResBloom{
 		"$Setting_PatchesHighResBloom",
 		"Raises the bloom render - target resolution to reduce flicker on bright pixels(sun glints, neon, fire).Cost scales with nBloomScale."
-	);
-	static dmui::localize::LocalizeString lsPatchesDpiScaling(
+	};
+	static constexpr SettingText lsPatchesDpiScaling{
 		"$Setting_PatchesDpiScaling",
 		"Marks the process as DPI - aware so menus and cursor track correctly on high - DPI desktops."
-	);
-	static dmui::localize::LocalizeString lsPatchesSaveCompression(
+	};
+	static constexpr SettingText lsPatchesSaveCompression{
 		"$Setting_PatchesSaveCompression",
 		"Swaps the engine's save compression to libdeflate (zlib level 6) for faster, slightly smaller saves."
-	);
-	static dmui::localize::LocalizeString lsPatchesAudioSwitch(
+	};
+	static constexpr SettingText lsPatchesAudioSwitch{
 		"$Setting_PatchesAudioSwitch",
 		"Allows seamless audio device switching for XAudio 2.7.Automatically switches to a newly selected default audio device."
-	);
-	static dmui::localize::LocalizeString lsPatchesHighResLocalMaps(
+	};
+	static constexpr SettingText lsPatchesHighResLocalMaps{
 		"$Setting_PatchesHighResLocalMaps",
 		"Raises the Local Maps resolution, scales with fLocalMapScaleFactor.Affects the Companion app as well, can increase performance& VRAM cost."
-	);
-	static dmui::localize::LocalizeString lsPatchesRefExtended(
+	};
+	static constexpr SettingText lsPatchesRefExtended{
 		"$Setting_PatchesRefExtended",
 		"[Experimental] [AE latest only] Increase from 2^21 to 2^23 available BSPointerHandle's by reducing the internal QRefCount counter from 2^10 to 2^8. "
 		"For a large LO so you can play for more than 2 hours. Enable only if \"OUT OF HANDLE ARRAY ENTRIES.\" is triggered. "
 		"Use at your own risk! Mass change of the entire .exe, more than 15 thousand changes."
-	);
+	};
 
 	BoolSetting bPatchesThreads{
 		"Patches"sv,

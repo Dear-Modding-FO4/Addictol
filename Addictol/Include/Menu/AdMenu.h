@@ -1,139 +1,62 @@
-﻿#pragma once
-
-#include <Menu/AdMenuTargets.h>
-
-#include <REX/REX.h>
+#pragma once
 
 #include <DearModdingUI/Client.h>
-#include <DearModdingUI/UI.h>
 
 #include <cstdint>
+#include <format>
+#include <span>
+#include <string>
+#include <string_view>
 
 namespace Addictol::Menu
 {
-	using PanelDraw = MenuPanelDraw;
+	using namespace std::literals;
+	namespace ui = dmui::ui;
+	using dmui::Severity;
+	using ui::Tone;
 
-	inline constexpr const char* kClientIconName{ "pill" };
-	inline constexpr dmui::ClientOptions kClientOptions{};
-	inline constexpr dmui::CategoryDescriptor kGeneralCategory{
-		.id				= "general",
-		.displayName	= "$Menu_Category_General",
-		.sortKey		= 0
-	};
-	inline constexpr dmui::CategoryDescriptor kDiagnosticsCategory{
-		.id				= "diagnostics",
-		.displayName	= "$Menu_Category_Diagnostics",
-		.sortKey		= 100,
-		.iconName		= "pulse"
-	};
-	inline constexpr dmui::PageDescriptor kHomePage{
-		.id				= "home",
-		.displayName	= "$Menu_Page_Home",
-		.categoryId		= kGeneralCategory.id,
-		.summary		= "$Menu_Page_HomeSummary",
-		.sortKey		= 0,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "house"
-	};
-	inline constexpr dmui::PageDescriptor kSettingsPage{
-		.id				= "settings",
-		.displayName	= "$Menu_Page_Settings",
-		.categoryId		= kGeneralCategory.id,
-		.summary		= "$Menu_Page_SettingsSummary",
-		.sortKey		= 100,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "sliders-horizontal"
-	};
-	inline constexpr dmui::PageDescriptor kModulesPage{
-		.id				= "modules",
-		.displayName	= "$Menu_Page_Modules",
-		.categoryId		= kGeneralCategory.id,
-		.summary		= "$Menu_Page_ModulesSummary",
-		.sortKey		= 200,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "puzzle-piece"
-	};
-	inline constexpr dmui::PageDescriptor kChangelogPage{
-		.id				= "changelog",
-		.displayName	= "$Menu_Page_Changelog",
-		.categoryId		= kGeneralCategory.id,
-		.summary		= "$Menu_Page_ChangelogSummary",
-		.sortKey		= 300,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "notebook"
-	};
-	inline constexpr dmui::PageDescriptor kFacegenExceptionsPage{
-		.id				= "facegen-exceptions",
-		.displayName	= "$Menu_Page_FacegenExceptions",
-		.categoryId		= kDiagnosticsCategory.id,
-		.summary		= "$Menu_Page_FacegenExceptionsSummary",
-		.sortKey		= 900,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "files"
-	};
-	inline constexpr dmui::PageDescriptor kLogControlPage{
-		.id				= "log-control",
-		.displayName	= "$Menu_Page_LogControl",
-		.categoryId		= kDiagnosticsCategory.id,
-		.summary		= "$Menu_Page_LogControlSummary",
-		.sortKey		= 1000,
-		.kind			= DMUI_PAGE_KIND_SETTINGS,
-		.iconName		= "terminal"
-	};
-	inline constexpr dmui::TextStyle kHeadingText{
-		.fontRole	= DMUI_FONT_ROLE_HEADING,
-		.tone		= dmui::TextTone::kAccent
-	};
-	inline constexpr dmui::TextStyle kBodyText{ .fontRole = DMUI_FONT_ROLE_BODY };
-	inline constexpr dmui::TextStyle kMutedText{
-		.fontRole	= DMUI_FONT_ROLE_SUBTEXT,
-		.tone		= dmui::TextTone::kMuted
-	};
-	inline constexpr dmui::ui::TableFlags kDiagnosticTableFlags =
-		dmui::ui::TableFlags::kResizable | dmui::ui::TableFlags::kRowBg |
-		dmui::ui::TableFlags::kBordersInner | dmui::ui::TableFlags::kBordersOuter | dmui::ui::TableFlags::kScrollY;
-	inline constexpr dmui::ui::TableFlags kStaticDiagnosticTableFlags =
-		static_cast<dmui::ui::TableFlags>(
-			static_cast<uint32_t>(kDiagnosticTableFlags) &
-			~static_cast<uint32_t>(dmui::ui::TableFlags::kScrollY));
-
-	struct Panel
-	{
-		dmui::PageDescriptor page;
-		PanelDraw draw;
-		const REX::TOML::Bool<>* gate;
-		void* context;
-		const char* displayNameKey{ nullptr };
-		const char* summaryKey{ nullptr };
-	};
-
-	[[nodiscard]] bool RegisterPanel(const Panel& a_panel) noexcept;
+	inline constexpr const char* kGeneralCategory{ "general" };
+	inline constexpr const char* kDiagnosticsCategory{ "diagnostics" };
 
 	[[nodiscard]] bool Install() noexcept;
 	[[nodiscard]] dmui::Client& Client() noexcept;
-	[[nodiscard]] const DMUI_ThemeColors& ThemeColors() noexcept;
-
-	// Переводит строку через dmui::Client::ResolveText с ленивым кэшированием.
-	// Возвращает null-terminated строку, безопасную для передачи в DMUI-API.
-	[[nodiscard]] const char* Translate(std::string_view a_key, std::string_view a_fallback) noexcept;
-
-	// Переводит шаблон с плейсхолдерами `{}` и подставляет аргументы по порядку.
-	[[nodiscard]] std::string FormatTranslated(std::string_view a_key, std::string_view a_fallback,
-		std::initializer_list<std::string_view> a_args) noexcept;
-
-	void ReportPresentationResult(bool a_succeeded) noexcept;
-	// Asks the host for a named icon; 0 (no icon) when it has none or the call fails.
-	[[nodiscard]] char32_t IconGlyph(const char* a_name, const char* a_label) noexcept;
-	[[nodiscard]] std::optional<DMUI_StyleMetrics> StyleMetrics() noexcept;
-	void DrawRefreshFooter(uint64_t a_refreshTicks) noexcept;
-	void ReportStatus(
-		DMUI_StatusSeverity a_severity,
-		const char* a_message) noexcept;
-	void Notify(
-		DMUI_StatusSeverity a_severity,
-		const char* a_message) noexcept;
-
-	void FinalizeRegistration() noexcept;
-
 	[[nodiscard]] uint32_t RefreshMs() noexcept;
+
+	void LogRefused(std::string_view a_what) noexcept;
+
+	template <class... Lists>
+	dmui::Page AddPage(const dmui::PageInfo& a_info, void (*a_draw)(), const dmui::Fields<Lists>&... a_fields)
+	{
+		const auto page = Client().AddPage(a_info, a_draw, a_fields...);
+		if (!page)
+			LogRefused(a_info.id.c_str());
+		return page;
+	}
+
+	[[nodiscard]] std::string FormatText(const char* a_key, std::format_args a_args);
+
+	// Translates a_key, then fills each {} from a_args.
+	template <class... Args>
+	[[nodiscard]] std::string Format(const char* a_key, const Args&... a_args)
+	{
+		return FormatText(a_key, std::make_format_args(a_args...));
+	}
+
+	void Notify(Severity a_severity, dmui::CStr a_message) noexcept;
+	// The host counts repeats and never replaces a report's detail.
+	void ReportOnce(Severity a_severity, std::string_view a_scope, std::string a_summary);
+	// Call from a page function; a_submit runs when the player accepts.
+	void Confirm(dmui::CStr a_title, dmui::CStr a_body, dmui::CStr a_acceptLabel, dmui::DialogSession::Submit a_submit);
+
+	void DrawModuleSummary();
+
+	// A read-only value; the text is translated when it is a whole $key.
+	struct ValueRow
+	{
+		std::string_view label;
+		std::string value;
+		Tone tone{ Tone::kInherit };
+	};
+	void DrawValues(dmui::CStr a_id, std::span<const ValueRow> a_rows);
+	void DrawRefreshFooter(uint64_t a_refreshTicks);
 }

@@ -73,6 +73,9 @@ jobs:
           }
           Write-Host 'all four F4SE exports present'
 
+      - name: Build menu preview
+        run: xmake build --yes -vD menu-preview
+
       - name: Build VMM tests
         run: xmake build --yes -vD vmm-tests
 

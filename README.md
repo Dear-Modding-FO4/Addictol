@@ -32,7 +32,7 @@ Baka MaxPapyrusOps, Interior NavCut Fix, and Faster Workshop alongside fixes dev
 | **Fallout 4** | OG **1.10.163**, NG **1.10.984**, or AE **1.11.240**. One DLL supports all three. |
 | **[Fallout 4 Script Extender (F4SE)](https://f4se.silverlock.org/)** | Required for the matching game runtime. |
 | **[Address Library for F4SE](https://www.nexusmods.com/fallout4/mods/47327)** | Required for the matching game runtime. Addictol will refuse to load without it. |
-| **[DearModdingUI](https://github.com/Dear-Modding-FO4/DearModdingUI)** | Install an ABI 2 standalone host separately. Addictol continues without an in-game menu when the host is absent. |
+| **[DearModdingUI](https://github.com/Dear-Modding-FO4/DearModdingUI)** | Install version **0.3.0** or newer separately for the in-game menu. Addictol runs without the menu when the host is absent or older. |
 
 ---
 
@@ -86,7 +86,7 @@ bUnalignedLoad = false
 
 The Settings page saves changes automatically when you finish editing a control.
 If `AddictolCustom.toml` exists, menu edits go there and override `Addictol.toml` key by key.
-Otherwise, edits go to `Addictol.toml`. Most settings require a restart; immediate settings are marked.
+Otherwise, edits go to `Addictol.toml`. A changed setting shows when it needs a restart.
 
 `[Telemetry] bEnabled` is the master switch (off by default). When off, it overrides all other
 telemetry options, including operation profiling, and disables `[Warnings] bSlowPlugin`.
@@ -103,11 +103,11 @@ Press **End** to open the DearModdingUI menu (rebindable in its settings).
 | Page | Contents |
 |---|---|
 | **Home** | Runtime, live module summary, project links, FAQ, and mod evaluation guide. |
-| **Settings** | All Addictol settings, grouped by area. |
-| **Modules** | Every registration outcome, with search, outcome filters, skip reasons, and the config key for disabled modules. |
+| **Settings** | All Addictol settings, grouped by area. The menu search finds each one. |
+| **Modules** | Every registration outcome, with search, outcome filters, skip reasons, and a button that opens the setting of a disabled module. |
 | **Changelog** | Released versions and their notes from the canonical [changelog](CHANGELOG.md). |
 | **Telemetry** | Overview, Memory, Decompression, Stability, and Audio panels when telemetry is enabled. |
-| **Facegen Exceptions** | Facegen exception coverage, configuration state, and resolution failures. |
+| **Facegen Exceptions** | Facegen exception coverage and an editor that saves each change. |
 | **Log Control** | Session-only record and flush levels with the live output rate. |
 
 ---
@@ -140,6 +140,17 @@ Build with Visual Studio 2022 or standalone Build Tools using the pinned `v143` 
 
 ```powershell
 MSBuild VC/Addictol.sln -p:Configuration=Release -p:Platform=x64
+```
+
+### Menu preview
+
+The menu opens without the game in `dmui-preview.exe`, from the
+[DearModdingUI releases](https://github.com/Dear-Modding-FO4/DearModdingUI/releases). Copy
+`data\Interface\Translations` into the preview's `Data\Interface`, then:
+
+```powershell
+xmake build menu-preview
+.\dmui-preview.exe .Build\Preview\AddictolMenuPreview.dll
 ```
 
 Both build systems stage Addictol's DLL and authored payload under `.Build\`. Install DearModdingUI

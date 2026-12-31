@@ -1,66 +1,68 @@
-﻿#include <Menu/AdMenuSettings.h>
-
-#include <Core/Settings/AdSettingsModel.h>
 #include <Core/Settings/AdSettingPersistence.h>
-#include <DearModdingUI/IconGlyphs.h>
+#include <Core/Settings/AdSettingsModel.h>
 #include <Menu/AdMenu.h>
+#include <Menu/AdMenuPages.h>
 
-#include <REX/REX.h>
-
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <new>
-#include <optional>
+#include <array>
 #include <string>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace Addictol::Menu
 {
-	using namespace std::literals;
-
 	namespace
 	{
-		SettingChanges g_nextLaunch;
+		// The rows bind to the setting registry, so there is no object to edit.
+		struct RegistryValues
+		{};
+
+		struct SettingRow
+		{
+			const SettingEntry* setting;
+			std::string id;
+		};
+
+		struct SettingSection
+		{
+			std::string id;
+			std::string title;
+			const char* icon{};
+			std::vector<SettingRow> rows;
+			dmui::Fields<RegistryValues> fields;
+		};
+
+		std::array<SettingSection, kSettingDisplayCategoryOrder.size()> g_sections;
 		SettingChanges g_edits;
-		bool g_pageDrawn{ false };
-		bool g_saveRequested{ false };
-		bool g_resetView{ false };
+		SettingChanges g_nextLaunch;
+		dmui::Page g_page;
 
-		[[nodiscard]] char32_t CategoryGlyph(
-			SettingDisplayCategory a_category) noexcept
+		[[nodiscard]] constexpr const char* CategoryIcon(SettingDisplayCategory a_category) noexcept
 		{
-			// The names are literals, so data() is null-terminated.
-			const auto name = SettingDisplayCategoryIconName(a_category).data();
-			return IconGlyph(name, name);
-		}
-
-		[[nodiscard]] const char* TranslateSettingCategory(
-			SettingDisplayCategory a_category) noexcept
-		{
-			const auto fallback = SettingDisplayCategoryName(a_category);
 			switch (a_category)
 			{
 			case SettingDisplayCategory::kStability:
-				return Translate("$Menu_Settings_Category_Stability", fallback);
+				return "shield-check";
 			case SettingDisplayCategory::kPerformance:
-				return Translate("$Menu_Settings_Category_Performance", fallback);
+				return "gauge";
 			case SettingDisplayCategory::kVisuals:
-				return Translate("$Menu_Settings_Category_Visuals", fallback);
+				return "eye";
 			case SettingDisplayCategory::kAudio:
-				return Translate("$Menu_Settings_Category_Audio", fallback);
+				return "speaker-high";
 			case SettingDisplayCategory::kGameplay:
-				return Translate("$Menu_Settings_Category_Gameplay", fallback);
+				return "game-controller";
 			case SettingDisplayCategory::kInterface:
-				return Translate("$Menu_Settings_Category_Interface", fallback);
+				return "monitor";
 			case SettingDisplayCategory::kDiagnostics:
-				return Translate("$Menu_Settings_Category_Diagnostics", fallback);
+				return "bug";
 			case SettingDisplayCategory::kCount:
 				break;
 			}
-			return fallback.data();
+			return nullptr;
+		}
+
+		[[nodiscard]] std::string RowId(const SettingEntry& a_setting)
+		{
+			return std::format("{}.{}", a_setting.Section(), a_setting.Key());
 		}
 
 		[[nodiscard]] SettingValue DisplayValue(const SettingEntry& a_setting)
@@ -74,10 +76,12 @@ namespace Addictol::Menu
 
 		void SaveEdits()
 		{
+			if (g_edits.empty())
+				return;
 			std::string error;
 			if (!SaveSettings(g_edits, error))
 			{
-				Menu::Notify(DMUI_STATUS_SEVERITY_ERROR, error.c_str());
+				Notify(Severity::kError, error);
 				REX::WARN("Settings: the settings file could not be saved: {}"sv, error);
 			}
 			else
@@ -93,247 +97,157 @@ namespace Addictol::Menu
 			g_edits.clear();
 		}
 
-		template <class T>
-		[[nodiscard]] std::optional<T> ConvertNumericBound(
-			const std::optional<double>& a_bound) noexcept
+		void ResetAll()
 		{
-			if (!a_bound || !std::isfinite(*a_bound))
-				return std::nullopt;
-			if constexpr (std::is_same_v<T, double>)
+			for (const auto* const setting : SettingRegistry::GetSingleton().Settings())
 			{
-				return std::clamp(
-					*a_bound,
-					-static_cast<double>(
-						(std::numeric_limits<float>::max)()),
-					static_cast<double>(
-						(std::numeric_limits<float>::max)()));
+				if (DisplayValue(*setting) != setting->DefaultValue())
+					g_edits.insert_or_assign(setting, setting->DefaultValue());
 			}
-			else if constexpr (std::is_same_v<T, int64_t>)
-			{
-				return static_cast<int64_t>(std::clamp(
-					*a_bound,
-					static_cast<double>(
-						(std::numeric_limits<int32_t>::min)()),
-					static_cast<double>(
-						(std::numeric_limits<int32_t>::max)())));
-			}
-			else
-			{
-				return static_cast<uint64_t>(std::clamp(
-					*a_bound,
-					0.0,
-					static_cast<double>(
-						(std::numeric_limits<uint32_t>::max)())));
-			}
+			SaveEdits();
 		}
 
-		template <class T>
-		[[nodiscard]] std::optional<dmui::NumericSettingRange<T>>
-			ConvertNumericRange(const SettingEntry& a_setting) noexcept
+		template <class V>
+		[[nodiscard]] dmui::Binding<RegistryValues, V> BindSetting(const SettingEntry& a_setting)
 		{
-			if (!a_setting.NumericRange())
-				return std::nullopt;
-			return dmui::NumericSettingRange<T>{
-				.minimum = ConvertNumericBound<T>(
-					a_setting.NumericRange()->minimum),
-					.maximum = ConvertNumericBound<T>(
-						a_setting.NumericRange()->maximum)
-			};
+			return dmui::Bind<RegistryValues>(
+				[&a_setting](const RegistryValues&) { return std::get<V>(DisplayValue(a_setting)); },
+				[&a_setting](RegistryValues&, const V& a_value) {
+					g_edits.insert_or_assign(&a_setting, NormalizeSettingValue(a_setting, a_value));
+				},
+				std::get<V>(a_setting.DefaultValue()));
 		}
 
-		template <class T>
-		[[nodiscard]] dmui::NumericSettingControl<T> MakeNumericControl(
-			const SettingEntry& a_setting)
+		template <class V>
+		void AddNumber(SettingSection& a_section, const SettingEntry& a_setting, dmui::CStr a_id, dmui::FieldInfo<RegistryValues> a_info)
 		{
-			auto control = dmui::NumericSettingControl<T>{
-				.range = ConvertNumericRange<T>(a_setting),
-				.dragSpeed = std::is_same_v<T, double> ? 0.01f : 1.0f
-			};
-			if constexpr (std::is_same_v<T, double>)
-				control.format = "%.3f";
-			else if constexpr (std::is_same_v<T, int64_t>)
-				control.format = "%lld";
-			else
-				control.format = "%llu";
-			return control;
+			ui::NumericOptions<V> options{ .clamp = true };
+			if (const auto& range = a_setting.NumericRange())
+			{
+				if (range->minimum)
+					options.min = static_cast<V>(*range->minimum);
+				if (range->maximum)
+					options.max = static_cast<V>(*range->maximum);
+			}
+			if constexpr (std::is_same_v<V, double>)
+				options.format = "%.3f";
+			a_section.fields.Add(dmui::Number{ a_id, BindSetting<V>(a_setting), std::move(a_info), options });
 		}
 
-		[[nodiscard]] dmui::SettingControl MakeSettingControl(
-			const SettingEntry& a_setting)
+		void AddField(SettingSection& a_section, const SettingEntry& a_setting)
 		{
+			const auto& id = a_section.rows.emplace_back(&a_setting, RowId(a_setting)).id;
+			const auto label = std::format("{} [{}]", a_setting.DisplayName(), a_setting.Key());
+			const dmui::FieldInfo<RegistryValues> info{ .label = label, .help = a_setting.Description().key };
 			switch (a_setting.Type())
 			{
 			case SettingValueType::kBoolean:
-				return dmui::CheckboxSettingControl{};
-			case SettingValueType::kString:
-			{
-				const auto options = SettingStringOptions(a_setting);
-				if (options.empty())
-					return dmui::TextSettingControl{ 512 };
-				dmui::ChoiceSettingControl control;
-				control.options.reserve(options.size());
-				for (const auto option : options)
-				{
-					control.options.push_back({
-						std::string{ option },
-						std::string{ option }
-						});
-				}
-				return control;
-			}
+				a_section.fields.Add(dmui::Bool{ id, BindSetting<bool>(a_setting), info });
+				break;
 			case SettingValueType::kFloat32:
-				return MakeNumericControl<double>(a_setting);
+				AddNumber<double>(a_section, a_setting, id, info);
+				break;
 			case SettingValueType::kInt32:
-				return MakeNumericControl<int64_t>(a_setting);
+				AddNumber<int64_t>(a_section, a_setting, id, info);
+				break;
 			case SettingValueType::kUInt32:
-				return MakeNumericControl<uint64_t>(a_setting);
-			}
-			return dmui::UnsupportedSettingControl{
-				static_cast<uint32_t>(a_setting.Type())
-			};
-		}
-
-		[[nodiscard]] dmui::SettingApplyTiming ConvertApplyTiming(
-			SettingApplyTiming a_timing) noexcept
-		{
-			return a_timing == SettingApplyTiming::kImmediate ?
-				dmui::SettingApplyTiming::kImmediate :
-				dmui::SettingApplyTiming::kNextLaunch;
-		}
-
-		[[nodiscard]] dmui::SettingDescriptor MakeSettingDescriptor(
-			const SettingEntry& a_setting)
-		{
-			auto label = std::string{ a_setting.DisplayName() };
-			label.append(" [");
-			label.append(a_setting.Key());
-			label.push_back(']');
-
-			return {
-				.id = std::string{ a_setting.Section() } + "." + std::string{ a_setting.Key() },
-				.label = std::move(label),
-				.description = std::string{ a_setting.Description() },
-				.control = MakeSettingControl(a_setting),
-				.defaultValue = a_setting.DefaultValue(),
-				.binding = {
-					.get = [&a_setting] { return DisplayValue(a_setting); },
-					.set = [&a_setting](SettingValue a_value) {
-						auto& edit = g_edits[&a_setting];
-						edit = NormalizeSettingValue(a_setting, std::move(a_value));
-						return edit;
-					}
-				},
-				.applyTiming = ConvertApplyTiming(a_setting.ApplyTiming()),
-				.isModified = [&a_setting] {
-					return DisplayValue(a_setting) != a_setting.DefaultValue();
-				},
-				.onEdit = [](const dmui::SettingEditEvent& a_edit) {
-					g_saveRequested |= a_edit.completed;
+				AddNumber<uint64_t>(a_section, a_setting, id, info);
+				break;
+			case SettingValueType::kString:
+				if (const auto names = SettingStringOptions(a_setting); !names.empty())
+				{
+					// The names are literals, so data() is null-terminated.
+					std::vector<ui::ChoiceOption<std::string>> options;
+					for (const auto name : names)
+						options.push_back({ .value = std::string{ name }, .label = name.data() });
+					a_section.fields.Add(dmui::Choice{ id, BindSetting<std::string>(a_setting), info, options });
 				}
-			};
+				else
+					a_section.fields.Add(dmui::Text{ id, BindSetting<std::string>(a_setting), info });
+				break;
+			}
 		}
 
-		[[nodiscard]] std::vector<dmui::SettingGroup> MakeSettingGroups()
+		void BuildSections()
 		{
-			std::vector<dmui::SettingGroup> groups;
-			groups.reserve(kSettingDisplayCategoryOrder.size());
-			for (const auto category : kSettingDisplayCategoryOrder)
+			for (size_t index = 0; index < g_sections.size(); ++index)
 			{
-				const auto name = SettingDisplayCategoryName(category);
-				auto group = dmui::SettingGroup{
-					.id = std::string{ name },
-					.label = std::string{ TranslateSettingCategory(category) },
-					.glyph = CategoryGlyph(category)
-				};
-				for (const auto* setting : SettingRegistry::GetSingleton().Settings())
+				const auto category = kSettingDisplayCategoryOrder[index];
+				auto& section = g_sections[index];
+				section.id = SettingDisplayCategoryName(category);
+				section.title = "$Menu_Settings_Category_" + section.id;
+				section.icon = CategoryIcon(category);
+				section.fields.Add(dmui::Section{ .id = section.id, .title = section.title, .icon = section.icon, .collapsible = true });
+				for (const auto* const setting : SettingRegistry::GetSingleton().Settings())
 				{
 					if (setting->DisplayCategory() == category)
-						group.settings.push_back(MakeSettingDescriptor(*setting));
+						AddField(section, *setting);
 				}
-				if (!group.settings.empty())
-					groups.push_back(std::move(group));
 			}
-			return groups;
 		}
 
-		void PrepareSettingsView(dmui::SettingsPage& a_page)
+		[[nodiscard]] bool NeedsRestart(const SettingEntry& a_setting)
 		{
-			g_pageDrawn = true;
-			if (g_resetView)
+			return a_setting.ApplyTiming() == SettingApplyTiming::kNextLaunch &&
+				DisplayValue(a_setting) != a_setting.Value();
+		}
+
+		void DrawHeader()
+		{
+			if (ui::Layout line{ "header", { ui::Fill(), ui::Fit() } })
 			{
-				a_page.ResetView();
-				g_resetView = false;
+				line.Next();
+				ui::Text("$Menu_Settings_NoteAutosave", { .tone = Tone::kMuted, .wrap = true });
+				line.Next();
+				if (ui::Button({ .label = "$Menu_Settings_ResetAll", .icon = "arrow-counter-clockwise" }))
+					Confirm("$Menu_Settings_ResetAllTitle", "$Menu_Settings_ResetAllBody", "$Menu_Settings_ResetAll",
+						[](std::string_view) -> std::optional<std::string> {
+							ResetAll();
+							return std::nullopt;
+						});
 			}
-			if (a_page.groups.empty())
+		}
+
+		void DrawSettings()
+		{
+			DrawHeader();
+			RegistryValues values;
+			auto completed = false;
+			for (const auto& section : g_sections)
 			{
-				a_page.groups = MakeSettingGroups();
-				a_page.notes = {
+				if (ui::Section scope{ section.id, { .title = section.title, .icon = section.icon,
+						.count = static_cast<uint32_t>(section.rows.size()), .collapsible = true } })
+				{
+					for (const auto& [setting, id] : section.rows)
 					{
-						Translate(
-							"$Menu_Settings_NoteRestart",
-							"Changes save automatically. Restart the game unless a setting is marked immediate."),
-						false
-					},
-					{
-						Translate(
-							"$Menu_Settings_NoteAppearance",
-							"Menu appearance is owned by the gear panel's "
-							"Interface Settings."),
-						true
+						dmui::PlaceOptions options;
+						if (NeedsRestart(*setting))
+							options.feedback = { Severity::kWarning, "$Menu_Settings_RestartToApply" };
+						completed |= section.fields.Place(values, id, options).completed;
 					}
-				};
+				}
 			}
-		}
-
-		[[nodiscard]] dmui::SettingsPage MakeSettingsPage()
-		{
-			return {
-				.actions = { .showReset = true },
-				.filterOptions = {
-					.showSearch = true,
-					.showModifiedOnly = true
-				},
-				.prepareView = &PrepareSettingsView
-			};
+			if (completed)
+				SaveEdits();
 		}
 	}
 
-	void EndSettingsPageFrame(bool a_menuVisible) noexcept
+	void RevealSetting(const SettingEntry& a_setting) noexcept
 	{
-		// Leaving the page mid-drag can suppress the final edit event.
-		if (!g_edits.empty() && (g_saveRequested || !g_pageDrawn || !a_menuVisible))
-			SaveEdits();
-		g_pageDrawn = false;
-		g_saveRequested = false;
-		if (!a_menuVisible)
-			g_resetView = true;
+		if (const auto result = Client().RevealField(g_page, RowId(a_setting)); !result)
+			REX::WARN("Menu: could not open {}, result {}."sv, a_setting.Key(), result.Name());
 	}
 
-	bool RegisterSettingsPage() noexcept
+	void AddSettingsPage()
 	{
-		try
-		{
-			const auto page = Client().AddSettingsPage(
-				kSettingsPage,
-				MakeSettingsPage());
-			if (!page)
-			{
-				REX::WARN(
-					"Menu: page \"Settings\" rejected, result {}."sv,
-					DMUI_ResultToString(Client().LastResult()));
-			}
-			return page.has_value();
-		}
-		catch (const std::bad_alloc&)
-		{
-			REX::ERROR(
-				"Menu: page \"Settings\" could not allocate its descriptors."sv);
-		}
-		catch (...)
-		{
-			REX::ERROR(
-				"Menu: page \"Settings\" descriptor construction failed."sv);
-		}
-		return false;
+		BuildSections();
+		g_page = std::apply([](const auto&... a_sections) {
+			return AddPage({ .id = "settings", .name = "$Menu_Page_Settings", .category = kGeneralCategory,
+				.summary = "$Menu_Page_SettingsSummary", .icon = "sliders-horizontal", .sortKey = 100 },
+				&DrawSettings, a_sections.fields...);
+		}, g_sections);
+		// Leaving the page mid-edit suppresses the edit's completed event.
+		if (!Client().AddPageActivityObserver([](const dmui::PageActivity&) { SaveEdits(); }))
+			LogRefused("settings page observer"sv);
 	}
 }
