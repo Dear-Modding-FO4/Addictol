@@ -277,8 +277,10 @@ or mods, the six-place wiring, then style.
 ## Changelog and releases
 
 `CHANGELOG.md` is embedded in the DLL as the in-game **General > Changelog** page, so it accepts only
-`# Changelog`, `## <version>` headings, single-line `- ` bullets, and blank lines. Add user-visible
-changes under `## Unreleased` as they land; remove that heading while it has no bullets, because an
+`# Changelog`, `## <version>` or `## <version> - <date>` headings, `### <group>` headings, single-line `- ` bullets, and blank
+lines. Add user-visible changes under `## Unreleased` as they land, in the `Requirements`, `Added`,
+`Changed`, `Fixed`, `Removed`, or `Credits` group. Say in one or two short sentences what the player
+notices, and end with the module name in parentheses. Remove headings without bullets, because an
 empty section fails the parser.
 
 `Version/resource_version2.h` is the single product version, consumed by both builds. Every push to
@@ -288,7 +290,7 @@ empty section fails the parser.
 To cut a stable release:
 
 1. Confirm `master` holds the intended code, the version header matches the release, and
-   `## Unreleased` is renamed to that version.
+   `## Unreleased` is renamed to that version and date.
 2. Run **Actions > Release stable** with the **version**, **source_ref** (`master` or a SHA), and
    **next_version**.
 3. The workflow builds, verifies, and publishes `vMAJOR.MINOR.PATCH` as **Latest**, then opens a

@@ -7,10 +7,19 @@
 
 namespace Addictol::Menu
 {
+	struct ChangelogGroup
+	{
+		// Empty for bullets directly under a release.
+		std::string title;
+		std::vector<std::string> items;
+	};
+
 	struct ChangelogRelease
 	{
 		std::string version;
-		std::vector<std::string> items;
+		// Empty when the heading has none.
+		std::string date;
+		std::vector<ChangelogGroup> groups;
 	};
 
 	struct ChangelogHistory
@@ -31,6 +40,11 @@ namespace Addictol::Menu
 			result.releases.clear();
 			result.error =
 				"line " + std::to_string(lineNumber) + ": " + std::move(a_reason);
+		};
+
+		const auto hasEmptyGroup = [&] {
+			return !result.releases.empty() &&
+				(result.releases.back().groups.empty() || result.releases.back().groups.back().items.empty());
 		};
 
 		while (position < a_text.size())
@@ -63,16 +77,40 @@ namespace Addictol::Menu
 					fail("empty release heading");
 					return result;
 				}
-				if (!result.releases.empty() &&
-					result.releases.back().items.empty())
+				if (hasEmptyGroup())
 				{
-					fail("release has no items");
+					fail("release or group has no items");
 					return result;
 				}
+				constexpr std::string_view dateMark{ " - " };
+				const auto heading = line.substr(3);
+				const auto mark = heading.find(dateMark);
 				result.releases.push_back({
-					std::string{ line.substr(3) },
-					{}
+					.version = std::string{ heading.substr(0, mark) },
+					.date = std::string{ mark == std::string_view::npos ?
+						std::string_view{} : heading.substr(mark + dateMark.size()) }
 				});
+				continue;
+			}
+			if (line.starts_with("### "))
+			{
+				if (result.releases.empty())
+				{
+					fail("group appears before a release");
+					return result;
+				}
+				if (line.size() == 4)
+				{
+					fail("empty group heading");
+					return result;
+				}
+				auto& groups = result.releases.back().groups;
+				if (!groups.empty() && groups.back().items.empty())
+				{
+					fail("group has no items");
+					return result;
+				}
+				groups.push_back({ std::string{ line.substr(4) }, {} });
 				continue;
 			}
 			if (line.starts_with("- "))
@@ -87,7 +125,10 @@ namespace Addictol::Menu
 					fail("empty bullet");
 					return result;
 				}
-				result.releases.back().items.emplace_back(line.substr(2));
+				auto& groups = result.releases.back().groups;
+				if (groups.empty())
+					groups.emplace_back();
+				groups.back().items.emplace_back(line.substr(2));
 				continue;
 			}
 
@@ -104,9 +145,9 @@ namespace Addictol::Menu
 		{
 			fail("no releases");
 		}
-		else if (result.releases.back().items.empty())
+		else if (hasEmptyGroup())
 		{
-			fail("release has no items");
+			fail("release or group has no items");
 		}
 		return result;
 	}

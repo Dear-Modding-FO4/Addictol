@@ -187,6 +187,16 @@ $Menu_Page_ModulesSummary	Статус каждого модуля: устано
 $Menu_Page_Changelog	Список изменений
 $Menu_Page_ChangelogSummary	История выпусков: исправления, функции и улучшения Addictol.
 $Menu_Changelog_Unavailable	Список изменений недоступен. Подробности в Addictol.log.
+$Menu_Changelog_Unreleased	Не выпущено
+$Menu_Changelog_CountSingle	Изменений: {}
+$Menu_Changelog_CountMultiple	Изменений: {}
+$Menu_Changelog_Module	Модуль: {}
+$Menu_Changelog_Requirements	Требования
+$Menu_Changelog_Added	Добавлено
+$Menu_Changelog_Changed	Изменено
+$Menu_Changelog_Fixed	Исправлено
+$Menu_Changelog_Removed	Удалено
+$Menu_Changelog_Credits	Благодарности
 $Menu_Page_FacegenExceptions	Исключения Facegen
 $Menu_Page_FacegenExceptionsSummary	Покрытие исключений Facegen, состояние настроек и ошибки разрешения.
 $Menu_Page_LogControl	Управление логом

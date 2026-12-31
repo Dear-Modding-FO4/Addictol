@@ -372,6 +372,16 @@ local plugin_defines = {
     "AD_TRAMPOLINE_SIZE=4096"
 }
 
+-- The resource rule does not track RCDATA payload files.
+local function refresh_changelog_resource(target)
+    local changelog = project_dir("CHANGELOG.md")
+    local resource_object = target:objectfile("Version/resource_version.rc")
+
+    if os.isfile(resource_object) and os.mtime(changelog) > os.mtime(resource_object) then
+        os.rm(resource_object)
+    end
+end
+
 target(plugin_name, function()
     set_kind("shared")
     set_arch("x64")
@@ -396,15 +406,7 @@ target(plugin_name, function()
         end
     end)
 
-    before_build(function(target)
-        local changelog = project_dir("CHANGELOG.md")
-        local resource_object = target:objectfile("Version/resource_version.rc")
-
-        -- The resource rule does not track RCDATA payload files.
-        if os.isfile(resource_object) and os.mtime(changelog) > os.mtime(resource_object) then
-            os.rm(resource_object)
-        end
-    end)
+    before_build(refresh_changelog_resource)
 
     -- this target carries no commonlib plugin rule, so the mod payload is the whole install
     on_install(function(target)
@@ -537,6 +539,8 @@ target("menu-preview", function()
     set_targetdir(project_dir(".Build/Preview"))
     set_objectdir(".LinkConf/xmake/menu-preview")
     set_dependir(".LinkConf/xmake/menu-preview/deps")
+
+    before_build(refresh_changelog_resource)
 
     -- add dependencies
     add_deps("detours", "msdetours-vendored", "commonlib-shared", "commonlibf4", dependency_interface)

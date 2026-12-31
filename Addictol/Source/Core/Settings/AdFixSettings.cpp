@@ -430,7 +430,7 @@ namespace Addictol
 	};
 	static constexpr SettingText lsFixesLooseStreamRecreateBuffer{
 		"$Setting_FixesLooseStreamRecreateBuffer",
-		"Fixes a unperfomance reading loose files."
+		"Fixes slow reading of loose files."
 	};
 
 	BoolSetting bFixesGreyMovie{

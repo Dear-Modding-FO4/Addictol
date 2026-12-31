@@ -2,47 +2,65 @@
 
 ## Unreleased
 
-- Menu: Requires DearModdingUI 0.3.0 or newer. Older hosts show no Addictol menu.
-- Menu: The menu search finds every setting and opens it, and a changed setting shows when it needs a restart.
-- Menu: The Modules page opens the setting of a disabled module and shows skip reasons in full.
-- Menu: Failed modules and facegen exceptions that did not resolve appear on DearModdingUI's Health page.
-- Menu: Facegen exceptions save on every add, edit and remove. An entry whose plugin is not loaded no longer blocks saving the others.
-- Menu: The Home page links open Addictol's Nexus Mods and GitHub pages again.
-- Settings: Comments in `Addictol.toml` stay in English when the menu saves in another language.
-- Added the "Texture Upload Wait" module, fixing corrupted textures and crashes during heavy loading.
-- Encounter Zone Reset now applies only when leaving exterior zones on foot, so unloading nearby cells no longer restarts the timer.
-- Encounter Zone Reset: Fixed interiors such as Super Duper Mart respawning enemies but not loot, locks or traps; an interior now resets once it has been left alone for the full respawn time, even if you passed by outside.
-- Turning off telemetry now also disables operation profiling, plugin timing and slow-plugin warnings, even if individually enabled.
-- Added the "Fixed LooseStream Recreate Buffer" module, fixes a unperfomance reading loose files.
-- Warn To Leave Crash now also covers characters who walk up and wait to talk to you.
-- Skinned Decal Crash now also covers decal cleanup running while new hits land.
-- Removed the "Anim Signed Crash" module; the game already rejects the event IDs it guarded against.
-- Removed the "Workbench Swap" module; it broke the game's locks during ordinary waits, which could leave quest and dialogue scripts missing after startup.
-- Reference Handle Limit Warning: running out of handles returns an empty handle again instead of a leftover one.
-- Over 30 older modules now check the game code before patching and log why they skip when it does not match.
-- Added the "Missing Record Hang" module, fixing endless loading at startup when a mod refers to an NPC package or landscape grass that no longer exists. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Dialogue Reset Timer" module, fixing timed dialogue lines and repeatable speech challenges that came back late, or never when used after 23:00. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Magic Clock Drift" module, fixing timed effects running too fast, too slow or without end after long play sessions or many hours of waiting and sleeping. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Lost Melee Clicks" module, fixing quick attack and block taps being ignored with fists and melee weapons, and removing the short delay before melee attacks. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Perk Regrant" module, fixing perks that stop working when a script or the console grants them a second time; affected saves are repaired when loaded. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Unequip All Freeze" module, fixing a permanent freeze when a script or console command unequips everything from an actor holding a Syringer or a Junk Jet. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
-- Added the "Detection Listener Crash" module, fixing a rare crash and memory corruption when a character detects an enemy and enters combat. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
-- Added the "Sandbox Area Crash" module, fixing a crash when an NPC starts a random conversation after the area it was relaxing in was removed or replaced. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
-- Added the "Precipitation Crash" module, fixing a crash when the game world is first drawn with bPrecipitation=0 in Fallout4.ini. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Path Follower Lock" module, fixing a rare crash when a script stops a distant or flying actor while it is traveling. Bug found by Yuof's Crash Fix Compendium for Skyrim; reimplemented for Fallout 4.
-- Added the "Rumble Slot" module, fixing controller vibration going to the wrong controller, or to none, when the active controller is not the first one connected. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Resurrect Invisible" module, fixing characters staying invisible after being resurrected if they had been disintegrated or turned to ash. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Slow Time Overlap" module, fixing slow time ending early when two slow-time effects overlap, such as Jet with Nerd Rage or legendary armor. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Stale Fire Node" module, fixing crashes when an actor's weapon model is rebuilt, for example after a resurrection, and the game keeps using the muzzle node of the deleted model.
-- Added the "Sun Shadow Flicker" module, fixing sun shadows that shimmer and slide every few seconds while the sun moves; they now follow the sun smoothly and stay equally sharp whichever way you look. Turn off bContinuousSunShadows to keep the game's hold and turn, for example with mods that reuse shadow maps between frames.
-- Added the "Sun Occlusion Flush" module, which stops the game from forcing extra graphics work submissions each frame while it checks whether the sun is hidden. Found by Zzyxzz's Hitch Hunter and Fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Combat Music Cutoff" module, fixing combat music that stops at once, instead of after a few seconds, when enemies lost you and found you again earlier in the fight. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Thunder Uptime" module, fixing thunder that strikes far too often, with extra radiation in radstorms, when Windows has been running for more than 24 days. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Added the "Pip-Boy Map Zoom" module, making the gamepad zoom of the Pip-Boy map run at the same speed at any frame rate. Bug found by uniwars' fixes for Skyrim; reimplemented for Fallout 4.
-- Many Items: dropping more than 32767 of an item no longer erases ownership and other extra data from the dropped piles.
-- Added the optional Weapon Light Fix to keep weapon lights attached after throwing a grenade or placing a mine.
+### Requirements
+- The in-game menu needs DearModdingUI 0.3.0 or newer. Older versions show no Addictol menu.
 
-## 1.9.0
+### Added
+- The menu search finds every Addictol setting and opens it.
+- The Modules page has a button that opens the setting of a disabled module.
+- Failed modules and facegen exceptions that did not resolve are listed on DearModdingUI's Health page.
+- Weapon lights can stay attached after you throw a grenade or place a mine. Off by default. (Weapon Light Fix)
+
+### Changed
+- A changed setting shows when it needs a restart.
+- Facegen exceptions save each time you add, edit or remove one.
+- The Modules page shows skip reasons in full.
+- Comments in Addictol.toml stay in English when the menu uses another language.
+- Turning off telemetry also turns off operation profiling, plugin timing and slow plugin warnings.
+- Over 30 older modules check the game code before patching, and log why they skip when it does not match.
+- The game submits less extra graphics work while it checks whether the sun is hidden. (Sun Occlusion Flush)
+- Small reads of loose files go through a buffer. (Fixed LooseStream Recreate Buffer)
+
+### Fixed
+- Textures no longer get mixed up or crash the game during heavy loading. (Texture Upload Wait)
+- Loading no longer hangs at startup when a mod refers to an NPC package or landscape grass that no longer exists. (Missing Record Hang)
+- The game no longer freezes when a script or console command unequips everything from an actor holding a Syringer or a Junk Jet. (Unequip All Freeze)
+- Fixed a rare crash when a character detects an enemy and enters combat. (Detection Listener Crash)
+- Fixed a crash when an NPC starts a random conversation after the area it was relaxing in was removed. (Sandbox Area Crash)
+- Fixed a crash when the world is first drawn with bPrecipitation=0 in Fallout4.ini. (Precipitation Crash)
+- Fixed a rare crash when a script stops a distant or flying actor while it is traveling. (Path Follower Lock)
+- Fixed crashes when an actor's weapon model is rebuilt, for example after a resurrection. (Stale Fire Node)
+- Characters who walk up and wait to talk to you no longer crash the game. (Warn To Leave Crash)
+- New hits landing during decal cleanup no longer crash the game. (Skinned Decal Crash)
+- Running out of reference handles returns an empty handle again instead of a leftover one. (Reference Handle Limit Warning)
+- Sun shadows no longer shimmer and slide every few seconds. Turn off bContinuousSunShadows if a mod reuses shadow maps between frames. (Sun Shadow Flicker)
+- Quick attack and block taps register with fists and melee weapons, and melee attacks start without the short delay. (Lost Melee Clicks)
+- Perks keep working when a script or the console grants them a second time. Affected saves are repaired when loaded. (Perk Regrant)
+- Slow time no longer ends early when two effects overlap, such as Jet with Nerd Rage. (Slow Time Overlap)
+- Timed effects no longer run too fast, too slow or without end after long play sessions. (Magic Clock Drift)
+- Timed dialogue lines and repeatable speech challenges come back on time. (Dialogue Reset Timer)
+- Interiors such as Super Duper Mart no longer respawn enemies without their loot, locks and traps. An interior resets once it has been left alone for the full respawn time. (Encounter Zone Reset)
+- Unloading nearby cells no longer restarts the respawn timer. Only leaving an exterior zone on foot does. (Encounter Zone Reset)
+- Dropping more than 32767 of an item keeps ownership and other extra data on the dropped piles. (Many Items)
+- Characters no longer stay invisible when resurrected after being disintegrated or turned to ash. (Resurrect Invisible)
+- Combat music no longer stops at once when enemies lost you and found you again earlier in the fight. (Combat Music Cutoff)
+- Thunder no longer strikes far too often, with extra radiation in radstorms, when Windows has been running for more than 24 days. (Thunder Uptime)
+- Controller vibration goes to the active controller when it is not the first one connected. (Rumble Slot)
+- Gamepad zoom on the Pip-Boy map runs at the same speed at any frame rate. (Pip-Boy Map Zoom)
+- A facegen exception whose plugin is not loaded no longer blocks saving the others.
+- The Home page links open Addictol's Nexus Mods and GitHub pages again.
+
+### Removed
+- Anim Signed Crash is gone, because the game already rejects the event IDs it guarded against.
+- Workbench Swap is gone. It broke the game's locks, which could leave quest and dialogue scripts missing after startup.
+
+### Credits
+- Bugs found by uniwars' fixes for Skyrim: Missing Record Hang, Dialogue Reset Timer, Magic Clock Drift, Lost Melee Clicks, Perk Regrant, Precipitation Crash, Rumble Slot, Resurrect Invisible, Slow Time Overlap, Combat Music Cutoff, Thunder Uptime and Pip-Boy Map Zoom.
+- Bugs found by Yuof's Crash Fix Compendium for Skyrim: Unequip All Freeze, Detection Listener Crash, Sandbox Area Crash and Path Follower Lock.
+- Sun Occlusion Flush: found by Zzyxzz's Hitch Hunter and Fixes for Skyrim.
+- All of these are reimplemented for Fallout 4.
+
+## 1.9.0 - 2026-12-14
 
 - Added the "HBAO Skip SAO" module, saving GPU time by skipping the game's ambient occlusion passes that HBAO+ overwrites.
 - Added the "PipBoy Inventory" module, rebuilding only changed Pip-Boy inventory entries to reduce hitches with large inventories while the Pip-Boy is open.
@@ -87,7 +105,7 @@
 - Added the "Shield Slot" module, stopping Shield Biped Slot Equipment from making the Player block on POV switch.
 - Removed the "Light Order" and "Light Priority" modules.
 
-## 1.8.0
+## 1.8.0 - 2026-11-02
 
 - Menu: The facegen exception editor saves with Enter, cancels with Escape, and completes plugin names from the load order with Tab (DearModdingUI 2.1 hosts).
 - Menu: The Modules and Telemetry Series tables sort by clicking a column header, and failed or skipped modules are highlighted (DearModdingUI 2.2 hosts).
@@ -124,13 +142,13 @@
 - ThirdPersonSpeedMult: Reworked from SprintSpeedMult and enabled by default, apply SpeedMult to third-person sprint and sneak on vanilla behavior graphs.
 - ArmorPenetration: Now disabled by default.
 
-## 1.7.1
+## 1.7.1 - 2026-10-05
 
 - Settings: Packages now ship with an auto-generated TOML configuration file.
 - ShaderReferenceEffectLifetime: Detach shaders when their magic effect is destroyed instead of keeping the effect alive.
 - SprintSpeedMult: Now disabled by default.
 
-## 1.7.0
+## 1.7.0 - 2026-10-03
 
 - Added the "Local Map Rotation" module.
 - Added the "Radio Silence" module [EXPERIMENTAL].
@@ -149,7 +167,7 @@
 - Telemetry: Added optional allocator and decompression operation profiling, and per-DLL CPU, memory, and F4SE callback time attribution.
 - Other internal fixes and improvements.
 
-## 1.6.0
+## 1.6.0 - 2026-09-08
 
 - Added the "AIProcess 3DUpdateFlag" module.
 - Added the "Armor Penetration" module.
