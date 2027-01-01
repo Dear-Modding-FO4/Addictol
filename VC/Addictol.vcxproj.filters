@@ -660,6 +660,9 @@
     <ClInclude Include="..\Addictol\Include\Core\AdDependentRegistry.h">
       <Filter>Include\Core</Filter>
     </ClInclude>
+    <ClInclude Include="..\Addictol\Include\Core\AdExtraForm.h">
+      <Filter>Include\Core</Filter>
+    </ClInclude>
     <ClInclude Include="..\Addictol\Include\Core\AdGameUtils.h">
       <Filter>Include\Core</Filter>
     </ClInclude>
