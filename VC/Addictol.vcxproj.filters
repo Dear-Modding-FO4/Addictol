@@ -48,9 +48,6 @@
     <ClCompile Include="..\Addictol\Source\Zlib\Decoders\AdZlibNgDecoder.cpp">
       <Filter>Source\Zlib\Decoders</Filter>
     </ClCompile>
-    <ClCompile Include="..\Addictol\Source\Zlib\Decoders\AdIsalDecoder.cpp">
-      <Filter>Source\Zlib\Decoders</Filter>
-    </ClCompile>
     <ClCompile Include="..\Addictol\Source\Memory\AdAllocator.cpp">
       <Filter>Source\Memory</Filter>
     </ClCompile>
@@ -1385,9 +1382,6 @@
       <Filter>Include\Zlib\Decoders</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Include\Zlib\Decoders\AdNativeZlibDecoder.h">
-      <Filter>Include\Zlib\Decoders</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Addictol\Include\Zlib\Decoders\AdIsalDecoder.h">
       <Filter>Include\Zlib\Decoders</Filter>
     </ClInclude>
     <ClInclude Include="..\Addictol\Source\Zlib\Decoders\AdNativeZlibDecoder.inl">

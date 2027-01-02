@@ -2,7 +2,6 @@
 #include "ZlibOracle.h"
 #include <Zlib/AdOwnedInflate.h>
 #include <Zlib/Decoders/AdNativeZlibDecoder.h>
-#include <Zlib/Decoders/AdIsalDecoder.h>
 #include <algorithm>
 #include <thread>
 
@@ -41,7 +40,6 @@ namespace
 		int32_t (*sync)(Stream*);
 		const ZlibStreamTelemetry* (*metrics)(const Stream*);
 		bool telemetry;
-		bool controls;
 	};
 
 	template<class Whole, class Decoder, class Instrumentation = ZlibStreamTelemetry>
@@ -51,15 +49,13 @@ namespace
 		return { a_name, [](Stream* a_stream, int32_t a_bits) { return Owned::Init2(a_stream, a_bits); },
 			Owned::Inflate, Owned::Reset, Owned::Reset2, Owned::End, Owned::Copy, Owned::SetDictionary, Owned::IsOwned,
 			Owned::Mark, Owned::ResetKeep, Owned::GetHeader, Owned::Sync, Owned::Metrics,
-			!std::same_as<Instrumentation, NoZlibStreamProfile>, Decoder::capabilities.mark };
+			!std::same_as<Instrumentation, NoZlibStreamProfile> };
 	}
 
 	constexpr std::array s_engines{
 		MakeEngine<NoWholeInflateDecoder, ZlibDecoder>("zlib"),
 		MakeEngine<NoWholeInflateDecoder, ZlibNgDecoder>("zlib-ng"),
-		MakeEngine<NoWholeInflateDecoder, IsalDecoder>("isa-l"),
 		MakeEngine<ObservedWholeDecoder, ZlibNgDecoder>("hybrid-zlib-ng"),
-		MakeEngine<ObservedWholeDecoder, IsalDecoder>("hybrid-isa-l"),
 		MakeEngine<ObservedWholeDecoder, ZlibNgDecoder, NoZlibStreamProfile>("hybrid-no-telemetry")
 	};
 
@@ -300,8 +296,7 @@ namespace vmm_tests
 				stream.next_out = output.data();
 				stream.avail_out = 1;
 				require(engine.inflate(&stream, 0) == INFLATE_OK, "control prefix");
-				const auto mark = engine.mark(&stream);
-				require(engine.controls ? mark != INFLATE_STREAM_ERROR : mark == INFLATE_STREAM_ERROR, "mark capability");
+				require(engine.mark(&stream) != INFLATE_STREAM_ERROR, "mark capability");
 				int32_t result = INFLATE_OK;
 				while (result == INFLATE_OK)
 				{
@@ -310,18 +305,16 @@ namespace vmm_tests
 					result = engine.inflate(&stream, 0);
 				}
 				require(result == INFLATE_END && output == payload, std::string(engine.name) + " streaming finish");
-				const auto kept = engine.resetKeep(&stream);
-				require(kept == (engine.controls ? INFLATE_OK : INFLATE_STREAM_ERROR), "resetKeep capability");
+				require(engine.resetKeep(&stream) == INFLATE_OK, "resetKeep capability");
 				require(engine.reset2(&stream, 31) == INFLATE_OK, "gzip reset2");
 				InflateHeader header{};
-				require(engine.header(&stream, &header) == (engine.controls ? INFLATE_OK : INFLATE_STREAM_ERROR), "header capability");
+				require(engine.header(&stream, &header) == INFLATE_OK, "header capability");
 				stream.next_in = gzip.data();
 				stream.avail_in = static_cast<uint32_t>(gzip.size());
 				stream.next_out = output.data();
 				stream.avail_out = static_cast<uint32_t>(output.size());
 				require(engine.inflate(&stream, 4) == INFLATE_END && output == payload, "gzip after reset2");
-				if (engine.controls)
-					require(header.done == 1, "gzip header result not mirrored");
+				require(header.done == 1, "gzip header result not mirrored");
 			}
 		});
 
@@ -344,11 +337,6 @@ namespace vmm_tests
 				stream.avail_out = expected.avail_out = static_cast<uint32_t>(output.size());
 				require(engine.inflate(&stream, 0) == INFLATE_DATA_ERROR && oracle.Inflate(0) == INFLATE_DATA_ERROR, "invalid block");
 				const auto synced = engine.sync(&stream);
-				if (!engine.controls)
-				{
-					require(synced == INFLATE_STREAM_ERROR, "unsupported sync");
-					continue;
-				}
 				require(synced == oracle.Sync() && synced == INFLATE_OK, "sync recovery");
 				require(engine.inflate(&stream, 4) == oracle.Inflate(4), "post-sync return");
 				require(stream.total_out == payload.size() / 2 &&

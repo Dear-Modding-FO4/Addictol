@@ -12,25 +12,17 @@ namespace Addictol
 		a_native.next_out = a_view.next_out;
 		a_native.avail_out = a_view.avail_out;
 		a_native.total_out = a_view.total_out;
-		if constexpr (requires { a_native.total_in; })
-			a_native.total_in = a_view.total_in;
-		const auto inputBefore = a_view.avail_in;
+		a_native.total_in = a_view.total_in;
 		const auto result = a_function();
 		a_view.next_in = a_native.next_in;
 		a_view.avail_in = a_native.avail_in;
 		a_view.next_out = a_native.next_out;
 		a_view.avail_out = a_native.avail_out;
 		a_view.total_out = static_cast<uint32_t>(a_native.total_out);
-		if constexpr (requires { a_native.total_in; })
-			a_view.total_in = static_cast<uint32_t>(a_native.total_in);
-		else
-			a_view.total_in += inputBefore - a_view.avail_in;
-		if constexpr (requires { a_native.msg; a_native.adler; a_native.data_type; })
-		{
-			a_view.msg = a_native.msg;
-			a_view.adler = static_cast<uint32_t>(a_native.adler);
-			a_view.data_type = a_native.data_type;
-		}
+		a_view.total_in = static_cast<uint32_t>(a_native.total_in);
+		a_view.msg = a_native.msg;
+		a_view.adler = static_cast<uint32_t>(a_native.adler);
+		a_view.data_type = a_native.data_type;
 		return result;
 	}
 

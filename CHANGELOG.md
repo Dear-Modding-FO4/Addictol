@@ -54,6 +54,7 @@
 ### Removed
 - Anim Signed Crash is gone, because the game already rejects the event IDs it guarded against.
 - Workbench Swap is gone. It broke the game's locks, which could leave quest and dialogue scripts missing after startup.
+- The isa-l and hybrid-isa-l zlib backends are gone. If sZlibBackend is set to either one, Addictol uses hybrid-zlib-ng. (LibDeflate)
 
 ### Credits
 - Bugs found by uniwars' fixes for Skyrim: Missing Record Hang, Dialogue Reset Timer, Magic Clock Drift, Lost Melee Clicks, Perk Regrant, Precipitation Crash, Rumble Slot, Resurrect Invisible, Slow Time Overlap, Combat Music Cutoff, Thunder Uptime and Pip-Boy Map Zoom.

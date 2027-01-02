@@ -136,17 +136,14 @@ namespace Addictol
 			return a_result;
 		}
 
-		template<bool Supported, class Function>
+		template<class Function>
 		static int32_t Control(ZlibInflate::Stream* a_stream, Function&& a_function) noexcept
 		{
 			auto* state = Find(a_stream);
-			if constexpr (Supported)
+			if (state && NativeOperation(*state))
 			{
-				if (state && NativeOperation(*state))
-				{
-					const auto result = a_function(*state);
-					return result < 0 ? Complete(state, a_stream, result) : result;
-				}
+				const auto result = a_function(*state);
+				return result < 0 ? Complete(state, a_stream, result) : result;
 			}
 			return Complete(state, a_stream, INFLATE_STREAM_ERROR);
 		}
@@ -243,20 +240,16 @@ namespace Addictol
 			auto* state = Find(a_stream);
 			if constexpr (Profile::enabled)
 				if (state) Profile::End(*state, a_stream->total_out);
-			if constexpr (Streaming::capabilities.resetKeep)
+			if (!state || !NativeOperation(*state))
+				return INFLATE_STREAM_ERROR;
+			const auto result = Streaming::ResetKeep(state->decoder);
+			if (result == INFLATE_OK)
 			{
-				if (!state || !NativeOperation(*state))
-					return INFLATE_STREAM_ERROR;
-				const auto result = Streaming::ResetKeep(state->decoder);
-				if (result == INFLATE_OK)
-				{
-					ResetView(*state, *a_stream);
-					state->policy = ZlibOwnedPolicy::Streaming;
-					state->SetOutcome(ZlibFallbackReason::Request);
-				}
-				return result;
+				ResetView(*state, *a_stream);
+				state->policy = ZlibOwnedPolicy::Streaming;
+				state->SetOutcome(ZlibFallbackReason::Request);
 			}
-			return INFLATE_STREAM_ERROR;
+			return result;
 		}
 
 		static int32_t End(ZlibInflate::Stream* a_stream) noexcept
@@ -276,34 +269,30 @@ namespace Addictol
 
 		static int32_t Copy(ZlibInflate::Stream* a_destination, const ZlibInflate::Stream* a_source) noexcept
 		{
-			if constexpr (Streaming::capabilities.copy)
-			{
-				auto* source = Find(a_source);
-				if (!source || !a_destination)
-					return INFLATE_STREAM_ERROR;
-				auto* destination = new (std::nothrow) State{};
-				if (!destination)
-					return INFLATE_MEM_ERROR;
-				const auto result = Streaming::Copy(destination->decoder, source->decoder);
-				if (result != INFLATE_OK) { delete destination; return result; }
-				destination->decoderLive = true;
-				destination->owner = a_destination;
-				destination->implementation = &s_identity;
-				destination->windowBits = source->windowBits;
-				destination->policy = source->policy;
-				if constexpr (std::derived_from<Profile, ZlibStreamTelemetry>)
-					destination->SetOutcome(source->fallbackReason);
-				destination->mirror = source->mirror;
-				*a_destination = *a_source;
-				a_destination->state = static_cast<ZlibOwnedState*>(destination);
-				return INFLATE_OK;
-			}
-			return INFLATE_STREAM_ERROR;
+			auto* source = Find(a_source);
+			if (!source || !a_destination)
+				return INFLATE_STREAM_ERROR;
+			auto* destination = new (std::nothrow) State{};
+			if (!destination)
+				return INFLATE_MEM_ERROR;
+			const auto result = Streaming::Copy(destination->decoder, source->decoder);
+			if (result != INFLATE_OK) { delete destination; return result; }
+			destination->decoderLive = true;
+			destination->owner = a_destination;
+			destination->implementation = &s_identity;
+			destination->windowBits = source->windowBits;
+			destination->policy = source->policy;
+			if constexpr (std::derived_from<Profile, ZlibStreamTelemetry>)
+				destination->SetOutcome(source->fallbackReason);
+			destination->mirror = source->mirror;
+			*a_destination = *a_source;
+			a_destination->state = static_cast<ZlibOwnedState*>(destination);
+			return INFLATE_OK;
 		}
 
 		static int32_t SetDictionary(ZlibInflate::Stream* a_stream, std::span<const uint8_t> a_dictionary) noexcept
 		{
-			return Control<Streaming::capabilities.setDictionary>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return Streaming::SetDictionary(a_state.decoder, a_dictionary);
 			});
 		}
@@ -312,32 +301,29 @@ namespace Addictol
 		{
 			if (!a_header)
 				return Complete(Find(a_stream), a_stream, INFLATE_STREAM_ERROR);
-			return Control<Streaming::capabilities.getHeader>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return Streaming::GetHeader(a_state.decoder, *a_header);
 			});
 		}
 
 		static int32_t Prime(ZlibInflate::Stream* a_stream, int32_t a_bits, int32_t a_value) noexcept
 		{
-			return Control<Streaming::capabilities.prime>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return Streaming::Prime(a_state.decoder, a_bits, a_value);
 			});
 		}
 
 		static int32_t Mark(ZlibInflate::Stream* a_stream) noexcept
 		{
-			if constexpr (Streaming::capabilities.mark)
-			{
-				auto* state = Find(a_stream);
-				if (state && NativeOperation(*state))
-					return Streaming::Mark(state->decoder);
-			}
-			return Complete(Find(a_stream), a_stream, INFLATE_STREAM_ERROR);
+			auto* state = Find(a_stream);
+			if (state && NativeOperation(*state))
+				return Streaming::Mark(state->decoder);
+			return Complete(state, a_stream, INFLATE_STREAM_ERROR);
 		}
 
 		static int32_t Sync(ZlibInflate::Stream* a_stream) noexcept
 		{
-			return Control<Streaming::capabilities.sync>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return a_state.mirror.Invoke(*a_stream, [&](ZlibInflate::Stream& a_view) {
 					const auto result = Streaming::Sync(a_state.decoder, a_view);
 					if (result == INFLATE_OK)
@@ -349,14 +335,14 @@ namespace Addictol
 
 		static int32_t SyncPoint(ZlibInflate::Stream* a_stream) noexcept
 		{
-			return Control<Streaming::capabilities.syncPoint>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return Streaming::SyncPoint(a_state.decoder);
 			});
 		}
 
 		static int32_t Undermine(ZlibInflate::Stream* a_stream, int32_t a_allow) noexcept
 		{
-			return Control<Streaming::capabilities.undermine>(a_stream, [&]<class S>(S& a_state) {
+			return Control(a_stream, [&](State& a_state) {
 				return Streaming::Undermine(a_state.decoder, a_allow);
 			});
 		}

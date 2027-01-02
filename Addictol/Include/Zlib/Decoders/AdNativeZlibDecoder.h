@@ -11,7 +11,6 @@ namespace Addictol
 	struct NativeZlibDecoder
 	{
 		struct State { void* context{}; };
-		inline static constexpr InflateCapabilities capabilities{ true, true, true, true, true, true, true, true, true };
 		static int32_t Init(State&, int32_t) noexcept;
 		static int32_t Inflate(State&, ZlibInflate::Stream&, int32_t) noexcept;
 		static int32_t Reset(State&) noexcept;

@@ -14,12 +14,6 @@ namespace Addictol
 	inline constexpr int32_t INFLATE_BUF_ERROR = -5;
 	inline constexpr int32_t INFLATE_VERSION_ERROR = -6;
 
-	struct InflateCapabilities
-	{
-		bool copy{}, setDictionary{}, sync{}, prime{}, mark{}, getHeader{}, undermine{};
-		bool resetKeep{}, syncPoint{};
-	};
-
 	struct InflateHeader
 	{
 		int32_t text{};
@@ -41,25 +35,25 @@ namespace Addictol
 	};
 
 	template<class T>
-	concept StreamingInflateDecoder = requires(typename T::State& a_state, ZlibInflate::Stream& a_stream)
+	concept StreamingInflateDecoder = requires(typename T::State& a_state, const typename T::State& a_const, ZlibInflate::Stream& a_stream,
+		std::span<const uint8_t> a_dictionary, InflateHeader& a_header)
 	{
-		{ T::capabilities } -> std::convertible_to<InflateCapabilities>;
 		{ T::Init(a_state, 15) } noexcept -> std::same_as<int32_t>;
 		{ T::Inflate(a_state, a_stream, 0) } noexcept -> std::same_as<int32_t>;
 		{ T::Reset(a_state) } noexcept -> std::same_as<int32_t>;
 		{ T::Reset2(a_state, 15) } noexcept -> std::same_as<int32_t>;
 		{ T::End(a_state) } noexcept -> std::same_as<int32_t>;
 		{ T::HasPendingOutput(a_state) } noexcept -> std::same_as<bool>;
-	} &&
-		(!T::capabilities.copy || requires(typename T::State& a, const typename T::State& b) { { T::Copy(a, b) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.setDictionary || requires(typename T::State& a, std::span<const uint8_t> b) { { T::SetDictionary(a, b) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.sync || requires(typename T::State& a, ZlibInflate::Stream& b) { { T::Sync(a, b) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.prime || requires(typename T::State& a) { { T::Prime(a, 0, 0) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.mark || requires(const typename T::State& a) { { T::Mark(a) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.getHeader || requires(typename T::State& a, InflateHeader& b) { { T::GetHeader(a, b) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.undermine || requires(typename T::State& a) { { T::Undermine(a, 0) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.resetKeep || requires(typename T::State& a) { { T::ResetKeep(a) } noexcept -> std::same_as<int32_t>; }) &&
-		(!T::capabilities.syncPoint || requires(const typename T::State& a) { { T::SyncPoint(a) } noexcept -> std::same_as<int32_t>; });
+		{ T::Copy(a_state, a_const) } noexcept -> std::same_as<int32_t>;
+		{ T::SetDictionary(a_state, a_dictionary) } noexcept -> std::same_as<int32_t>;
+		{ T::Sync(a_state, a_stream) } noexcept -> std::same_as<int32_t>;
+		{ T::Prime(a_state, 0, 0) } noexcept -> std::same_as<int32_t>;
+		{ T::Mark(a_const) } noexcept -> std::same_as<int32_t>;
+		{ T::GetHeader(a_state, a_header) } noexcept -> std::same_as<int32_t>;
+		{ T::Undermine(a_state, 0) } noexcept -> std::same_as<int32_t>;
+		{ T::ResetKeep(a_state) } noexcept -> std::same_as<int32_t>;
+		{ T::SyncPoint(a_const) } noexcept -> std::same_as<int32_t>;
+	};
 
 	struct NoWholeInflateDecoder {};
 }

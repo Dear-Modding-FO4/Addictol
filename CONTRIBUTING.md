@@ -14,8 +14,7 @@ reasoning about the engine and from running the game.
 
 ## Setting up
 
-You need Visual Studio 2022 or the VS 2022 Build Tools with the C++ workload, and NASM on `PATH`
-(or `NASM_PATH` set to its directory) for ISA-L.
+You need Visual Studio 2022 or the VS 2022 Build Tools with the C++ workload.
 
 ```powershell
 git clone --recurse-submodules https://github.com/Dear-Modding-FO4/Addictol.git

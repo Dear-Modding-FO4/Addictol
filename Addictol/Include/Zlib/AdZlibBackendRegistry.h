@@ -1,7 +1,6 @@
 #pragma once
 #include <Zlib/AdOwnedInflate.h>
 #include <Zlib/Decoders/AdNativeZlibDecoder.h>
-#include <Zlib/Decoders/AdIsalDecoder.h>
 
 namespace Addictol
 {

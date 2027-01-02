@@ -1,7 +1,7 @@
 $Setting_AdditionalDbgFacegenOutput	Отладочные сообщения о наличии facegen у NPC в консоли и логе (требует bFacegen).
 $Setting_AdditionalUseNewRedistributable	Перенаправляет импортированные функции работы с памятью на CRT из Addictol; сбои памяти могут приписываться Addictol (требует bMemoryManager).
 $Setting_AdditionalAllocator	Выбирает бэкенд аллокатора: стандартный (собственные аллокаторы игры), voltek, mimalloc или rpmalloc.
-$Setting_AdditionalZlibBackend	Выбирает бэкенд распаковки zlib: стандартный, zlib, zlib-ng, isa-l, hybrid-zlib-ng или hybrid-isa-l. Гибридные режимы сначала пробуют libdeflate, если поток помещается в один вызов (требует bLibDeflate).
+$Setting_AdditionalZlibBackend	Выбирает бэкенд распаковки zlib: стандартный, zlib, zlib-ng или hybrid-zlib-ng. Гибридный режим сначала пробует libdeflate, если поток помещается в один вызов (требует bLibDeflate).
 $Setting_AdditionalLogLevel	Задаёт уровень логирования во время работы: trace, debug, info, warn, error, critical или off.
 $Setting_AdditionalLogFlushLevel	Записывает лог на диск после сообщений этого уровня и выше: trace, debug, info, warn, error, critical или off.
 $Setting_AdditionalScaleformPageSize	Размер страницы (в КБ), в оригинале 64. Больше — лучше, но выше расход памяти. Лимит 2 МБ (2048), округляется вниз до степени двойки (требует bScaleformAllocator).

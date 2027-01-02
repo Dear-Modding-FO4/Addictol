@@ -272,7 +272,7 @@ target("vmm-tests", function()
     set_dependir(".LinkConf/xmake/vmm-tests/deps")
 
     -- add dependencies
-    add_deps("vmm", "mimalloc", "rpmalloc", "spdlog-vendored", "zlib-prefixed", "isa-l")
+    add_deps("vmm", "mimalloc", "rpmalloc", "spdlog-vendored", "zlib-prefixed")
     add_deps("commonlib-shared", dependency_interface)
 
     -- add packages
@@ -426,7 +426,7 @@ target(plugin_name, function()
     add_deps("commonlib-shared", dependency_interface)
     add_deps("commonlibf4", dependency_interface)
     add_deps("vmm", dependency_interface)
-    add_deps("zlib-prefixed", "isa-l", "mimalloc", "rpmalloc")
+    add_deps("zlib-prefixed", "mimalloc", "rpmalloc")
 
     -- add packages
     add_packages("libdeflate", { links = {}, sysincludedirs = {}, defines = {} })

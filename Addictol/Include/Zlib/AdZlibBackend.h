@@ -11,9 +11,7 @@
 	X(Stock, "stock", NoWholeInflateDecoder, void, "none", "vanilla") \
 	X(Zlib, "zlib", NoWholeInflateDecoder, ZlibDecoder, "none", "zlib") \
 	X(ZlibNg, "zlib-ng", NoWholeInflateDecoder, ZlibNgDecoder, "none", "zlib-ng") \
-	X(Isal, "isa-l", NoWholeInflateDecoder, IsalDecoder, "none", "isa-l") \
-	X(HybridZlibNg, "hybrid-zlib-ng", LibDeflateZlibBackend, ZlibNgDecoder, "libdeflate", "zlib-ng") \
-	X(HybridIsal, "hybrid-isa-l", LibDeflateZlibBackend, IsalDecoder, "libdeflate", "isa-l")
+	X(HybridZlibNg, "hybrid-zlib-ng", LibDeflateZlibBackend, ZlibNgDecoder, "libdeflate", "zlib-ng")
 
 namespace Addictol
 {
@@ -46,10 +44,6 @@ namespace Addictol
 		for (const auto& row : ZLIB_BACKEND_NAMES)
 			if (row.name == a_name) return row.kind;
 		return std::nullopt;
-	}
-	constexpr uint32_t ZlibBackendRegistryId(ZlibBackendKind a_kind) noexcept
-	{
-		return static_cast<uint32_t>(a_kind) + 1;
 	}
 	ZlibBackendKind ResolveZlibBackendSelection(std::string_view) noexcept;
 	ZlibBackendKind GetSelectedZlibBackendKind() noexcept;

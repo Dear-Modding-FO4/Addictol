@@ -19,7 +19,7 @@ namespace Addictol
 	};
 	static constexpr SettingText lsAdditionalZlibBackend{
 		"$Setting_AdditionalZlibBackend",
-		"Selects the zlib decompression backend: stock, zlib, zlib-ng, isa-l, hybrid-zlib-ng, or hybrid-isa-l. Hybrid modes try libdeflate first when a stream fits in one call (needs bLibDeflate)."
+		"Selects the zlib decompression backend: stock, zlib, zlib-ng, or hybrid-zlib-ng. The hybrid mode tries libdeflate first when a stream fits in one call (needs bLibDeflate)."
 	};
 	static constexpr SettingText lsAdditionalLogLevel{
 		"$Setting_AdditionalLogLevel",
