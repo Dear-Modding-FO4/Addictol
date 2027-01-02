@@ -39,6 +39,8 @@ set_config("builddir", ".LinkConf/xmake")
 
 -- set policies
 set_policy("build.fence", true)
+set_policy("build.ccache", true)
+set_policy("build.ccache.global_storage", true)
 
 add_rules("mode.releasedbg")
 
